@@ -191,27 +191,24 @@ PINNED_LOCK_NAMES: frozenset[str] = frozenset(
         "winapi-i686-pc-windows-gnu",
         "winapi-util",
         "winapi-x86_64-pc-windows-gnu",
-        "windows-core",
-        "windows-implement",
-        "windows-interface",
         "windows-link",
-        "windows-result",
-        "windows-strings",
         "windows-sys",
         "wyz",
     }
 )
 
 # The pinned package-entry count (Cargo.lock [[package]] blocks -
-# 126 at the re-land SHA, covering 121 unique names plus the four
-# documented multi-version duplicates that deny.toml's skip table
-# carries: signal-hook 0.3/0.4, syn 1/2, windows-sys 0.60/0.61,
-# windows-link 3 lines). Re-landed from 124 (night-cyber-blade-4
-# gate-hygiene pass, 2026-12-07): the windows-sys second line (the
-# deny.toml-documented 0.60.2/0.61.2 pair) and the windows-link third
-# line landed in an earlier lock refresh without a pin re-land; the
-# name set is unchanged (121) and every duplicate is deny.toml-documented.
-PINNED_PACKAGE_COUNT: int = 126
+# 119 at the re-land SHA, covering 116 unique names plus the three
+# multi-version duplicate pairs, each deny.toml-documented:
+# signal-hook 0.3.18/0.4.6 (crossterm 0.29's signal-hook-mio still
+# pins the 0.3 line), windows-sys 0.61.2/0.101.0 (the established
+# ecosystem generation vs the newest anstyle generation) and
+# windows-link 0.2.1/0.101.0 (rides parking_lot_core/windows-sys
+# 0.61.2 vs the anstyle/generator generation). Re-landed from 126
+# (2026-12-15 weekly deps refresh): the windows-core family (core,
+# implement, interface, result, strings) left the graph entirely and
+# the syn second version line retired, so syn is single-version again.
+PINNED_PACKAGE_COUNT: int = 119
 
 
 def parse_lock(lock_path: Path) -> tuple[set[str], int]:
