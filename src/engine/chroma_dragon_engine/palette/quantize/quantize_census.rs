@@ -160,6 +160,9 @@ mod census_tests {
     /// nearest slot INCLUDING Black (input (13,42,39) — the dim teal
     /// region where Black is near in OKLab but invisible on the
     /// canvas; the best LIT slot is the honest reference there).
+    /// Release-census only (its only caller is the release-gated
+    /// classic-16 sweep).
+    #[cfg(not(debug_assertions))]
     const LAW_FLOOR_COST_JND: f64 = 0.02_f64 * 0.02_f64;
 
     /// The exhaustive sweep over every sRGB u8 input — release mode only
