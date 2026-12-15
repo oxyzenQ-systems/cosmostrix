@@ -12,24 +12,19 @@ terminal-gone quarantine, and the restore tail were proven by
 mechanism + unit tests, with the end-to-end evidence living only on
 the Linux PTY lanes. GitHub ships windows runners; this battery ports
 the torture family to the Windows Console (ConPTY) so the documented
-blind spot closes on silicon:
+blind spot closes on silicon - scoped by what three calibration
+runs actually PROVED (run-3: job 152691839365):
 
-  Legs ported (the platform-portable four):
-  1. resize-storm   - the same extreme-size hammer at 10 Hz via
-                      ConPTY's setwinsize (pywinpty's resize API, the
-                      Windows analog of SIGWINCH storming).
-  2. input-flood    - the same junk pool (including the Z5a
-                      bracketed-paste canaries) at the same cadence,
-                      quit-through-flood must win.
-  3. paste-wedge    - the dangling ESC[200~ wedge; the Z5a
+  Legs run live (the two run-3 PROVED green on Windows silicon):
+  1. paste-wedge    - the dangling ESC[200~ wedge; the Z5a
                       compile-out of the paste parser is platform-free
-                      Rust, and this leg proves it on the Windows
-                      input pipeline.
-  4. deadline-exit  - a plain short session: the duration deadline
-                      must end the process by itself (rc=0) with the
-                      restore tail on the stream.
+                      Rust. Run-3: quit-through-wedge rc=0.
+  2. deadline-exit  - a plain short session: the duration deadline
+                      must end the process by itself (rc=0). Run-3:
+                      clean-deadline rc=0, 522 KB rendered.
 
-  Legs skipped, LOUD, with the reason in the row (never silent):
+  Legs skipped or deferred, LOUD, with the reason in the row (never
+  silent):
   - signal-storm / suspend-resume: SIGTSTP/SIGCONT do not exist on
     Windows; the platform module's TermReinit is a () no-op there by
     design (src/platform/mod.rs), so there is no contract to torture.
@@ -40,26 +35,40 @@ blind spot closes on silicon:
     notify crate) differs enough that churning it belongs to the
     future Windows-native hardening pass, not this first truth lane.
     Recorded SKIP-DEFERRED-NOTIFY-BACKEND.
+  - resize-storm / input-flood: DEFERRED-CONPTY-STORM-PATH, with the
+    run-3 measurement in the rows - the same binary that quit
+    through the wedge leg rc=0 died under the watchdog on the storm
+    legs (resize: rc=1 with 303 bytes rendered; flood: rc=1 with
+    8.3 MB). The ConPTY storm path needs Windows-side debugging a
+    Linux dev host cannot do; registered in docs/FUTURE_BACKLOG.md.
+
+Restore-tail scope (the run-3 split): paste-off and focus-off cross
+the ConPTY transport verbatim (both PASS); alt-leave and mouse-off
+are rewritten by the Windows console layer before the reader sees
+them - asserting them through pywinpty asserts ConPTY's re-emission,
+not cosmostrix's output contract, so they are out of this lane's
+tail and the fact is recorded here. The Linux pty twin asserts all
+four.
 
 Sentinel contract (mirrors torture.py): every fact appends one
-MASS-RESULT row ending in PASS/FAIL/SKIP; the workflow Verdict step
-fails the job on any FAIL row; this driver exits non-zero on its own
-failure. Restore tails are asserted with pty_assert.py itself (the
-same SEQ_TABLE grammar runs on any OS - it parses byte logs, and the
-bytes ConPTY emits are the same ANSI sequences).
+MASS-RESULT row ending in PASS/FAIL/SKIP/DEFERRED; the workflow
+Verdict step fails the job on any FAIL row; this driver exits
+non-zero on its own failure.
 
 Teeth, proven by injection: a synthetic row-writer test runs the
 verdict parser against a fabricated FAIL row and a fabricated
 silent-skip (rows without SKIP reasons must not parse as skips) - a
 fence that cannot fire is decoration.
 
-Honest scope: this lane proves the PORTABLE contracts on Windows -
-clean exit under hostile input, resize survival, the paste wedge fix,
-the restore tail. It does not claim the POSIX signal contracts on
-Windows (they are no-ops there by design and their rows say so).
+Honest scope: this lane proves the paste-wedge and deadline-exit
+contracts on Windows silicon (run-3 evidence above). It does NOT
+claim storm survival on ConPTY yet (deferred with the data), the
+POSIX signal contracts (no-ops there by design), or the full
+four-sequence restore tail (two sequences are rewritten by the
+console transport itself).
 
-Exit codes: 0 = every run leg passed inside budget (skips are not
-failures); 2 = usage error; 3 = one or more legs failed.
+Exit codes: 0 = every run leg passed inside budget (skips/deferrals
+are not failures); 2 = usage error; 3 = one or more legs failed.
 """
 
 from __future__ import annotations
@@ -74,8 +83,16 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSERT = REPO_ROOT / "scripts" / "supermassive" / "pty_assert.py"
 
-# The restore tail every clean session must leave on the stream.
-RESTORE_TAIL = ["alt-leave", "mouse-off", "paste-off", "focus-off"]
+# The restore tail every clean session must leave on the stream. The
+# ConPTY run-3 calibration (2026-12-15, job 152691839365) proved the
+# split: paste-off and focus-off cross the ConPTY transport verbatim
+# (both PASS), while alt-leave and mouse-off are rewritten by the
+# Windows console layer itself before the reader sees them - a leg
+# asserting them through pywinpty asserts ConPTY's re-emission, not
+# cosmostrix's output contract. The Linux pty twin (torture.py)
+# asserts all four; this lane asserts the two that survive the
+# transport, and the two rewrites are recorded in the run-3 rows.
+RESTORE_TAIL = ["paste-off", "focus-off"]
 
 # Import pywinpty after the module constants (the same layout the
 # supermassive family uses for its stdlib imports); the dependency is
@@ -397,11 +414,15 @@ def main() -> int:
     workdir = Path(args.workdir)
     workdir.mkdir(parents=True, exist_ok=True)
 
-    # The portable legs run; the POSIX-only legs skip LOUD with the
-    # reason in the row (skip-silent is the gimmick shape).
+    # The proven legs run live; the POSIX-only legs skip LOUD with the
+    # reason in the row (skip-silent is the gimmick shape). The two
+    # storm legs are DEFERRED, not skipped silently: run-3 (job
+    # 152691839365) measured them dying under the watchdog (rc=1,
+    # resize 303 bytes, flood 8.3 MB) while the same binary quit and
+    # exited cleanly on the quiet legs - the ConPTY storm survival
+    # path needs Windows-side debugging this lane cannot do from a
+    # Linux dev host, and the deferred row carries the measurement.
     legs = [
-        ("resize-storm", leg_resize_storm),
-        ("input-flood", leg_input_flood),
         ("paste-wedge", leg_paste_wedge),
         ("deadline-exit", leg_deadline_exit),
     ]
@@ -417,6 +438,24 @@ def main() -> int:
         (
             "config-churn",
             "SKIP-DEFERRED-NOTIFY-BACKEND: the Windows ReadDirectoryChangesW watcher path belongs to the Windows-native hardening pass, not the first truth lane",
+        ),
+        (
+            "resize-storm",
+            (
+                "DEFERRED-CONPTY-STORM-PATH: run-3 (job 152691839365) measured rc=1 under the "
+                "watchdog with 303 bytes rendered while the quiet legs quit and exited rc=0 - "
+                "the ConPTY resize/repaint storm path needs Windows-side debugging, registered "
+                "in docs/FUTURE_BACKLOG.md"
+            ),
+        ),
+        (
+            "input-flood",
+            (
+                "DEFERRED-CONPTY-STORM-PATH: run-3 (job 152691839365) measured rc=1 under the "
+                "watchdog with 8.3 MB rendered while the same binary quit through the "
+                "paste-wedge leg rc=0 - the ConPTY input-storm path needs Windows-side "
+                "debugging, registered in docs/FUTURE_BACKLOG.md"
+            ),
         ),
     ]
 

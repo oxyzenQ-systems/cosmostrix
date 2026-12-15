@@ -29,16 +29,23 @@ Windows; what was missing was never code, only EVIDENCE.
 
 `scripts/supermassive/conpty_torture.py` — the Windows twin of
 `torture.py`, driving the release binary through pywinpty's ConPTY
-binding:
+binding. Scoped by its three calibration runs (the final scope,
+post run-3, job 152691839365):
 
-- **Ported legs (4)** — the platform-portable torture contracts:
-  resize-storm (the 10 Hz extreme-size hammer via ConPTY's set_size,
-  the Windows analog of SIGWINCH storming), input-flood (the same junk
-  pool at the same cadence, quit-through-flood must win), paste-wedge
-  (the dangling ESC[200~ wedge — the Z5a paste-parser compile-out is
-  platform-free Rust and this leg proves it on the Windows input
-  pipeline), deadline-exit (a plain session must end by its own
-  deadline with the restore tail).
+- **Legs run live (2)** — the contracts run-3 PROVED on Windows
+  silicon: paste-wedge (the dangling ESC[200~ wedge — the Z5a
+  paste-parser compile-out is platform-free Rust; run-3:
+  quit-through-wedge rc=0) and deadline-exit (a plain session ends by
+  its own deadline; run-3: clean rc=0, 522 KB rendered).
+- **Deferred legs — LOUD, measurement in the row (2)**:
+  resize-storm and input-flood. Run-3 measured both dying under the
+  watchdog (rc=1) — resize rendered 303 bytes, flood rendered 8.3 MB
+  and never exited — while the SAME binary quit cleanly on the quiet
+  legs. Whether that is a cosmostrix Windows-path defect or a
+  pywinpty transport limitation cannot be answered from a Linux dev
+  host; the rows carry `DEFERRED-CONPTY-STORM-PATH` with the
+  numbers, and the question is registered open in
+  [../FUTURE_BACKLOG.md](../FUTURE_BACKLOG.md) 5c.
 - **Skipped legs — LOUD, reasons in the rows (3)**:
   signal-storm and suspend-resume — SIGTSTP/SIGCONT do not exist on
   Windows and the TermReinit contract is a `()` no-op there by design
@@ -53,8 +60,13 @@ binding:
   proves it cannot pass.
 
 The restore tails assert through `pty_assert.py` itself — the same
-SEQ_TABLE grammar parses the byte logs ConPTY delivers, because the
-ANSI sequences are the contract, not the transport.
+SEQ_TABLE grammar parses the byte logs ConPTY delivers. Run-3 proved
+the transport split: paste-off and focus-off cross ConPTY verbatim
+(both PASS); alt-leave and mouse-off are rewritten by the Windows
+console layer before any reader sees them, so asserting them through
+pywinpty asserts ConPTY's re-emission, not cosmostrix's output
+contract — they stay asserted by the Linux pty twin, and the lane's
+tail is the two sequences that survive the transport.
 
 ### The CI job
 
@@ -67,13 +79,15 @@ as the dataset row.
 
 ### Honest scope
 
-The lane proves the PORTABLE contracts on Windows silicon: clean
-exit under hostile input, resize survival, the paste-wedge fix, the
-restore tail. It does NOT claim the POSIX signal contracts on
-Windows (they are no-ops there by design — the skip rows document
-that instead of laundering it), and it does not measure kernel cost
-(strace is Linux-only; that is K5's lane). The config-churn deferral
-is recorded, not hidden.
+The lane proves the paste-wedge and deadline-exit contracts on
+Windows silicon, with the transport-surviving restore pair (run-3
+evidence above). It does NOT claim storm survival on ConPTY yet
+(deferred with the data, open in FUTURE_BACKLOG 5c), the POSIX
+signal contracts on Windows (they are no-ops there by design — the
+skip rows document that instead of laundering it), the full
+four-sequence tail (two sequences are rewritten by the console
+transport itself), or kernel cost (strace is Linux-only; that is
+K5's lane). The config-churn deferral is recorded, not hidden.
 
 ## K5 — the transition-floor ledger (LANDED as a CI lane)
 
@@ -164,7 +178,7 @@ row, and the failure mode is a corrected band. The teeth and the
 parser law were re-verified locally against the EXACT lines the CI
 run produced before the fix re-landed.
 
-### The Windows lane's own calibration finding
+### The Windows lane's own calibration findings (three runs)
 
 The first `windows_conpty_torture` run (2026-12-15, job 152658663004)
 died in leg 1 on a wrong API guess: pywinpty's resize is
@@ -179,17 +193,44 @@ and the legs keep their shapes. This is the same law as the K5
 calibration: the CI run is the first real exercise, and its findings
 are fixed at the source and recorded, not retried blindly.
 
+The second run (job 152669436543) surfaced the transport quirks:
+`write()` raises EOFError (not OSError) when the ConPTY is gone, and
+`isalive()` stays True for an already-dead child (the zombie window)
+— EOF became the authoritative death signal, and the loop now exits
+through the wait/reap path reading the child's real exitstatus.
+
+The third run (job 152691839365) is the run that SCOPE the lane:
+the quiet contracts went green on Windows silicon (paste-wedge
+quit-through-wedge rc=0; deadline-exit clean rc=0, 522 KB rendered;
+paste-off and focus-off tails PASS), and the two facts that reshaped
+the honest claims: (1) alt-leave and mouse-off NEVER cross the
+ConPTY transport verbatim — the Windows console layer rewrites them
+before any reader sees them, so the lane's tail is the two sequences
+that do survive (the Linux pty twin keeps all four); (2) both storm
+legs died under the watchdog (rc=1; resize 303 bytes, flood 8.3 MB)
+while the same binary quit cleanly on the quiet legs — that split
+is either a cosmostrix Windows-path defect or a pywinpty transport
+limitation, and it cannot be decided from a Linux dev host. The
+rescope: the two PROVEN legs run live, the storm legs ride as
+DEFERRED-CONPTY-STORM-PATH rows carrying the run-3 numbers, and the
+open question is registered in FUTURE_BACKLOG 5c. The lane claims
+what run-3 proved — nothing more.
+
 ## What this pass did NOT do
 
 - The Windows config-churn leg is deferred (recorded in the skip
   row), not silently dropped.
+- The ConPTY storm legs (resize, input flood) are deferred WITH their
+  run-3 measurement, not claimed: quiet-legs-quit / storm-legs-die
+  needs Windows-side debugging to attribute (open in
+  FUTURE_BACKLOG 5c).
 - The transition bands are calibration-grade, not regression-hardened
   across machine variance: the first CI runs will tell whether the
   edges need widening; the row prints the measured ratio either way.
 - No claim is made about Termux/Android (the entries named it too,
   but there is no runner image for it in this repo's estate — that
   residue stays, now narrowed from "Windows AND Termux" to "Termux
-  only").
+  only", with the ConPTY storm path the second open residue).
 
 ## Provenance
 

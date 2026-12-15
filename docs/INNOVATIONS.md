@@ -985,13 +985,22 @@ by its own deadline with the full restore tail.
 night-frontier-Z11 (2026-12-15) narrows the honest limit above: the
 Windows ConPTY truth lane
 (`scripts/supermassive/conpty_torture.py`, the `windows_conpty_torture`
-CI job) now exercises the portable torture contracts on Windows
-silicon — resize survival, quit-through-flood, the Z5a paste wedge,
-the deadline exit with its restore tail — through pywinpty against a
-real ConPTY. The SIGTSTP/SIGCONT signal pair this entry's contract
-rides does not exist on Windows (the platform's TermReinit is a `()`
-no-op there by design), and the lane records that as SKIP rows with
-the reason in the row, never a silent omission. Termux remains
+CI job) now exercises torture contracts on Windows silicon through
+pywinpty against a real ConPTY — scoped to what its three calibration
+runs PROVED (run-3, job 152691839365): the Z5a paste wedge
+(quit-through-wedge rc=0) and the deadline exit (clean rc=0, restore
+sequences paste-off and focus-off cross the transport verbatim; the
+alt-leave and mouse-off sequences are rewritten by the Windows
+console layer itself and stay asserted by the Linux pty twin). The
+storm legs (resize, input flood) are DEFERRED with their run-3
+measurement in the rows — the same binary that quit cleanly on the
+quiet legs died under the watchdog on the storm legs, and that path
+needs Windows-side debugging (registered open in
+[FUTURE_BACKLOG.md](FUTURE_BACKLOG.md) 5c). The SIGTSTP/SIGCONT
+signal pair this entry's contract rides does not exist on Windows
+(the platform's TermReinit is a `()` no-op there by design), and the
+lane records that as SKIP rows with the reason in the row, never a
+silent omission. Termux remains
 unexercised. See
 [research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md](research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md).
 Truth: `src/platform/termios_snapshot.rs` (the capture, the exact
@@ -1033,13 +1042,14 @@ single-error-after-key pattern on both platforms by mechanism, pinned
 by unit tests, with non-regression proven by the supermassive PTY
 battery (a real EIO mid-run still exits; the quit paths are
 unchanged).
-night-frontier-Z11 (2026-12-15) narrows the honest limit above: the
-Windows ConPTY truth lane runs this entry's quarantine against the
-Windows input pipeline (the input-flood and paste-wedge legs of
-`scripts/supermassive/conpty_torture.py`, the `windows_conpty_torture`
-CI job) — the documented single-error-after-key pattern is now
-exercised on ConPTY silicon, with the POSIX-only surfaces skipped
-loud in the rows. Termux remains unexercised.
+night-frontier-Z11 (2026-12-15) narrows the honest limit above, scoped
+to what the lane's three calibration runs PROVED: the paste-wedge leg
+exercises this entry's quarantine surface on the Windows input
+pipeline (quit-through-wedge rc=0 on ConPTY silicon, run-3 job
+152691839365); the input-flood leg is DEFERRED with its measurement
+in the row (the storm path needs Windows-side debugging, open in
+[FUTURE_BACKLOG.md](FUTURE_BACKLOG.md) 5c), and the POSIX-only
+surfaces skip loud in the rows. Termux remains unexercised.
 Truth: `src/interactive/terminal_gone.rs` (the guard, the verdict
 state machine, the four tests), `src/interactive/event_loop.rs` (the
 four quarantine call sites, the key-activity arming).

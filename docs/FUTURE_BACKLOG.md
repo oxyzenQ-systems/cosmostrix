@@ -323,6 +323,30 @@ SIGTERM with the full restore tail. If the owner ever wants SIGINT to
 join the catchable family, that is a contract change landing in the
 same commit as this leg's flip and the doctor's `signal_exit` row.
 
+**5c. The ConPTY storm path (OPEN — registered 2026-12-15,
+night-depth-cleanup-Z-2 at the Z11 head).** The Windows truth lane's
+third calibration run (job 152691839365) split cleanly: the quiet
+contracts are PROVEN on Windows silicon (paste-wedge
+quit-through-wedge rc=0; deadline-exit clean rc=0 with 522 KB
+rendered; paste-off and focus-off restore sequences cross the
+transport verbatim), while both storm legs died under the watchdog
+(rc=1): resize-storm rendered 303 bytes and never exited;
+input-flood rendered 8.3 MB and never exited — the same binary that
+quit cleanly on the quiet legs. The same run proved two of the four
+restore sequences (alt-leave, mouse-off) are rewritten by the Windows
+console layer before the reader sees them, so they moved out of the
+lane's tail (the Linux pty twin keeps asserting all four). What is
+NOT yet known is whether the storm deaths are a cosmostrix
+Windows-path defect (a stuck repaint loop at 1x1, an input drain
+backpressure wedge) or a pywinpty transport limitation (the reader
+thread starving the writer) — and that question cannot be answered
+from a Linux dev host; it needs a Windows console session with the
+binary, or a pywinpty read/write split harness. Until then the two
+legs ride as DEFERRED-CONPTY-STORM-PATH rows carrying this
+measurement, and the lane's claims stay scoped to what run-3 proved.
+The full calibration record (all three runs) lives in
+[research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md](research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md).
+
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
