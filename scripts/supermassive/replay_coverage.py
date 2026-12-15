@@ -56,17 +56,14 @@ import sys
 # renders the pinned 300-frame sequence and exits. Two runs, two
 # parses, one comparison - the whole leg is seconds-scale.
 REPLAY_DIGEST_RE = re.compile(r"replay-digest:\s*b3:([0-9a-f]{64})")
-COVERAGE_RE = re.compile(
-    r"coverage:\s*overlay=(\d+)\s+ghost=(\d+)\s+wave=(\d+)"
-)
+COVERAGE_RE = re.compile(r"coverage:\s*overlay=(\d+)\s+ghost=(\d+)\s+wave=(\d+)")
 
 
 def run_replay(binary: str) -> str:
     """Run one `--bench-replay` invocation and return its stdout."""
     proc = subprocess.run(
         [binary, "--bench-replay"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         timeout=300,
         check=False,
     )
@@ -83,14 +80,18 @@ def parse_report(out: str) -> tuple:
     if digest_m is None:
         raise AssertionError("no replay-digest line in the report")
     if cover_m is None:
-        raise AssertionError("no coverage line in the report - the Z10 arming is absent")
+        raise AssertionError(
+            "no coverage line in the report - the Z10 arming is absent"
+        )
     frames_m = re.search(r"frames:\s*(\d+)", out)
     frames = int(frames_m.group(1)) if frames_m else 0
     overlay, ghost, wave = (int(g) for g in cover_m.groups())
     return digest_m.group(1), frames, overlay, ghost, wave
 
 
-def check_coverage(frames: int, overlay: int, ghost: int, wave: int, min_ghost: int, min_wave: int) -> None:
+def check_coverage(
+    frames: int, overlay: int, ghost: int, wave: int, min_ghost: int, min_wave: int
+) -> None:
     """The coverage rows - the anti-gimmick assertions."""
     if frames <= 0:
         raise AssertionError(f"frame count missing or zero: {frames}")
@@ -112,7 +113,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, help="cosmostrix executable to run")
     parser.add_argument("--mass", required=True, help="MASS-RESULT output path")
-    parser.add_argument("--label", required=True, help="leg name used in MASS-RESULT rows")
+    parser.add_argument(
+        "--label", required=True, help="leg name used in MASS-RESULT rows"
+    )
     parser.add_argument(
         "--budget",
         type=int,
@@ -152,9 +155,7 @@ def main() -> int:
     try:
         check_coverage(frames, overlay, ghost, wave, args.min_ghost, args.min_wave)
         cov_ok = True
-        cov_msg = (
-            f"overlay={overlay}/{frames} ghost={ghost} wave={wave}"
-        )
+        cov_msg = f"overlay={overlay}/{frames} ghost={ghost} wave={wave}"
     except AssertionError as exc:
         cov_ok = False
         cov_msg = str(exc)

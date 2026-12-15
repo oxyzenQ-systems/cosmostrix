@@ -427,17 +427,17 @@ mod census_tests {
                 let mut b = 0u8;
                 loop {
                     inputs.push((r, g, b));
-                    if b == 255 - step || b > 255 - step {
+                    if b >= 255 - step {
                         break;
                     }
                     b += step;
                 }
-                if g == 255 - step || g > 255 - step {
+                if g >= 255 - step {
                     break;
                 }
                 g += step;
             }
-            if r == 255 - step || r > 255 - step {
+            if r >= 255 - step {
                 break;
             }
             r += step;
