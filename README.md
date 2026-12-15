@@ -419,6 +419,8 @@ cosmostrix --doctor
 
 Every owner-pushed release tag — stable and pre-release alike — triggers the `crates-io.yml` publish workflow, so the registry never lags behind a GitHub Release. Note: `cargo install` compiles from source (a few minutes with LTO enabled); for prebuilt, checksum-verified binaries use the GitHub Releases method above.
 
+One expectation to carry before checking provenance on a registry install: `cosmostrix sig` there answers 5/6 depths — TAMPERED, exit 1 — by design: a registry source tarball has no `.git`, so the D5 commit-signature depth has nothing to verify and refuses honestly. The 6/6 AUTHENTIC lane is the release tarball plus its GPG signature; the contract is written once in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (section 4's sig verdict contract).
+
 ### From source
 
 ```bash

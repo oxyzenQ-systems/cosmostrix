@@ -126,6 +126,31 @@ tagged `Cargo.lock` (the `crates-io.yml` workflow publishes with
 lags behind a GitHub Release — both channels publish on the same tag
 push (stable and pre-release alike).
 
+### The sig verdict contract for this channel
+
+A registry build reports what the registry can prove, and the honest
+answer is a partial one: `cargo install cosmostrix --locked` then
+`cosmostrix sig` answers **5/6 depths — TAMPERED, exit 1 — by
+design**, never a defect. The refusing row is the channel's own
+physics: D5 `commit-signature` (a crates.io source tarball carries
+no `.git` directory, so there is no commit for the build-time
+verifier to bind to — the row names it plainly, "built from a source
+snapshot without VCS evidence", never guessed). The other five rows
+still earn their `pass` on the registry build: the identity rows
+materialize, the blake3 anchor recomputes from the masked payload,
+D3 fingerprints the exact image running, and the D4 engine oracle
+replays its pinned 16-frame vector in-memory. The verdict law stays
+fail-closed — only AUTHENTIC exits 0 — so the registry build is never
+diluted into an "unverified" tier; the verdict line itself names the
+first refusing depth and the exact missing evidence. The 6/6
+AUTHENTIC lane is the release build: the release lane compiles inside
+the signed tag's checkout, so `build/gpg.rs` stamps D5 `verified`
+into the shipped binary — take the GitHub Release tarball plus its
+GPG signature (sections 1-2) and the same `sig` command answers 6/6.
+This contract is proven, not assumed: the registry install of
+v100.2.1 answered 5/6 TAMPERED with D5's refusal naming the missing
+VCS evidence (night-signature-1, 2026-12-15).
+
 ## 4a. Reproducible release chain — rebuild the published hash yourself
 
 (night-frontier-Z1) Checksums and signatures prove WHO shipped an

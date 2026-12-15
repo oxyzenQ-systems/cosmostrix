@@ -62,6 +62,37 @@ COMMERCIAL_LICENSE Payment). Their rows left this table and the
 sidecar through the project's own regenerator; a re-created copy of
 those files is not a signed asset, and the addresses must not return.
 
+night-signature-1 (2026-12-15): the master logo carries a detached
+OpenPGP signature (`cosmostrix-original-logo-2026.png.asc`) — a
+fourth evidence lane the sidecar set does not and cannot own: a
+signature is evidence ABOUT the PNG, not an image or a trust
+anchor, so the `.asc` stays OUTSIDE the five-row signed set on
+purpose (the sidecars pin file bytes; OpenPGP armor is a different
+kind of record). The signature was cut at the owner's console on
+2026-12-15 (commit `f3483c9`) by the tag-and-commit signing subkey
+(`825D1B98FC8233A21FDF33266CB3A1E31A796990`, expires 2028-12-01 —
+the subkey `docs/VERIFY_RELEASE.md` documents for release tags and
+maintainer commits), and verification needs only the repo-pinned
+public half — no keyserver trip:
+
+    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+    gpg --verify assets/cosmostrix-original-logo-2026.png.asc \
+                 assets/cosmostrix-original-logo-2026.png
+
+A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
+primary fingerprint `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331
+17A3` confirms the logo's provenance end to end — the same trust
+anchor the release tarballs and the commit signatures use.
+Verified live before this paragraph landed: the `.asc` checks Good
+against the repo-pinned key in an isolated throwaway keyring (the
+packet names the `6CB3A1E31A796990` subkey, created 2026-12-15),
+and the project's own regenerator reproduces
+`assets/signature.b3sum` byte-identically over the unchanged
+five-file signed set. Re-signing is the owner's same command
+(`gpg --local-user ... --armor --detach-sign`); a re-encoded logo
+needs a fresh signature in the same commit or the old `.asc` fails
+verification exactly as it should.
+
 Tool: `cargo install b3sum` (the BLAKE3 team's canonical CLI). On a
 host without b3sum, the project's own regenerator reproduces the
 sidecar exactly (its pure-Python BLAKE3 mirror is vector-pinned to

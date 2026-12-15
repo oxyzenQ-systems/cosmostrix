@@ -80,6 +80,43 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-signature-1 - the logo's detached signature lane documented and the registry sig verdict contract written once
+
+- The owner's local pass (commit `f3483c9`) landed the detached
+  OpenPGP signature for the master logo but the evidence docs had
+  not learned it: `assets/signature-assets.md` described the
+  five-row signed set and said nothing about the `.asc`. The gap
+  was documentation-only — the signed-set law already keeps the
+  `.asc` outside the sidecars (a signature is evidence about the
+  PNG, not an image or a trust anchor) — so the fix is a dated
+  paragraph, not a set change: which key cut it (the
+  tag-and-commit subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990`,
+  expiring 2028-12-01), the two-command verification against the
+  repo-pinned public half (no keyserver trip), the provenance (the
+  owner's console, 2026-12-15, commit `f3483c9`), and the
+  re-signing rule. Verified live before the commit: `gpg --verify`
+  answers Good in an isolated throwaway keyring against
+  `assets/gpg/maintainer-9877FF11433117A3.asc` (primary
+  fingerprint `42A3798A67CAA831A6B3A9269877FF11433117A3`), and the
+  project's own regenerator reproduces `assets/signature.b3sum`
+  byte-identically over the unchanged five-file signed set.
+- The registry channel's sig verdict contract is now written once
+  (the night-registry-verdict-1 shape ported from the zelynic
+  sibling): a cargo-installed binary answers `cosmostrix sig` with
+  5/6 depths, TAMPERED, exit 1 — by design, never a defect. D5
+  `commit-signature` refuses because a crates.io source tarball
+  carries no `.git` for the build-time verifier to bind to;
+  D0-D4 pass. `docs/VERIFY_RELEASE.md` section 4 gains the
+  contract subsection, and the README's crates.io section carries
+  the one-expectation pointer so a registry reader meets the
+  contract before running sig, not after. The contract is proven
+  against the exact published crate, not assumed: v100.2.1 was
+  installed from the registry with `--locked`, `-V` names
+  v100.2.1, and `sig` answered 5/6 TAMPERED with D5's refusal
+  naming the missing VCS evidence (2026-12-15, on the record). No
+  version bump, no re-release: the v100.2.1 tag and its published
+  artifacts are untouched — main-branch docs sync.
+
 ### fix: night-depth-cleanup-Z-1 third pass - the sentinel census, truth notes, and sibling-estate links re-verified at the sign-logo head
 
 - The mechanical floor held at the post-sign-logo head before any
