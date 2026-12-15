@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+#
+# The lane merge sweep (night-independent-10, the PR #29 lesson,
+# 2026-12-15): the event-driven seat that deletes a merged lane
+# branch within minutes of the merge, whatever outlived the ship's
+# watchdog. The ship deletes the branch with its own hand when its
+# watchdog observes the merge inside the ship run
+# (night-independent-9), and its window now covers the lane's
+# measured arming-to-merge latency - but a window is still a
+# window: a queue delay or a cold cache can push the merge past
+# even the raised one, and a merge that lands with no ship run
+# alive used to linger until the janitor a day later. GitHub's
+# "Automatically delete head branches" setting never fires for a
+# job-token merge (the janitor's header documents the fact), so
+# this sweep is the seat that closes the gap at merge speed.
+#
+# The trigger rides the CI run's completion - the one workflow
+# whose run carries the ruleset's required status check ("build.sh
+# check-all -q", the check job's display name in ci.yml), the same
+# conclusion that feeds the auto-merge evaluator. Every rerun of
+# the lane's CI run re-fires the sweep, so a merge that landed
+# hours after the ship run still finds a live sweeper (the owner's
+# rerun-after-the-merge shape). The sweep judges pull requests and
+# check runs, never trees: the merged path deletes the branch, the
+# red path executes the watchdog's verdict nobody executed (close,
+# delete, CALL OWNER - green beats failure, so a failed dispatched
+# backstop run never closes a green lane), everything else exits
+# for the watchdog, the expiry pass, and the janitor. The contract
+# lives in scripts/ci/lane-merge-sweep.sh.
+
+name: Cosmic Dragon Guard - Lane Merge Sweep
+
+'on':
+  workflow_run:
+    workflows:
+      - Cosmic Dragon Guard - CI
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+# A queued sweep waits for the running one instead of cancelling it:
+# the sweep is idempotent, and a cancelled close or delete is a
+# half-swept lane the next event must re-find (the janitor's own
+# concurrency law).
+concurrency:
+  group: lane-merge-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    # The lane-prefix guard, event level: every non-lane CI
+    # completion (a push to main, a human pull request, a dispatched
+    # non-lane tree) skips in seconds - the sweep's cost outside the
+    # chore/deps-weekly- family is one skipped job per CI run.
+    if: github.event.workflow_run.head_branch != null && startsWith(github.event.workflow_run.head_branch, 'chore/deps-weekly-')
+    name: Sweep the lane branch (merged now, red nobody executed)
+    runs-on: ubuntu-24.04
+    # The sweep is a handful of REST calls over seconds plus the
+    # merged-path poll (default 180 seconds); 10 minutes stays
+    # generous headroom over the whole run.
+    timeout-minutes: 10
+    permissions:
+      # The zero-secret law (night-independent-4): the sweep rides
+      # the Actions job token alone. contents:write deletes the lane
+      # branch (the git refs endpoint, the janitor's nested-name
+      # law); pull-requests:write closes the red lane pull request
+      # and enumerates the lane's pull requests (write subsumes the
+      # read the sweep needs). No stored token, no persisted
+      # checkout credentials, nothing outside the lane family is
+      # ever touched.
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Check out the sweep
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Sweep the lane branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: ./scripts/ci/lane-merge-sweep.sh

@@ -37,9 +37,14 @@
 #    merges (and the watchdog deletes the branch the moment it
 #    observes the merge - night-independent-9, the PR #28 lesson:
 #    GitHub's "Automatically delete head branches" setting never
-#    fires for a job-token merge, so without this hand the branch
-#    lingers until the janitor a day later), red closes, nothing
-#    waits.
+#    fires for a job-token merge; night-independent-10, the PR #29
+#    lesson: the window must cover the lane's full arming-to-merge
+#    latency - the approved check STARTED ten minutes late and the
+#    merge landed 15-20 minutes after arming, so the old 720s window
+#    died before the merge it exists to observe, and the lane merge
+#    sweep watcher now deletes the branch within minutes of any
+#    merge that lands after even the raised window), red closes,
+#    nothing waits.
 #
 # The never-linger law: a failed pass may leave a lane pull request
 # or a lane branch behind - the supersede step closes and deletes
@@ -117,7 +122,22 @@ LANE_PREFIX="chore/deps-weekly-"
 # display name in ci.yml (a reader can copy the name into a
 # terminal). The watchdog reads this context off the lane commit.
 REQUIRED_CHECK="build.sh check-all -q"
-WATCHDOG_TIMEOUT="${WATCHDOG_TIMEOUT:-720}"
+# The watchdog window must cover the lane's whole arming-to-merge
+# latency, not just the check's own run time. Measured on this
+# estate (night-independent-10, the PR #29 lesson, 2026-12-15): the
+# approved pull_request run STARTED ten minutes after the pull
+# request opened (the Actions queue, not the check), and the same
+# day's three lanes merged 15-20 minutes after arming - while the
+# old default window (720s) died at minute 12, three minutes before
+# the merge it exists to observe, so the merged-path delete
+# (night-independent-9) never ran and the branch lingered until the
+# janitor a day later. 2400s (40 minutes) covers the measured worst
+# (20.5 minutes) with queue-delay and cold-cache margin; the ship
+# job's timeout-minutes rides to 45 with it. The residual - a merge
+# that lands after even this window - is the lane merge sweep
+# watcher's (night-independent-10) and the janitor's to own: the
+# branch never outlives the day.
+WATCHDOG_TIMEOUT="${WATCHDOG_TIMEOUT:-2400}"
 POLL_INTERVAL="${POLL_INTERVAL:-30}"
 
 api() { # api <method> <path> [json-data]
@@ -276,13 +296,20 @@ echo "== The watchdog (green merges, red closes) =="
 # concludes (the tip-age guard protects a young branch from any
 # racing pass).
 delete_branch() { # delete_branch - removes the lane head branch
-	if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+	# The git refs endpoint owns the nested-name law (the janitor's
+	# header documents the fact; proven live on the sibling estate,
+	# zejtron run 48813091625, and re-proven here on 2026-12-15:
+	# DELETE /branches/<nested> answers 404 for the lane's nested
+	# name while DELETE /git/refs/heads/<nested> answers 204 - the
+	# old /branches/ shape never deleted anything, so even a merge
+	# the watchdog did observe could not clean up after itself).
+	if api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1; then
 		echo "lane branch ${head_branch} deleted after the merge"
 	else
 		# Loud, not fatal: the merge already landed on the base, so
-		# the branch is debris the janitor owns - a refused delete
-		# must never fail a green Sunday.
-		echo "::warning::lane branch ${head_branch} delete was refused - the lane janitor sweeps it"
+		# the branch is debris the merge sweep and the janitor own -
+		# a refused delete must never fail a green Sunday.
+		echo "::warning::lane branch ${head_branch} delete was refused - the lane merge sweep and janitor sweep it"
 	fi
 }
 deadline=$(($(date +%s) + WATCHDOG_TIMEOUT))

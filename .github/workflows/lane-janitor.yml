@@ -23,8 +23,11 @@
 # right after the expiry pass and deletes every lane branch no open
 # pull request claims - merged lanes (GitHub's auto-delete setting
 # never fires for a job-token merge), closed or expired lanes, and
-# orphaned pushes alike. The never-linger law now holds day-by-day,
-# not week-by-week.
+# orphaned pushes alike. Since night-independent-10 the merged shape
+# among them is owned within minutes (the ship's raised watchdog
+# window, and the lane merge sweep watcher riding the CI run's
+# completion event), so this sweep stays the day-scale fallback: the
+# never-linger law now holds day-by-day, not week-by-week.
 #
 # The schedule law (night-consistent-1): the estate's one clock hour
 # is 03:00 UTC. The janitor is verdict-less hygiene - it carries no

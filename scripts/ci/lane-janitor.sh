@@ -14,10 +14,13 @@
 # with its own hand when its watchdog observes the merge inside the
 # ship run (night-independent-9: the merged-path delete landed
 # 2026-12-15 - before it, EVERY green Sunday left the branch to
-# this janitor, a day late); a lane whose required check outlives
-# the watchdog window merges hours later, with no workflow left
-# alive to clean up - so this janitor still owns every lane branch
-# no open pull request claims.
+# this janitor, a day late); night-independent-10 calibrated that
+# window to the lane's measured arming-to-merge latency (the PR #29
+# merge landed three minutes after the old 720s window died) and
+# the lane merge sweep watcher now deletes the branch within
+# minutes of any merge the ship run does not observe - this janitor
+# keeps the day-scale fallback for the closed, expired, and
+# orphaned lanes no other seat owns.
 #
 # The one rule: a lane branch no open pull request claims is debris.
 # One rule covers all three linger shapes - merged (the auto-delete

@@ -34,8 +34,12 @@
 # deletes the branch the moment it observes the merge
 # (night-independent-9 - GitHub's "Automatically delete head
 # branches" setting never fires for a job-token merge, so the ship
-# deletes it with its own hand; a lane whose check outlives the
-# watchdog window is the janitor's to sweep). A red verdict closes
+# deletes it with its own hand; night-independent-10 raised the
+# window to the lane's measured arming-to-merge latency - the PR #29
+# merge landed three minutes after the old 720s window died - and
+# added the lane merge sweep watcher, which deletes the branch
+# within minutes of any merge the ship run does not observe; the
+# janitor stays the day-scale fallback). A red verdict closes
 # the pull request and deletes the
 # branch automatically - the owner's Sunday posture is hands off while
 # everything is green, and one decision (CALL OWNER) while it is not.
@@ -473,10 +477,13 @@ jobs:
     needs: validate
     if: needs.validate.outputs.locks_changed == 'true' || needs.validate.outputs.addresses_changed == 'true'
     # The ship rides the watchdog in scripts/ci/ship-dependency-lane.sh
-    # up to its merged-or-armed verdict: the generous 30-minute budget
-    # covers the supersede pass, the branch push, the pull request, the
-    # approved fast lane, and the poll loop to the merge.
-    timeout-minutes: 30
+    # up to its merged-or-armed verdict: the 45-minute budget (raised
+    # from 30, night-independent-10) covers the supersede pass, the
+    # branch push, the pull request, the approved fast lane, and the
+    # watchdog's raised 40-minute poll to the merge - the poll exits
+    # the moment the merge lands, so the budget is a ceiling, not a
+    # cost.
+    timeout-minutes: 45
     # The zero-secret law (night-independent-4): the ship rides the
     # Actions job token alone. contents:write pushes the lane branch
     # and lets auto-merge land it; pull-requests:write opens, closes
@@ -625,6 +632,7 @@ jobs:
             echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "- the sweep froze the serde family at its committed versions (the deny.toml ban; night-independent-5)"
             echo "- green required check merges the lane automatically"
+            echo "- the merged lane branch is deleted automatically (the ship's watchdog, or the lane merge sweep within minutes of a merge the ship run does not observe)"
             echo "- red required check closes and deletes the lane automatically"
             if [[ -s "$note_file" ]]; then
               echo
