@@ -118,17 +118,6 @@ api() { # api <method> <path> [json-data]
 	curl "${args[@]}" "${API}${path}"
 }
 
-json_value() { # json_value <python-expression> - reads JSON on stdin
-	python3 -c "
-import json, sys
-try:
-    data = json.load(sys.stdin)
-    print($1)
-except Exception:
-    pass
-" 2>/dev/null
-}
-
 # The lane-prefix guard: the calling workflow filters the event at
 # the job level; a direct run re-proves the same prefix here.
 if [[ "${RUN_HEAD_BRANCH}" != "${LANE_PREFIX}"* ]]; then
@@ -179,7 +168,7 @@ for pr in json.load(sys.stdin):
 		fi
 		exit 0
 	fi
-	(( $(date +%s) >= deadline )) && break
+	(($(date +%s) >= deadline)) && break
 	sleep "$POLL_INTERVAL"
 done
 
