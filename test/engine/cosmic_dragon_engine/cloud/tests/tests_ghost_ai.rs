@@ -16,11 +16,19 @@ use crate::constants::{EVENT_PERF_GATE, GHOST_SPAWN_CHANCE_PER_TICK};
 
 /// Drive the scheduler for `ticks` frames at a fixed pressure and return
 /// how many ghost events are active afterwards.
+///
+/// night-frontier-Z10: the spawn clock is a pinned virtual instant
+/// advanced one second per tick (far past a ghost's 2-4 s lifetime, so
+/// the update path recycles as it drives — the same shape the anchored
+/// replay uses); the test no longer depends on the wall clock at all.
 fn run_ticks(pressure: f32, ticks: usize) -> usize {
-    let mut scheduler = GhostEventScheduler::new(Instant::now());
+    let origin = Instant::now();
+    let mut now = origin;
+    let mut scheduler = GhostEventScheduler::new(origin);
     scheduler.enable_events();
     for _ in 0..ticks {
-        scheduler.evaluate_triggers(pressure, 80, 24, false, false);
+        scheduler.evaluate_triggers(pressure, 80, 24, false, false, now);
+        now += std::time::Duration::from_secs(1);
     }
     scheduler.ghost_count()
 }
@@ -74,7 +82,7 @@ fn ghost_ai_paused_never_spawns() {
     let mut scheduler = GhostEventScheduler::new(Instant::now());
     scheduler.enable_events();
     for _ in 0..5_000 {
-        scheduler.evaluate_triggers(0.0, 80, 24, true, false);
+        scheduler.evaluate_triggers(0.0, 80, 24, true, false, Instant::now());
     }
     assert_eq!(
         scheduler.ghost_count(),
@@ -89,7 +97,7 @@ fn ghost_ai_transition_never_spawns() {
     let mut scheduler = GhostEventScheduler::new(Instant::now());
     scheduler.enable_events();
     for _ in 0..5_000 {
-        scheduler.evaluate_triggers(0.0, 80, 24, false, true);
+        scheduler.evaluate_triggers(0.0, 80, 24, false, true, Instant::now());
     }
     assert_eq!(
         scheduler.ghost_count(),

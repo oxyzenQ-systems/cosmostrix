@@ -1364,3 +1364,152 @@ jobs:
             cat /tmp/mass-emission.log
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
+
+  # night-frontier-Z10 (K1): the total-surface replay digest on the
+  # release-shape binary. The in-suite law (test/bench/replay_tests.rs)
+  # pins cross-run identity and the coverage floors in-process; this
+  # leg proves the SHIPPED artifact obeys both - two invocations must
+  # end on the same replay-digest line (LTO + x86-64-v3 cannot move
+  # f32 semantics, and here that argument is a standing measurement),
+  # and the armed surfaces (overlay, ghosts, click shockwave) must
+  # visibly participate (the anti-gimmick tooth).
+  replay_coverage:
+    name: supermassive test - replay coverage ledger (total-surface digest)
+    runs-on: ubuntu-24.04
+    needs: [build_musl]
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the built battery binary
+        uses: actions/download-artifact@v8
+        with:
+          name: cosmostrix-pro-v3-musl
+          path: /tmp/mass-bin
+
+      - name: Restore the exec bit
+        run: chmod 755 /tmp/mass-bin/cosmostrix
+
+      - name: Run the replay-coverage ledger
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-replay.log"
+          rm -f "${MASS}"
+          python3 scripts/supermassive/replay_coverage.py \
+            --binary /tmp/mass-bin/cosmostrix \
+            --mass "${MASS}" \
+            --label replay-coverage-300f
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-replay.log"
+          echo "--- MASS-RESULT relay (replay coverage) ---"
+          cat "${MASS}"
+          if [ ! -f "${MASS}" ] || grep -q 'FAIL' "${MASS}"; then
+            echo "MASS-VERDICT: FAIL"
+            exit 1
+          fi
+          echo "MASS-VERDICT: PASS"
+          echo "OK: the shipped binary proves the total-surface replay - two runs agree byte-for-byte and every armed surface visibly participates"
+
+      - name: Replay coverage summary (the longitudinal dataset row)
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Supermassive watch - replay coverage ledger"
+            echo
+            echo "- trigger: ${{ github.event_name }}"
+            echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"
+            echo
+            echo "### relay rows"
+            echo
+            echo '```'
+            cat /tmp/mass-replay.log
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  # night-frontier-Z10 (K3): the quantizer optimality census - every
+  # one of the 16,777,216 sRGB u8 inputs swept against an independent
+  # f64 OKLab reference under two laws (never-worse-than-true-nearest,
+  # sub-JND flips), plus the classic-16 anti-collapse floor census.
+  # Release mode: the full cube is a ~4e9-flop sweep that only makes
+  # sense optimized (the debug suite runs the golden subset instead).
+  # The f64 reference is written from the OKLab spec in the test
+  # module itself - zero code shared with the shipped f32 path, so a
+  # bug cannot exist in both and cancel out.
+  quantizer_census:
+    name: supermassive test - quantizer optimality census (the full sRGB cube)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      - name: Setup cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Run the full-cube census (release mode)
+        env:
+          RUSTFLAGS: "-D warnings -C debuginfo=line-tables-only"
+          CARGO_INCREMENTAL: "0"
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-census.log"
+          rm -f "${MASS}"
+          set +e
+          cargo test --release --locked --bin cosmostrix quantize_census -- --nocapture > /tmp/census-tests.log 2>&1
+          test_exit=$?
+          set -e
+          grep -E "census:" /tmp/census-tests.log || true
+          tail -3 /tmp/census-tests.log
+          if [ "${test_exit}" -ne 0 ]; then
+            echo "MASS-RESULT: quantizer-census FAIL (exit ${test_exit})" >> "${MASS}"
+          else
+            echo "MASS-RESULT: quantizer-census PASS (16,777,216 inputs x 2 censi, both laws, release build)" >> "${MASS}"
+          fi
+          cat "${MASS}"
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-census.log"
+          cat "${MASS}" || true
+          if [ ! -f "${MASS}" ] || grep -q 'FAIL' "${MASS}"; then
+            echo "MASS-VERDICT: FAIL"
+            exit 1
+          fi
+          echo "MASS-VERDICT: PASS"
+          echo "OK: the shipped quantizers are proven perceptual-nearest over the entire sRGB cube under the two census laws"
+
+      - name: Quantizer census summary (the longitudinal dataset row)
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Supermassive watch - quantizer optimality census"
+            echo
+            echo "- trigger: ${{ github.event_name }}"
+            echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"
+            echo
+            echo "### census rows"
+            echo
+            echo '```'
+            grep -E "census:|MASS-RESULT" /tmp/census-tests.log /tmp/mass-census.log 2>/dev/null || tail -8 /tmp/census-tests.log
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"

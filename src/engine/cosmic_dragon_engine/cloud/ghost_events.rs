@@ -181,6 +181,17 @@ impl GhostEventScheduler {
     /// `anomaly_density`, `palette_color`) that were computed by the
     /// caller every frame just to be passed in here and then ignored.
     /// The remaining parameters are all read by the trigger logic.
+    ///
+    /// night-frontier-Z10 (total-surface determinism): `now` is BACK —
+    /// this time actually read. The spawn path stamped `Instant::now()`
+    /// into the new event's `spawn_time` (ghost_events.rs's last real
+    /// clock read), so a spawned ghost carried wall-clock residue its
+    /// aging (`ctx.now - spawn_time`) then replayed on whatever clock
+    /// drove the frame — the exact mixing the entry-32 anchor law
+    /// exists to kill, and the reason ghost events could not be part
+    /// of the replay surface. The frame instant flows through here
+    /// now, so a ghost born on the virtual clock ages on the virtual
+    /// clock, and the replay oracle can arm ghosts deterministically.
     pub(crate) fn evaluate_triggers(
         &mut self,
         perf_pressure: f32,
@@ -188,6 +199,7 @@ impl GhostEventScheduler {
         lines: u16,
         is_paused: bool,
         in_transition: bool,
+        now: Instant,
     ) {
         // Events are opt-in — disabled in tests/benchmarks by default.
         if !self.events_enabled {
@@ -205,7 +217,7 @@ impl GhostEventScheduler {
             return;
         }
 
-        self.try_spawn_ghost(cols, lines, perf_pressure);
+        self.try_spawn_ghost(cols, lines, perf_pressure, now);
     }
 
     /// Render pre-rain events (ghosts, behind droplets).
@@ -257,7 +269,11 @@ impl GhostEventScheduler {
     /// Linear interpolation between 0 and EVENT_PERF_GATE. Ghosts become a
     /// living system health indicator — the user subconsciously reads ghost
     /// frequency as "how hard is my system working".
-    fn try_spawn_ghost(&mut self, cols: u16, lines: u16, perf_pressure: f32) {
+    ///
+    /// night-frontier-Z10: takes the frame instant instead of reading
+    /// `Instant::now()` — see `evaluate_triggers` for the determinism
+    /// contract this closes.
+    fn try_spawn_ghost(&mut self, cols: u16, lines: u16, perf_pressure: f32, now: Instant) {
         // Max 1 ghost active
         if self.events.iter().filter(|e| e.is_pre_rain()).count() >= GHOST_MAX_ACTIVE {
             return;
@@ -282,7 +298,10 @@ impl GhostEventScheduler {
         } else {
             1
         };
-        let now = Instant::now();
+        // night-frontier-Z10: the frame instant replaces the real clock
+        // read — the spawned ghost carries the caller's clock, so the
+        // entry-32 anchor law (no wall-clock residue in any state the
+        // render replays) now covers the spawn path too.
         let event: Box<dyn CinematicEvent> =
             Box::new(GhostEvent::new(col, line, now, &mut self.rng));
         self.events.push(event);

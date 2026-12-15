@@ -402,6 +402,19 @@ impl super::Cloud {
         self.storytelling = StorytellingState::new(origin);
         self.gust = crate::cloud::living_rain::GustState::new(origin);
         self.event_manager.reset(origin);
+        // night-frontier-Z10: the overlay sidecars carry their own
+        // wall-clock stamps (engrave/scorch `last_update` for the
+        // particle dt, spark/puff `birth`) set at construction from the
+        // real clock — the same residue class every line above already
+        // kills, invisible until the replay armed the overlay surface.
+        // Re-instantiating on the origin empties the pools and rewinds
+        // the stamps (the `new(origin)` pattern), so the first overlay
+        // frame's dt is exact k*period arithmetic. A mid-flight anchor
+        // loses in-flight sparks exactly like it drops in-flight ghost
+        // events (`event_manager.reset(origin)` above) — the contract
+        // is "call once on a fresh cloud", unchanged.
+        self.engrave = crate::msg_fill_style::engrave::EngraveState::new(origin);
+        self.scorch = crate::msg_fill_style::scorch::ScorchState::new(origin);
         // Warm-started glyph droplets: the pool seeding stamps
         // last_time/birth_time from a real clock read inside the reset
         // path (before this anchor runs), so their replayed ages would

@@ -852,6 +852,31 @@ impl Cloud {
         self.effects_enabled = enabled;
     }
 
+    // ── night-frontier-Z10: total-surface coverage accessors ──────────
+    // Read-only bridges for the replay oracle's coverage certificate
+    // (`bench_replay.rs`): the counters must read the SAME state the
+    // render just consumed, through the module boundary, without
+    // exposing internals. Zero logic — each is a one-line delegation.
+
+    /// True when the message overlay grid holds no cells (the inverse
+    /// of draw_message's own render gate).
+    pub(crate) fn message_cells_empty(&self) -> bool {
+        self.message.is_empty()
+    }
+
+    /// True when the cinematic event scheduler holds live events
+    /// (ghosts that will paint this frame).
+    pub(crate) fn event_manager_has_live_ghost(&self) -> bool {
+        !self.event_manager.is_empty()
+    }
+
+    /// True when the click-shockwave field still carries energy (the
+    /// solver's own settle predicate — false once the wave has fully
+    /// dissipated and the post-settle zero-work path is active).
+    pub(crate) fn wave_field_unsettled(&self) -> bool {
+        !self.wave_field.is_settled()
+    }
+
     pub fn set_mouse_position(&mut self, col: u16, line: u16) {
         // v80.0.0-alpha.1 (--no-effects audit, PERF-4 final closure): when
         // effects are disabled, store the u16::MAX "no cursor" sentinel so

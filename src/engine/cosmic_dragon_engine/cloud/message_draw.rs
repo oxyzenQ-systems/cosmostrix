@@ -68,11 +68,18 @@ impl super::Cloud {
             .count();
         let total_border: usize = self.message.iter().filter(|mc| mc.is_border).count();
 
-        // v30 Hinnant: hoist start.elapsed() above the per-cell loop below
-        // (was 1 syscall per revealed content cell, 50-200×/frame).
+        // v30 Hinnant: hoist the reveal elapsed above the per-cell loop
+        // below (was 1 syscall per revealed content cell, 50-200×/frame).
+        // night-frontier-Z10: derive from the FRAME instant, not
+        // `start.elapsed()` — the latter read the real clock, so the
+        // overlay's reveal could never be part of the anchored replay
+        // surface (the entry-32 law). The frame instant is the same
+        // value the caller already captured; behavior on wall-clock
+        // frames is identical (now ≈ start.elapsed() within one
+        // frame), and anchored frames now get exact k*period aging.
         let message_elapsed_ms: Option<usize> = self
             .message_start_time
-            .map(|start| start.elapsed().as_millis() as usize);
+            .map(|start| now.saturating_duration_since(start).as_millis() as usize);
 
         // v80.0.0-beta.1 msg-fill-style: per-style reveal plan. The six stateless
         // styles derive everything from elapsed time; engrave keeps the

@@ -266,3 +266,91 @@ fn soak_state_digest_canary_matches_the_cross_process_anchor() {
          anchor digest - the bench config surface moved the pinned sequence"
     );
 }
+
+/// night-frontier-Z10: the total-surface coverage certificate. The
+/// Z10 arming put the message overlay, ghost events, and the click
+/// shockwave ON the replay surface; this test is the anti-gimmick
+/// tooth — an armed surface that never draws (a silent arming
+/// regression) reads a zero counter, and a zero counter fails here
+/// BEFORE the digest can quietly shrink back to core-path-only.
+/// The thresholds are floors measured on the pinned sequence (the
+/// counters themselves are deterministic, but the floors stay loose:
+/// they assert PARTICIPATION, not exact choreography — the digest is
+/// the exact pin).
+#[test]
+fn replay_total_surface_coverage_is_alive() {
+    let report = compute_replay(&make_replay_config(REPLAY_DEFAULT_FRAMES, None));
+
+    assert_eq!(
+        report.overlay_frames, REPLAY_DEFAULT_FRAMES,
+        "the overlay must paint every frame (message grid is non-empty for \
+         the whole sequence)"
+    );
+    assert!(
+        report.ghost_frames >= 10,
+        "ghost events must visibly participate in the pinned sequence \
+         (measured 91 frames at the Z10 arming; a zero or near-zero count \
+         means the event engine silently stopped arming)"
+    );
+    assert!(
+        report.wave_frames >= 10,
+        "the click shockwave must visibly participate in the pinned sequence \
+         (measured 134 frames at the Z10 arming; a zero or near-zero count \
+         means the inject or the solver silently stopped arming)"
+    );
+}
+
+/// night-frontier-Z10: the armed surfaces must be IN the digest, not
+/// merely counted. The coverage counters read scheduler state; a
+/// future refactor could paint nothing while the counters stay warm
+/// (the "warm counter, cold screen" gimmick shape). The honest
+/// instrument: compare the total-surface digest against the same
+/// computation with the surfaces never armed — the pre-Z10 core-path
+/// shape, reconstructed from the same primitives in this file. The
+/// two digests MUST differ: the overlay paints cells every frame, so
+/// identical digests would mean the armed surfaces are a no-op.
+#[test]
+fn replay_armed_surfaces_change_the_digest() {
+    let armed = compute_replay(&make_replay_config(60, None));
+
+    // The pre-Z10 core-path baseline: same construction, but the
+    // surfaces never armed. compute_replay's arming is unconditional,
+    // so the disarm baseline runs the identical pinned window through
+    // the benchmark loop's own cloud shape (bench_mode SET, events
+    // never enabled, no message, no click) — the historical surface,
+    // reconstructed from the same primitives, in the same file, so
+    // it cannot drift from the arming code it compares against.
+    let cfg = make_replay_config(60, None);
+    let mut cloud = cfg.create_cloud(crate::effective_density(
+        cfg.base_density,
+        REPLAY_DEFAULT_COLS,
+        cfg.density_auto,
+    ));
+    cloud.reset_bench(REPLAY_DEFAULT_COLS, REPLAY_DEFAULT_LINES);
+    cloud.enable_stuck_cell_sweep = false;
+    cloud.set_verbose(false);
+    cloud.crystal_dragon = false;
+    cloud.set_component_timing(false);
+    let target_period = std::time::Duration::from_secs_f64(1.0 / cfg.target_fps);
+    cloud.set_max_sim_delta(target_period);
+    let origin = Instant::now();
+    cloud.anchor_virtual_clock(origin);
+
+    let mut frame = Frame::new_bench(REPLAY_DEFAULT_COLS, REPLAY_DEFAULT_LINES, cloud.palette.bg);
+    let mut scratch = Vec::new();
+    let mut digests = Vec::with_capacity(60);
+    let mut sim_now = origin;
+    for i in 0..60u64 {
+        sim_now += target_period;
+        cloud.rain_at(&mut frame, sim_now);
+        digests.push(frame_digest(&frame, i + 1, &mut scratch));
+        frame.clear_dirty();
+    }
+
+    assert_ne!(
+        armed.sequence_digest,
+        fold_sequence(&digests),
+        "the total-surface digest equals the core-path baseline — the \
+         armed surfaces painted nothing (warm counters, cold screen)"
+    );
+}

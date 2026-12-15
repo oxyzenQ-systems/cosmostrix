@@ -123,6 +123,11 @@ impl super::Cloud {
                 self.lines,
                 self.pause,
                 in_transition,
+                // night-frontier-Z10: the frame instant — a spawned ghost
+                // ages on the clock that drives the frame (see
+                // ghost_events.rs), the last real-clock read in the
+                // event engine.
+                now,
             );
         }
 

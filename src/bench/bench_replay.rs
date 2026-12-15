@@ -27,17 +27,36 @@
 //! - `replay-digest: b3:<hex>` — the folded sequence digest, the one
 //!   number a CI job compares across two runs (or two hosts).
 //!
-//! Determinism scope, stated honestly: the sequence pins the core
-//! render path (spawn lanes, movement, color, phosphor, climate drift)
-//! for a fixed configuration. Inputs that legitimately
-//! change the render (scene, style, screen size, fps, density,
-//! charset, palette) are echoed on the header block, so a comparison
-//! is only meaningful between identical headers. Machine state that
-//! would break the contract is force-disabled here (Crystal Dragon
-//! ambient polling reads the host CPU/clock). Message overlays,
-//! cinematic ghost events, and click effects are not part of the
-//! replay surface (the headless loop never arms them; ghost events
-//! additionally age on wall-clock `.elapsed()` by design).
+//! Determinism scope, stated honestly: until night-frontier-Z10 the
+//! sequence pinned the core render path (spawn lanes, movement,
+//! color, phosphor, climate drift) for a fixed configuration, and
+//! the overlay/event surfaces were explicitly OUT (the headless loop
+//! never armed them). Z10 closes that residue: the replay is now
+//! TOTAL-SURFACE — the message overlay (with a pinned reveal style),
+//! ghost-kanji events, and the click shockwave are armed on the
+//! anchored virtual clock, so the digest covers every cell-emitting
+//! subsystem the engine owns. Inputs that legitimately change the
+//! render (scene, style, screen size, fps, density, charset,
+//! palette) are echoed on the header block, so a comparison is only
+//! meaningful between identical headers. Machine state that would
+//! break the contract is force-disabled here (Crystal Dragon ambient
+//! polling reads the host CPU/clock).
+//!
+//! The overlay arming law (night-frontier-Z10): bench_mode stays SET
+//! (the Z-6 "critical path only" contract governs every benchmark
+//! METRIC), and the replay sets `message_top_line` +
+//! `message_start_time` DIRECTLY — the same per-field arming the
+//! NIGHT-perf-2 cosmetics harness pioneered (`bench_cosmetics`
+//! clears the whole flag; the replay only wants the overlay draw
+//! itself, not the border-touch sidecar, so it pins the minimal
+//! field set and leaves bench_mode alone). The ghost path needs two
+//! enables (`events_enabled` + `enable_events()` — the event engine
+//! is opt-in by construction) and one more clock fix: the spawn path
+//! now takes the frame instant (see `evaluate_triggers`), so a ghost
+//! born on the virtual clock ages on the virtual clock. The click
+//! injects into the wave field at a pinned frame and position; the
+//! wave solver already runs the anchored phosphor clock (entry 46's
+//! quantum sub-steps), so nothing else moves.
 
 use std::time::{Duration, Instant};
 
@@ -83,6 +102,28 @@ pub(crate) const REPLAY_MAX_FRAMES: u64 = 100_000;
 const REPLAY_DEFAULT_COLS: u16 = 120;
 const REPLAY_DEFAULT_LINES: u16 = 40;
 
+/// The pinned click position (night-frontier-Z10): interior by
+/// construction on every screen the replay accepts (the 120x40
+/// default and any clamp-legal `--screen-size`), far from the Mur
+/// edges so the wave's whole life — crest, geometric spreading,
+/// damping envelope, settle — lands inside the default 300-frame
+/// window.
+const REPLAY_CLICK_COL: u16 = 40;
+const REPLAY_CLICK_LINE: u16 = 12;
+
+/// The pinned click frame (night-frontier-Z10). The first frames of
+/// any anchored sequence consume the one-shot semantic invalidation
+/// the reset paths arm (`reset_with_bounds` sets
+/// `semantic_invalidate = true`; `rain_at` frame-1 runs it and, for
+/// structured styles, `reset_phosphor_state` RESIZES + CLEARS the
+/// wave field with it — the scene-switch contract, exactly as if the
+/// scene had changed). A pre-loop inject would be silently voided
+/// there; injecting MID-SEQUENCE at a pinned frame sits past the
+/// one-shot window, so the wave's whole deterministic life — inject,
+/// crest, spread, settle — is inside the digest. 60 frames at 60 fps
+/// = one virtual second of settled rain before the click.
+const REPLAY_CLICK_FRAME: u64 = 60;
+
 /// Everything the replay computed — returned unparsed so tests can
 /// assert on the digests directly, and the printer can stay dumb.
 pub(crate) struct ReplayReport {
@@ -95,6 +136,16 @@ pub(crate) struct ReplayReport {
     pub target_fps: f64,
     pub base_density: f32,
     pub charset_len: usize,
+    /// night-frontier-Z10: the total-surface coverage certificate.
+    /// Each counter names how many frames the armed subsystems
+    /// VISIBLY participated in the sequence — painted overlay cells,
+    /// live ghost events, an unsettled wave field. A counter at zero
+    /// means the surface was armed but never drew (an arming bug —
+    /// the coverage test fails it; the digest would be silently
+    /// core-path again).
+    pub overlay_frames: u64,
+    pub ghost_frames: u64,
+    pub wave_frames: u64,
     /// blake3 digest of EVERY rendered frame, in render order.
     pub frame_digests: Vec<[u8; 32]>,
     /// The folded sequence digest (the CI-compared value).
@@ -148,6 +199,48 @@ pub(crate) fn compute_replay(cfg: &CloudConfig) -> ReplayReport {
     cloud.crystal_dragon = false;
     // No component timing: the timing probes read the real clock, and
     // the replay needs nothing from them.
+    cloud.set_component_timing(false);
+
+    // ── night-frontier-Z10: total-surface arming ─────────────────────
+    // The replay is no longer core-path-only. Every cell-emitting
+    // subsystem the engine owns is armed ON THE ANCHORED CLOCK:
+    //
+    // - bench_mode is CLEARED (the Z-6 "critical path only" law
+    //   governs benchmark METRICS, not this oracle — the cosmetics
+    //   harness already cleared it for measurement in NIGHT-perf-2;
+    //   here it would silently exclude draw_message from the digest).
+    // - The message overlay: a pinned text through the public
+    //   set_message (geometry via relayout), with the reveal timeline
+    //   pre-wound past every style's longest phase so the FIRST frame
+    //   already renders the fully-revealed overlay AND the reveal
+    //   choreography itself is pinned by rewinding `message_start_time`
+    //   onto the anchor below (the cosmetic harness's steady-state
+    //   law, reversed: the replay wants the reveal IN the sequence,
+    //   so the timeline starts at the origin, not before it).
+    // - Ghost events: the event engine is opt-in by construction
+    //   (tests/bench never arm it); the replay enables both gates and
+    //   lets the pressure-scaled spawn probability fire on the fixed
+    //   RNG stream. The spawn clock is the frame instant (the Z10
+    //   plumbing in ghost_events.rs), so a ghost born on the virtual
+    //   clock ages on the virtual clock — deterministic by the same
+    //   law as everything else.
+    // - The click shockwave: injected at a pinned frame and position
+    //   through the public set_mouse_click surface. The wave solver
+    //   runs the phosphor clock (entry 46's quantum sub-steps), so
+    //   the ripple propagates and settles deterministically.
+    // - Effects enabled: the overlay ghost render pass, the wave
+    //   inject gate, and the anomaly lanes all sit behind
+    //   effects_enabled; the replay runs the full production gate
+    //   stack, not a stripped one.
+    cloud.bench_mode = false;
+    cloud.set_effects_enabled(true);
+    cloud.enable_events();
+    cloud.set_message(&crate::types::constants::default_message_text());
+    // NOTE: the click inject happens MID-SEQUENCE (frame
+    // REPLAY_CLICK_FRAME in the loop below) — a pre-loop inject is
+    // voided by the first frame's one-shot semantic invalidation on
+    // structured styles (`reset_phosphor_state` clears the wave
+    // field with the scene-switch contract). See the constant's doc.
 
     let target_period = Duration::from_secs_f64(1.0 / cfg.target_fps);
     cloud.set_max_sim_delta(target_period);
@@ -155,6 +248,10 @@ pub(crate) fn compute_replay(cfg: &CloudConfig) -> ReplayReport {
     // THE DETERMINISM LAW: every wall-clock-derived state anchor moves
     // onto the virtual clock's origin, so every `elapsed` the engine
     // computes during the sequence is exact `k * period` arithmetic.
+    // Z10: this now covers the armed surfaces too — message_start_time
+    // (rewritten here), the ghost spawn instants (born from the frame
+    // instants below by the Z10 plumbing), and the wave field (born on
+    // the phosphor clock).
     let origin = Instant::now();
     cloud.anchor_virtual_clock(origin);
 
@@ -166,10 +263,37 @@ pub(crate) fn compute_replay(cfg: &CloudConfig) -> ReplayReport {
 
     let mut sim_now = origin;
     let mut digests = Vec::with_capacity(frames_requested as usize);
+    let mut overlay_frames = 0u64;
+    let mut ghost_frames = 0u64;
+    let mut wave_frames = 0u64;
     for i in 0..frames_requested {
         sim_now += target_period;
+        // night-frontier-Z10: the pinned click — injected through the
+        // public set_mouse_click surface at the pinned frame, past the
+        // first frame's one-shot semantic invalidation (see
+        // REPLAY_CLICK_FRAME's doc).
+        if i + 1 == REPLAY_CLICK_FRAME {
+            cloud.set_mouse_click(REPLAY_CLICK_COL, REPLAY_CLICK_LINE);
+        }
         cloud.rain_at(&mut frame, sim_now);
         digests.push(frame_digest(&frame, i + 1, &mut scratch));
+        // night-frontier-Z10: the coverage certificate. Cheap by
+        // construction — the frame was already rendered; these read
+        // the SAME state the render just consumed, no extra work:
+        // - overlay: the draw pass runs when the message grid is
+        //   non-empty (draw_message's own gate);
+        // - ghosts: the scheduler holds live events;
+        // - wave: the field is unsettled (the solver's own
+        //   is_settled()).
+        if !cloud.message_cells_empty() {
+            overlay_frames += 1;
+        }
+        if cloud.event_manager_has_live_ghost() {
+            ghost_frames += 1;
+        }
+        if cloud.wave_field_unsettled() {
+            wave_frames += 1;
+        }
         frame.clear_dirty();
     }
 
@@ -184,6 +308,9 @@ pub(crate) fn compute_replay(cfg: &CloudConfig) -> ReplayReport {
         target_fps: cfg.target_fps,
         base_density: cfg.base_density,
         charset_len: cloud.chars.len(),
+        overlay_frames,
+        ghost_frames,
+        wave_frames,
         sequence_digest: fold_sequence(&digests),
         frame_digests: digests,
     }
@@ -222,6 +349,16 @@ pub(crate) fn run_replay(cfg: &CloudConfig) -> std::io::Result<()> {
     println_safe!("  density: {:.4}", report.base_density);
     println_safe!("  charset_cells: {}", report.charset_len);
     println_safe!("  hash_every: {REPLAY_HASH_EVERY_N_FRAMES}");
+    // night-frontier-Z10: the total-surface coverage certificate —
+    // the proof the armed surfaces actually painted inside the
+    // sequence (a zero counter would mean the arming silently
+    // failed and the digest was core-path-only again).
+    println_safe!(
+        "  coverage: overlay={} ghost={} wave={}",
+        report.overlay_frames,
+        report.ghost_frames,
+        report.wave_frames
+    );
     // The seed is compile-time pinned (the reseed ladder derives every
     // later stream from it counter-based), so the value identifies the
     // sequence as surely as the invocation does.

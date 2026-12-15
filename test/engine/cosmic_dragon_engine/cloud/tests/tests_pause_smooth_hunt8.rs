@@ -117,7 +117,9 @@ fn ghost_events_shift_in_time_excludes_pause_from_age() {
     let mut scheduler = GhostEventScheduler::new(now);
     scheduler.enable_events();
     for _ in 0..2000 {
-        scheduler.evaluate_triggers(0.0, 80, 24, false, false);
+        // night-frontier-Z10: the spawn clock is the test's pinned
+        // instant (the frame instant the render loop passes).
+        scheduler.evaluate_triggers(0.0, 80, 24, false, false, now);
     }
     let count = scheduler.ghost_count();
     scheduler.shift_in_time(Duration::from_secs(60));

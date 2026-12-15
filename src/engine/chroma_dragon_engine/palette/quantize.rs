@@ -171,7 +171,11 @@ impl SgrMode {
 /// xterm-compatible terminals. Terminals remap these slots freely
 /// (that is why the 256-nearest search skips 0..15), but the xterm
 /// defaults are the best neutral reference table.
-const XTERM16_RGB: [(u8, u8, u8); 16] = [
+///
+/// night-frontier-Z10: pub(crate) so the quantizer optimality census
+/// (`quantize_census.rs`) sweeps the same table the shipped search
+/// reads — one source of truth, no hand-copied twin.
+pub(crate) const XTERM16_RGB: [(u8, u8, u8); 16] = [
     (0, 0, 0),       // 0 black
     (205, 0, 0),     // 1 dark red
     (0, 205, 0),     // 2 dark green
@@ -260,7 +264,7 @@ fn oklab256() -> &'static [(f32, f32, f32); 240] {
 /// OKLab L below which mapping to `Black` is legitimate (near-black
 /// inputs). Inputs at or above this luminance are visibly lit and must
 /// not collapse to an invisible black-on-black glyph.
-const BLACK_COLLAPSE_FLOOR_L: f32 = 0.15;
+pub(crate) const BLACK_COLLAPSE_FLOOR_L: f32 = 0.15;
 
 // ── Nearest searches ────────────────────────────────────────────────────────
 
@@ -529,3 +533,10 @@ fn mono_wire_color(is_bg: bool) -> Color {
 #[cfg(test)]
 #[path = "../../../../test/engine/chroma_dragon_engine/palette/tests_quantize.rs"]
 mod tests_quantize;
+
+// night-frontier-Z10 (K3): the quantizer optimality census — the
+// exhaustive 16.7M-input sweep that turns the "exact OKLab-nearest"
+// claim into a verified law. Test-only: the shipped binary carries
+// none of it.
+#[cfg(test)]
+mod quantize_census;
