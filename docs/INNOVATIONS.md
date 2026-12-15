@@ -982,6 +982,18 @@ battery's suspend-resume leg (leg 6): SIGTSTP silences the stream,
 shell-prompt bytes are written to the device while the session is
 stopped, SIGCONT resumes with a repaint burst, and the session exits
 by its own deadline with the full restore tail.
+night-frontier-Z11 (2026-12-15) narrows the honest limit above: the
+Windows ConPTY truth lane
+(`scripts/supermassive/conpty_torture.py`, the `windows_conpty_torture`
+CI job) now exercises the portable torture contracts on Windows
+silicon — resize survival, quit-through-flood, the Z5a paste wedge,
+the deadline exit with its restore tail — through pywinpty against a
+real ConPTY. The SIGTSTP/SIGCONT signal pair this entry's contract
+rides does not exist on Windows (the platform's TermReinit is a `()`
+no-op there by design), and the lane records that as SKIP rows with
+the reason in the row, never a silent omission. Termux remains
+unexercised. See
+[research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md](research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md).
 Truth: `src/platform/termios_snapshot.rs` (the capture, the exact
 re-apply, the no-tty degradation), `src/interactive/signal_handlers.rs`
 (the SIGTSTP capture arm), `src/interactive/event_loop.rs` (the
@@ -1021,6 +1033,13 @@ single-error-after-key pattern on both platforms by mechanism, pinned
 by unit tests, with non-regression proven by the supermassive PTY
 battery (a real EIO mid-run still exits; the quit paths are
 unchanged).
+night-frontier-Z11 (2026-12-15) narrows the honest limit above: the
+Windows ConPTY truth lane runs this entry's quarantine against the
+Windows input pipeline (the input-flood and paste-wedge legs of
+`scripts/supermassive/conpty_torture.py`, the `windows_conpty_torture`
+CI job) — the documented single-error-after-key pattern is now
+exercised on ConPTY silicon, with the POSIX-only surfaces skipped
+loud in the rows. Termux remains unexercised.
 Truth: `src/interactive/terminal_gone.rs` (the guard, the verdict
 state machine, the four tests), `src/interactive/event_loop.rs` (the
 four quarantine call sites, the key-activity arming).
@@ -2234,6 +2253,47 @@ density_band_calibration_must_refute` must FAIL with VERIFICATION
 FAILED (the calibration red), and the lane seat turns exactly that
 red green; `--harness density_modifier_stays_in_band_for_any_input`
 must still SUCCEED beside it.
+
+### 62. The transition-floor ledger (the kernel cost of every transition, night-frontier-Z11)
+
+Problem killed: entries 35 and 56 pinned the kernel floor of the
+STEADY state — one write() per frame, and the whole-frame syscall
+budget of the lean window — and their own honest scopes named the
+residue: every TRANSITION does work the steady state never shows (a
+resize storm's repaint bursts over a relaid-out grid, a config
+churn's live-reload rebuilds, a palette switch's chroma wave), and
+no ledger counted any of it. A regression that made every resize
+repaint the grid five times, or made config apply N cost N², shipped
+invisibly while every steady-state floor stayed green. Mechanism:
+`scripts/supermassive/transition_floor.py` drives three pinned
+windows on the release lane under strace — the torture resize
+cadence (10 Hz over the extreme sizes), 5 pinned `config.toml`
+applies, 4 `c` palette presses — and pins each as a BAND per
+transition event (writes per resize flip, syscalls per config apply,
+writes per palette switch). Bands, not exact numbers, by law: a
+repaint burst legitimately scales with the number of changed cells,
+so the band EDGES are the contract (the floor keeps entry 35's
+one-write-per-frame law — under-emission is a correctness break; the
+ceilings catch the K-repaint and quadratic-cascade classes). Teeth,
+proven by injection beside every band checker: a 10×-ceiling burst,
+a starved-zero window, and an unparsable strace line each FAIL;
+unparsable lines are findings, never skipped (the entry-35 parser
+law). Honest scope: the bands pin the release lane on Linux (strace
+is Linux-only, the family contract); the absolute values are
+configuration-bound and version-bound like every floor — a legitimate
+engine change moves a band deliberately. The first CI run calibrates
+the edges: a mis-set band fails loud with the measured ratio in the
+row, and the failure mode is a corrected band, never a silent pass.
+Truth: `scripts/supermassive/transition_floor.py` (the three
+windows, the band checker, the strace parser, the four teeth),
+`.github/workflows/supermassive.yml` (the `transition_floor` job).
+Verifier: the `transition_floor` supermassive leg must read
+MASS-VERDICT: PASS — the three windows inside their bands and the
+teeth rows firing on their injected violations; the parser law and
+all four teeth are additionally verified host-side (the strace
+windows themselves require the CI lane's strace). Companion lane:
+`conpty_torture.py` (the same night) proves the transition CONTRACTS
+survive Windows ConPTY; this ledger prices their Linux kernel cost.
 
 ## Retired by verdict
 

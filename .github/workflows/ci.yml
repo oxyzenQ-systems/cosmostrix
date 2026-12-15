@@ -793,6 +793,94 @@ jobs:
             }
           }
 
+  # night-frontier-Z11 (K4): the Windows ConPTY truth lane. INNOVATIONS
+  # entries 37/38 carried the honest limit twice - "Windows ConHost
+  # cannot be exercised in this repo's CI" - with the cross-platform
+  # claims proven by mechanism + unit tests only. This job closes the
+  # documented blind spot on Windows silicon: the torture battery's
+  # platform-portable legs (resize storm, input flood, the Z5a paste
+  # wedge, deadline exit) run against a real ConPTY through pywinpty,
+  # with the POSIX-signal legs skipped LOUD in the rows (SIGTSTP/
+  # SIGCONT do not exist on Windows; the TermReinit contract is a ()
+  # no-op there by design - the skip reason is in the MASS row, never
+  # silent). One job, a hard time ceiling, and the verdict fails on
+  # any FAIL row exactly like the Linux torture twin.
+  windows_conpty_torture:
+    needs: [version-sync]
+    name: Cosmic Dragon Guard - ConPTY torture (windows truth lane)
+    # NIGHT-runner-pin: same pin discipline as windows_build above.
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      - name: Setup cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      # The torture lanes exercise the interactive contract, not the
+      # release codegen: the dev profile build is what the Linux
+      # torture lane runs against too (build.sh debug + the battery),
+      # and it keeps this job inside the ceiling.
+      - name: Build (debug)
+        shell: pwsh
+        run: cargo build --profile dev --locked
+
+      - name: Install pywinpty (the ConPTY binding)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --upgrade pip pywinpty
+
+      - name: Run the ConPTY torture battery
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mass = "conpty-mass.log"
+          if (Test-Path $mass) { Remove-Item $mass }
+          python scripts/supermassive/conpty_torture.py `
+            --binary target/debug/cosmostrix.exe `
+            --mass $mass `
+            --workdir "$env:TEMP\cosmostrix-conpty"
+          Get-Content $mass
+
+      - name: Verdict
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mass = "conpty-mass.log"
+          if (-not (Test-Path $mass)) {
+            Write-Host "MASS-VERDICT: FAIL (no mass log - the battery never ran)"
+            exit 1
+          }
+          $rows = Get-Content $mass
+          $rows | Write-Host
+          $bad = @($rows | Where-Object { $_ -match 'FAIL' })
+          if ($bad.Count -gt 0) {
+            Write-Host "MASS-VERDICT: FAIL ($($bad.Count) FAIL rows)"
+            exit 1
+          }
+          Write-Host "MASS-VERDICT: PASS"
+          Write-Host "OK: the Windows truth lane is live - the portable torture contracts hold on ConPTY, and the POSIX-only legs are skipped loud with their reasons in the rows"
+
+      - name: Upload the mass log (the dataset row)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: conpty-torture-mass-${{ github.run_id }}
+          path: conpty-mass.log
+          if-no-files-found: ignore
+
   freebsd_native_build:
     name: Cosmic Dragon Guard - Build (freebsd native)
     runs-on: ubuntu-24.04

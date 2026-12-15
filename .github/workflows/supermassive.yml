@@ -1434,6 +1434,99 @@ jobs:
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
 
+  # night-frontier-Z11 (K5): the transition-floor ledger - the kernel
+  # cost of the transitions the steady-state floors (entries 35/56)
+  # never measured: a resize storm's repaint bursts, a config churn's
+  # live-reload rebuilds, a palette switch's chroma wave. Pinned as
+  # BANDS per transition event on the pinned release-lane windows
+  # (a repaint burst legitimately scales with changed cells; the
+  # band edges are the contract, the exact number is not). Teeth
+  # proven by injection beside every band checker; unparsable strace
+  # lines are findings, never skipped (the entry-35 parser law).
+  transition_floor:
+    name: supermassive test - transition floor ledger (the transition kernel cost)
+    runs-on: ubuntu-24.04
+    needs: [build_musl]
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the built battery binary
+        uses: actions/download-artifact@v8
+        with:
+          name: cosmostrix-pro-v3-musl
+          path: /tmp/mass-bin
+
+      - name: Restore the exec bit
+        run: chmod 755 /tmp/mass-bin/cosmostrix
+
+      - name: Ensure strace
+        run: |
+          set -euo pipefail
+          if ! command -v strace >/dev/null 2>&1; then
+            for attempt in 1 2 3; do
+              if sudo apt-get update && sudo apt-get install -y strace; then
+                break
+              fi
+              echo "apt attempt ${attempt} failed; retrying" >&2
+              sleep 5
+            done
+          fi
+          strace -V
+
+      - name: Run the transition-floor ledger
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-transition.log"
+          rm -f "${MASS}"
+          python3 scripts/supermassive/transition_floor.py \
+            --binary /tmp/mass-bin/cosmostrix \
+            --mass "${MASS}" \
+            --workdir /tmp/cosmostrix-transition \
+            --budget 120
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          MASS="/tmp/mass-transition.log"
+          echo "--- MASS-RESULT relay (transition floor) ---"
+          cat "${MASS}"
+          if [ ! -f "${MASS}" ] || grep -q 'FAIL' "${MASS}"; then
+            echo "MASS-VERDICT: FAIL"
+            exit 1
+          fi
+          echo "MASS-VERDICT: PASS"
+          echo "OK: the transition kernel cost is pinned - resize repaint bursts, config-apply rebuilds, and palette-switch waves all sit inside their measured bands"
+
+      - name: Upload the transition traces (the dataset rows)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: transition-floor-traces-${{ github.run_id }}
+          path: /tmp/cosmostrix-transition/
+          if-no-files-found: ignore
+
+      - name: Transition floor summary (the longitudinal dataset row)
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Supermassive watch - transition floor ledger"
+            echo
+            echo "- trigger: ${{ github.event_name }}"
+            echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"
+            echo
+            echo "### relay rows"
+            echo
+            echo '```'
+            cat /tmp/mass-transition.log
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   # night-frontier-Z10 (K3): the quantizer optimality census - every
   # one of the 16,777,216 sRGB u8 inputs swept against an independent
   # f64 OKLab reference under two laws (never-worse-than-true-nearest,

@@ -82,6 +82,36 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### research: night-frontier-Z11 - the Windows ConPTY truth lane and the transition-floor ledger (2026-12-15)
+
+- **The Windows ConPTY truth lane (K4, landed).** The honest limit
+  entries 37/38 each named twice - "Windows ConHost cannot be
+  exercised in this repo's CI" - is narrowed: `cargo check --target
+  x86_64-pc-windows-msvc` passes clean from Linux (the platform
+  story already compiled; what was missing was evidence), and the
+  new `windows_conpty_torture` CI job (windows-2025, pywinpty,
+  12-minute ceiling) runs the portable torture contracts on Windows
+  silicon: resize-storm via ConPTY's resize, input-flood with the Z5a
+  bracketed-paste canaries, the paste-wedge regression, and the
+  deadline exit with its restore tail asserted through the same
+  pty_assert grammar. The POSIX-only legs (signal-storm,
+  suspend-resume, config-churn's notify backend) skip LOUD with the
+  reason in the MASS row - never silent. Termux remains unexercised;
+  the residue is now "Termux only".
+- **The transition-floor ledger (K5, landed).** Entries 35/56 pinned
+  the steady state and named the transition residue; the new
+  `transition_floor` supermassive leg prices it: three pinned strace
+  windows (the torture resize cadence, 5 config applies, 4 palette
+  switches), each pinned as a BAND per transition event - writes per
+  resize flip [1,6], syscalls per config apply [50,2000], writes per
+  palette switch [1,6]. The floors keep entry 35's one-write law; the
+  ceilings catch the K-repaint and quadratic-cascade classes no
+  steady-state ledger can see. Four injection teeth beside the band
+  checkers; unparsable strace lines are findings, never skipped. The
+  first CI run calibrates the edges - a mis-set band fails loud with
+  the measured ratio in the row. The full record is
+  docs/research/NIGHT_FRONTIER_Z11_WINDOWS_TRANSITION.md.
+
 ### research: night-frontier-Z10 - the total-surface replay oracle, the quantizer optimality census, and the scoped minimality seat (2026-12-15)
 
 - **Total-surface replay determinism (K1, landed).** The replay
