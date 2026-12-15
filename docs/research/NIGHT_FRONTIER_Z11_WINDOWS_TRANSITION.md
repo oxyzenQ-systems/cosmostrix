@@ -135,11 +135,18 @@ surface:
    `--- SIGWINCH ---` delivery lines (134 findings on the resize
    window alone — the 10 Hz storm arrives as signal lines). Parser
    taught both classes; anything else stays a finding.
-2. **The config window died at the config allowlist**: `--config
-   /tmp/...` is rejected (only platform config dirs are legal) — the
-   child exited 2 with applies=1, 8 syscalls. The window now churns a
-   real `config.toml` under `XDG_CONFIG_HOME` pointed at the workdir,
-   inside the allowlist, without touching the user's config.
+2. **The config window died TWICE, one key at a time** — and each
+   death was the loud row doing its job: first at the allowlist
+   (`--config /tmp/...` is rejected; only platform config dirs are
+   legal — applies=1, 8 syscalls), then at the schema itself (the
+   churn keys were not real keys: `color.scheme` is spelled `color`,
+   and `color.tune.hue` does not exist — the tune schema takes
+   brightness/saturation/head/body/tail; an unknown key exits 2 before
+   the first frame). The window now churns `color = "green"` +
+   `color.tune.brightness` nudges under `XDG_CONFIG_HOME` pointed at
+   the workdir — inside the allowlist, inside the schema, verified
+   locally to boot the engine to its clean deadline exit (rc=0)
+   before the fix re-landed.
 3. **The resize reap left rc=None** when the master closed before a
    WNOHANG reaped the child — fixed with a bounded blocking reap.
 4. **The dev-host band estimates were wrong by an order of

@@ -357,10 +357,24 @@ def window_config_churn(binary: str, workdir: Path, mass_path: Path) -> bool:
     trace.unlink(missing_ok=True)
     cfg = workdir / "xdg" / "cosmostrix" / "config.toml"
     cfg.parent.mkdir(parents=True, exist_ok=True)
-    base_cfg = 'color.scheme = "green"\n'
+    # The churn keys must be ones the config schema accepts - the CI
+    # runs caught BOTH invalid keys one at a time: `color.tune.hue`
+    # (not a real key; the tune schema takes brightness/saturation/
+    # head/body/tail) and `color.scheme` (the schema's spelling is
+    # the bare `color`), each exiting the child with 2 before the
+    # first frame. `color` + `color.tune.brightness` boot the engine
+    # locally (verified: the run reaches the interactive loop), and
+    # every edit fires the same live-reload rebuild path the window
+    # prices.
+    base_cfg = 'color = "green"\n'
 
-    def write_cfg(hue: int) -> None:
-        cfg.write_text(base_cfg + f"color.tune.hue = {hue}\n", encoding="utf-8")
+    def write_cfg(step: int) -> None:
+        # brightness = 1.0 + 0.05*step stays inside the tune
+        # validator's accepted range across all 5 pinned steps.
+        brightness = 1.0 + 0.05 * step
+        cfg.write_text(
+            base_cfg + f"color.tune.brightness = {brightness}\n", encoding="utf-8"
+        )
 
     write_cfg(0)
     applies = 0
@@ -373,7 +387,7 @@ def window_config_churn(binary: str, workdir: Path, mass_path: Path) -> bool:
         # latency - that is the config suite's own contract).
         target = int(elapsed / 0.8) + 1
         while applies < min(target, CONFIG_APPLIES):
-            write_cfg(applies * 10)
+            write_cfg(applies)
             applies += 1
 
     # The first CI run taught the window the config allowlist: --config
