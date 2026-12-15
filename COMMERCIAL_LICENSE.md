@@ -154,7 +154,7 @@ figure below is measurable from this repository (cloc 2.04, with
   discrete cell grid.
 - **Three locked engines.** Cosmic Dragon (diff-based renderer,
   back-buffer comparison, RLE-batched ANSI emission), Chroma Dragon
-  (OKLab perceptual color pipeline, Phase 9-D locked), Crystal Dragon
+  (OKLab perceptual color pipeline, Phase 9-E locked), Crystal Dragon
   (time-of-day ambient scheduler, point-based temperature grouping).
 - **Fourteen rain styles.** Three core atmospheres, seven style
   flagships (including the two invented-math styles, `aeolian` and

@@ -20,7 +20,37 @@
 > (2026-12-08, at the post-night-cyber-blade-6 head — outcome
 > directly below the first), night-depth-cleanup-Z-1 third pass
 > (2026-12-15, at the post-sign-logo head — outcome directly below
-> the second).
+> the second), night-depth-cleanup-Z-2 (2026-12-15, at the post-Z11
+> head — outcome directly below the third).
+>
+> **night-depth-cleanup-Z-2 outcome** (2026-12-15) — the same
+> directive at the post-Z11 head (K4 ConPTY lane + K5 transition
+> ledger landed hours earlier), source code = truth, archive
+> excluded, tell-once preserved. The mechanical floor held before
+> any edit (docs-audit: zero broken refs, stale paths, stale
+> counts; codespell, shfmt, bash -n, yamllint green). The depth
+> hunt found the drifts the Z11 landing itself caused and one gate
+> defect: (1) stale-hunt's CLI ground truth had no vocabulary for
+> subcommand-scoped flags — `sig --print-json` is hand-parsed in
+> argv_expand.rs BEFORE clap, so it lives on no derive and all 7
+> correct comment references false-flagged as unknown flags; the new
+> SUBCOMMAND_FLAGS registry carries it with the parse-site evidence
+> (a curated dict citing argv_expand.rs, not a blind allowlist —
+> the negative control is the pre-fix run's 7 findings), and the
+> scan is back to zero. (2) The truth-note constants drifted by the
+> Z11 harnesses themselves: recounted to 3164 test fns (2546 in
+> `test/` + 607 in `src/` + 11 in `build.rs`), 553 tracked `.rs`
+> files, 85 tracked scripts (47 `.sh` + 38 `.py` — the Z11
+> transition_floor.py and conpty_torture.py are two of the three
+> new `.py`); docs-audit notes and section 3 carry the recount.
+> (3) `src/diagnostics/info.rs` — the `--docs` text surface —
+> still said "Phase 9-D with 19 CI-enforced invariants" while the
+> engine's own pinned constant reads "9-E (locked)" and the family
+> has 22; the Z-1 third pass reconciled every doc copy and missed
+> the one that ships inside the binary's help text. Fixed to 9-E /
+> 22. The chroma README's phase-table rows (9-B/9-D "19 invariants")
+> stay verbatim — locked history rows describing when those phases
+> landed, framed by the table's own chronology.
 >
 > **night-depth-cleanup-Z-1 second-pass outcome** (2026-12-08) — the
 > org-move head (night-cyber-blade-6) made the live tree's references
@@ -219,14 +249,14 @@ removal/retirement/move/example framing on the line, in the preceding
 
 The era files and dated records quote test counts and theme counts that
 were accurate at their time; they stay verbatim. Current numbers for
-anyone triaging (recounted 2026-12-15, night-depth-cleanup-Z-1 third
-pass): 3160 `#[test]` fns across the tracked tree (2546 in `test/`,
-603 in `src/`, 11 in `build.rs`), 44 builtin themes (`THEME_COUNT`,
-`src/theme/mod.rs`), 552 tracked `.rs` files, 82 tracked shell/python
-scripts in `scripts/` (47 `.sh` + 35 `.py`, plus the `entropy_seed.rs`
-microvm payload). The chroma engine sits at Phase 9-E (the locked
-current form; 22 lock invariants, INV-01 through INV-22). Historical
-entries are never retroactively updated.
+anyone triaging (recounted 2026-12-15, night-depth-cleanup-Z-2 at the
+post-Z11 head): 3164 `#[test]` fns across the tracked tree (2546 in
+`test/`, 607 in `src/`, 11 in `build.rs`), 44 builtin themes
+(`THEME_COUNT`, `src/theme/mod.rs`), 553 tracked `.rs` files, 85
+tracked shell/python scripts in `scripts/` (47 `.sh` + 38 `.py`, plus
+the `entropy_seed.rs` microvm payload). The chroma engine sits at
+Phase 9-E (the locked current form; 22 lock invariants, INV-01
+through INV-22). Historical entries are never retroactively updated.
 
 ## 4. Standing verification (run after any doc pass)
 

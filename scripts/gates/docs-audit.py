@@ -45,7 +45,14 @@ HIST_RE = re.compile(
     r"was written|was retained|example|illustrat|pattern|mirrors|"
     r"such as|e\.g\.|accurate at|predate|originally|used to|"
     r"at the time|snapshot|verbatim|never committed|"
-    r"as-of-commit|retroactive",
+    r"as-of-commit|retroactive|"
+    # night-depth-cleanup-Z-2: the cleanup-outcome records quote the
+    # stale claim they fixed ("still said ...", "... corrected to"),
+    # and the chroma README pins its audit to a dated commit
+    # ("Audited at the Phase 9-D peak (commit 69af079, 2026-08-19)").
+    # Both are point-in-time facts about the past, not live claims -
+    # the Z-1 precedent (adding "retired") extended for their verbs.
+    r"still said|corrected to|audited at",
     re.IGNORECASE,
 )
 
@@ -249,22 +256,32 @@ count_patterns = [
     (r"\b18 invariants\b", "22 invariants (chroma lock family, recounted 2026-11-20)"),
     (
         r"\b1[45]\d\d\+? tests\b",
-        "3160 test fns (current static count, recounted 2026-12-15)",
+        "3164 test fns (current static count, recounted 2026-12-15 Z-2)",
     ),
-    (r"~1,?500 tests\b", "3160 test fns (current static count, recounted 2026-12-15)"),
+    (
+        r"~1,?500 tests\b",
+        "3164 test fns (current static count, recounted 2026-12-15 Z-2)",
+    ),
     (
         r"\b220\+ source files\b|\b226 source\b",
-        "552 tracked .rs files (current, recounted 2026-12-15)",
+        "553 tracked .rs files (current, recounted 2026-12-15 Z-2)",
     ),
     (
         r"~2,?500 tests\b|\b252[0-9] tests\b",
-        "3160 test fns (current static count, recounted 2026-12-15)",
+        "3164 test fns (current static count, recounted 2026-12-15 Z-2)",
     ),
     (
         r"\b43[0-9] \.rs files\b",
-        "552 tracked .rs files (current, recounted 2026-12-15)",
+        "553 tracked .rs files (current, recounted 2026-12-15 Z-2)",
     ),
-    (r"Phase 9-B", "Phase 9-E (locked, CHROMA_DRAGON_ENGINE_VERSION)"),
+    (
+        r"Phase 9-[BD]",
+        "Phase 9-E (locked, CHROMA_DRAGON_ENGINE_VERSION)",
+    ),
+    (
+        r"\b19 CI-enforced invariants\b|\b19 invariants\b(?!.*9-[BD])",
+        "22 invariants (INV-01 through INV-22; the 19s live only in the chroma README's locked phase-history rows)",
+    ),
 ]
 count_hits = defaultdict(list)
 for f in files:

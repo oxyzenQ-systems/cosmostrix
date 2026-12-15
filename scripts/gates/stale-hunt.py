@@ -332,6 +332,19 @@ EXTERNAL_TOOL_FLAGS = {
     "--server-response",
 }
 
+# night-depth-cleanup-Z-2: subcommand-scoped flags the clap surface
+# never sees. `sig --print-json` is parsed by hand in
+# src/cli/argv_expand.rs (the subcommand intercept: `sig`/`signature`
+# is consumed BEFORE clap, so the flag lives on no derive) — the
+# depth-matrix output contract, verified live by `cosmostrix sig
+# --print-json`. Registered with the file that implements the parse
+# and the reason, the same way EXTERNAL_TOOL_FLAGS carries its
+# evidence; NOT a blind allowlist (if argv_expand's intercept dies,
+# this entry dies with it).
+SUBCOMMAND_FLAGS = {
+    "--print-json": "the sig subcommand's one option (argv_expand.rs hand-parse)",
+}
+
 PLACEHOLDER_FLAGS = {"--foo", "--flag", "--bar", "--baz"}
 
 
@@ -508,6 +521,7 @@ def scan():
                     or flag in EXTERNAL_TOOL_FLAGS
                     or flag in PLACEHOLDER_FLAGS
                     or flag in TYPO_EXAMPLE_FLAGS
+                    or flag in SUBCOMMAND_FLAGS
                 ):
                     continue
                 # Glob/placeholder patterns: `--list-*`, `--bench_X`.

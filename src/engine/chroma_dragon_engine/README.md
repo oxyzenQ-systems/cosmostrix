@@ -16,8 +16,9 @@ keep the invariant suite green.
 
 The code in this directory has been audited for:
 
-- **Peak optimization** — Phase 9-D (9 phases of perceptual color
-  work). Every cell-color decision path reviewed for zero-cost
+- **Peak optimization** — Phase 9-E (the locked current peak; the
+  audit itself was done at the 9-D head, commit `69af079`). Every
+  cell-color decision path reviewed for zero-cost
   abstractions, no `format!()` / `to_string()` / unnecessary `.clone()`
   in the hot path (`resolve_cell_color`).
 - **Efficient resource use** — palette slot table with direct indexing

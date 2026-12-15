@@ -189,7 +189,7 @@ Truth: `src/engine/cosmic_dragon_engine/cloud/pause.rs`.
 Verifier: the paused-mode contract in [HUD.md](HUD.md); the
 NIGHT-hunter research records in [research/](research/).
 
-### 11. The Chroma Dragon OKLab pipeline (Phase 9-D)
+### 11. The Chroma Dragon OKLab pipeline (Phase 9-E)
 
 Problem killed: raw RGB interpolation produces muddy midpoints on
 hue-crossing gradients and hard seams on palette switches. Mechanism:

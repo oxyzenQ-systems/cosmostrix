@@ -271,7 +271,7 @@ decision about *what color a cell becomes*.
              instability), palette-aware ghost + anomaly halos.
   tuning     All Chroma tuning constants in one auditable place.
 
-The engine is at Phase 9-D with 19 CI-enforced invariants
+The engine is at Phase 9-E with 22 CI-enforced invariants
 (theme sweep, floor bounds, hierarchy, hue preservation, round-trip
 accuracy, ...). The phase history and the full invariant list live
 in `src/engine/chroma_dragon_engine/README.md` — not repeated here
