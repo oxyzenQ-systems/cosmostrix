@@ -164,6 +164,21 @@ row, and the failure mode is a corrected band. The teeth and the
 parser law were re-verified locally against the EXACT lines the CI
 run produced before the fix re-landed.
 
+### The Windows lane's own calibration finding
+
+The first `windows_conpty_torture` run (2026-12-15, job 152658663004)
+died in leg 1 on a wrong API guess: pywinpty's resize is
+`setwinsize(rows, cols)`, not `set_size`, and there is no
+`can_read()` — `read()` blocks and raises EOFError, and readiness is
+`select()` over the reader socket's `proc.fd`. The harness was
+rewritten against the pywinpty 3.1.2 SOURCE (downloaded and grepped,
+not guessed): every `proc.*` call site is now AST-verified to exist
+in the real API (spawn/read/write/terminate/isalive/setwinsize/
+exitstatus/wait/fd), the drain is select-driven like the pty twin,
+and the legs keep their shapes. This is the same law as the K5
+calibration: the CI run is the first real exercise, and its findings
+are fixed at the source and recorded, not retried blindly.
+
 ## What this pass did NOT do
 
 - The Windows config-churn leg is deferred (recorded in the skip

@@ -16,9 +16,8 @@ blind spot closes on silicon:
 
   Legs ported (the platform-portable four):
   1. resize-storm   - the same extreme-size hammer at 10 Hz via
-                      ConPTY's SetConsoleScreenBufferSize path
-                      (pywinpty's set_size), the Windows analog of
-                      SIGWINCH storming.
+                      ConPTY's setwinsize (pywinpty's resize API, the
+                      Windows analog of SIGWINCH storming).
   2. input-flood    - the same junk pool (including the Z5a
                       bracketed-paste canaries) at the same cadence,
                       quit-through-flood must win.
@@ -127,10 +126,21 @@ def run_hostile_conpty_session(
     (or a hook-driven 'q') ends the session; the hard watchdog
     terminates it at the budget. Returns (exit code, bytes captured);
     a watchdog kill reports 1 (the pywinpty terminate path).
+
+    pywinpty API notes (verified against the pywinpty 3.1.2 source,
+    winpty/ptyprocess.py - the first CI run caught the wrong-guess
+    spellings): readiness is select() over `proc.fd` (the internal
+    reader socket's descriptor, the nonblocking twin of the pty
+    master's select), reads go through the blocking `proc.read()`
+    which raises EOFError when the ConPTY closed, and the resize API
+    is `setwinsize(rows, cols)` (not set_size). spawn's dimensions
+    tuple is (rows, cols) as well.
     """
+    import select as _select
+
     proc = PtyProcess.spawn(
         [binary, *child_args],
-        dimensions=(80, 24),
+        dimensions=(24, 80),
         cwd=str(REPO_ROOT),
     )
     captured = 0
@@ -138,6 +148,22 @@ def run_hostile_conpty_session(
     killed = False
     log_path.write_bytes(b"")
     code: int | None = None
+
+    def drain_once() -> None:
+        """Read one ready chunk from the ConPTY into the log (best effort)."""
+        nonlocal captured
+        try:
+            ready, _, _ = _select.select([proc.fd], [], [], 0)
+            if not ready:
+                return
+            chunk = proc.read(65536)
+        except (EOFError, OSError):
+            return
+        if chunk:
+            captured += len(chunk)
+            with open(log_path, "ab") as handle:
+                handle.write(chunk.encode("utf-8", errors="replace"))
+
     try:
         while True:
             elapsed = time.monotonic() - start
@@ -147,36 +173,34 @@ def run_hostile_conpty_session(
                 break
             if on_tick is not None:
                 on_tick(proc, elapsed)
-            # Drain whatever ConPTY delivered this poll window.
-            while proc.isalive() and proc.can_read():
-                chunk = proc.read(65536)
-                if chunk:
-                    captured += len(chunk)
-                    with open(log_path, "ab") as handle:
-                        handle.write(chunk.encode("utf-8", errors="replace"))
+            drain_once()
             if not proc.isalive():
                 break
             time.sleep(0.05)
-        try:
-            code = proc.exitstatus if not killed else None
-        finally:
-            pass
+        if not killed:
+            try:
+                proc.wait()
+            except (EOFError, OSError):  # the ConPTY reader closes on exit
+                pass
+            code = proc.exitstatus
         # Drain the exit burst the child wrote on its way out.
         deadline = time.monotonic() + 2.0
         while time.monotonic() < deadline:
-            try:
-                if not proc.isalive() and not proc.can_read():
-                    break
-                if proc.can_read():
+            if not proc.isalive():
+                try:
+                    ready, _, _ = _select.select([proc.fd], [], [], 0.1)
+                    if not ready:
+                        break
                     chunk = proc.read(65536)
-                    if chunk:
-                        captured += len(chunk)
-                        with open(log_path, "ab") as handle:
-                            handle.write(chunk.encode("utf-8", errors="replace"))
-                    continue
-                break
-            except OSError:  # the ConPTY pipe is closing
-                break
+                    if not chunk:
+                        break
+                    captured += len(chunk)
+                    with open(log_path, "ab") as handle:
+                        handle.write(chunk.encode("utf-8", errors="replace"))
+                except (EOFError, OSError):
+                    break
+            else:
+                time.sleep(0.05)
     finally:
         try:
             if proc.isalive():
@@ -198,7 +222,7 @@ def leg_resize_storm(mass_path: Path, workdir: Path) -> bool:
         if elapsed - last_flip >= 0.1:  # the same 10 Hz cadence
             cols, rows = sizes[int(elapsed * 10) % len(sizes)]
             try:
-                proc.set_size(cols, rows)
+                proc.setwinsize(rows, cols)
             except OSError:  # dying ConPTY, not a leg failure
                 pass
             last_flip = elapsed
