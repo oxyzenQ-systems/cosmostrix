@@ -4,7 +4,7 @@
 # The fuzz lane's workspace (night-dragon-maintenance-5): continuous
 # proof that the diagnostic sink guard cannot be broken into a panic
 # or a terminal injection. Ported from the mature sibling's lane
-# (github.com/oxyzenQ/zejtron fuzz/, the libFuzzer shape), adapted to
+# (github.com/oxyzenQ-systems/zejtron fuzz/, the libFuzzer shape), adapted to
 # the surface cosmostrix actually ships.
 #
 # A separate cargo workspace on purpose: the fuzzer's dependency

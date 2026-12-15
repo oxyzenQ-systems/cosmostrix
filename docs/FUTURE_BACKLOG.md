@@ -18,7 +18,9 @@
 > depth pass), night-depth-cleanup-Z-1 (2026-12-01, the Z-1 total
 > depth pass — outcome below), night-depth-cleanup-Z-1 second pass
 > (2026-12-08, at the post-night-cyber-blade-6 head — outcome
-> directly below the first).
+> directly below the first), night-depth-cleanup-Z-1 third pass
+> (2026-12-15, at the post-sign-logo head — outcome directly below
+> the second).
 >
 > **night-depth-cleanup-Z-1 second-pass outcome** (2026-12-08) — the
 > org-move head (night-cyber-blade-6) made the live tree's references
@@ -40,6 +42,32 @@
 > refreshed with the same recount. Standing policy: re-count the
 > truth-note constants at every depth pass, not just at every corpus
 > rule change.
+>
+> **night-depth-cleanup-Z-1 third-pass outcome** (2026-12-15) — the
+> same directive at the post-sign-logo head, source code = truth.
+> The mechanical floor held (docs-audit, stale-hunt, codespell,
+> shfmt, bash -n, yamllint all PASS before the pass started). The
+> depth hunt found what the gates mis-carry: (1) the chroma lock
+> sentinel (`lock_inv13_19.rs`) said 23 invariants where the family
+> has 22 (INV-01 through INV-22) — the Z4a pass added INV-20/21 and
+> bumped the counter from 19 to 23 (one over), the Z5b pass added
+> INV-22 without touching it, and the night-depth-cleanup-2 census
+> reconciled the docs but missed the sentinel; the status line, the
+> comment, the constant, and the assert now read 22. (2) The gate
+> truth notes drifted again (3145 test fns / 550 `.rs` files,
+> recounted 2026-12-08): recounted to 3160 (2546 in `test/` + 603
+> in `src/` + 11 in `build.rs`) and 552 tracked `.rs` files, and
+> the "Phase 9-D (final form)" note corrected to Phase 9-E — the
+> pinned `CHROMA_DRAGON_ENGINE_VERSION` reads "9-E (locked)".
+> (3) The sibling-estate links followed the organization move:
+> `oxyzenQ/zelynic` and `oxyzenQ/zejtron` 301-redirect to
+> `oxyzenQ-systems/*`, so the two live carriers (`fuzz/Cargo.toml`,
+> `scripts/ci/supplychain-verdict.py`) take the organization
+> spelling; dated records keep their day's spelling and the owner
+> profile links stay. (4) `benchmark/.gitignore` dropped the
+> deleted `scripts/run_scaling_benchmarks.py` from its regeneration
+> note. The standing triage census (section 3) refreshes to this
+> recount.
 >
 > **night-depth-cleanup-Z-1 outcome** (2026-12-01) — the same directive
 > at the new head, source code = truth. The mechanical floor was at
@@ -191,13 +219,14 @@ removal/retirement/move/example framing on the line, in the preceding
 
 The era files and dated records quote test counts and theme counts that
 were accurate at their time; they stay verbatim. Current numbers for
-anyone triaging (recounted 2026-12-08, night-depth-cleanup-Z-1): 3145
-`#[test]` fns across the tracked tree (2546 in `test/`, 599 in
-`src/`, 11 in `build.rs`), 44 builtin themes (`THEME_COUNT`,
-`src/theme/mod.rs`), 550 tracked `.rs` files, 79 tracked shell/python
-scripts in `scripts/` (44 `.sh` + 35 `.py`, plus the `entropy_seed.rs`
+anyone triaging (recounted 2026-12-15, night-depth-cleanup-Z-1 third
+pass): 3160 `#[test]` fns across the tracked tree (2546 in `test/`,
+603 in `src/`, 11 in `build.rs`), 44 builtin themes (`THEME_COUNT`,
+`src/theme/mod.rs`), 552 tracked `.rs` files, 82 tracked shell/python
+scripts in `scripts/` (47 `.sh` + 35 `.py`, plus the `entropy_seed.rs`
 microvm payload). The chroma engine sits at Phase 9-E (the locked
-current form). Historical entries are never retroactively updated.
+current form; 22 lock invariants, INV-01 through INV-22). Historical
+entries are never retroactively updated.
 
 ## 4. Standing verification (run after any doc pass)
 

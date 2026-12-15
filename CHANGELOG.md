@@ -80,6 +80,50 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-depth-cleanup-Z-1 third pass - the sentinel census, truth notes, and sibling-estate links re-verified at the sign-logo head
+
+- The mechanical floor held at the post-sign-logo head before any
+  change: docs-audit, stale-hunt, codespell, shfmt, bash -n, and
+  yamllint all PASS clean; the depth hunt then found the residuals
+  below (source code = truth; dated records keep the spelling of
+  their day, per the blade-6 law).
+- `test/engine/chroma_dragon_engine/tests/lock_inv13_19.rs`: the
+  sentinel tripwire read 23 invariants where the chroma lock family
+  has 22 (INV-01 through INV-22). The Z4a pass added INV-20/21 and
+  bumped the counter from 19 to 23 — one over; the Z5b pass added
+  INV-22 without touching it; the night-depth-cleanup-2 census then
+  reconciled the docs to 22 but missed the sentinel, so the assert
+  that demands "INV_COUNT must match the actual invariant count"
+  mismatched for 27 days. The status line, the comment, the
+  constant, and the assert all read 22 now.
+- `scripts/gates/docs-audit.py`: the truth-note constants are
+  recounted at this head — 3160 `#[test]` fns (2546 in `test/` +
+  603 in `src/` + 11 in `build.rs`) and 552 tracked `.rs` files,
+  recounted 2026-12-15 (the prior 3145 / 550 values from 2026-12-08
+  had drifted behind the latest test additions); the "Phase 9-D
+  (final form)" note corrected to Phase 9-E, the value the pinned
+  `CHROMA_DRAGON_ENGINE_VERSION` constant actually carries. The
+  22-invariants note is re-verified live against the lock tree.
+- The sibling-estate references follow the organization move:
+  `oxyzenQ/zelynic` and `oxyzenQ/zejtron` answer 301 redirects to
+  `oxyzenQ-systems/*` (the repos transferred off the personal
+  account), so the blade-6 exemption's premise — they live on the
+  personal account — no longer holds. The two live carriers take
+  the organization-canonical spelling (`fuzz/Cargo.toml` lane
+  provenance comment, `scripts/ci/supplychain-verdict.py`
+  sentinel-identity comment); dated records (`docs/research/`,
+  `docs/audits/`, CHANGELOG history) keep their day's spelling, and
+  the owner profile links (`github.com/oxyzenQ`,
+  `github.com/oxyzenQ.gpg`) stay as they are — the profile itself
+  never moved (verified live, HTTP 200).
+- `benchmark/.gitignore`: the regeneration note drops the deleted
+  `scripts/run_scaling_benchmarks.py` mention — the script is gone;
+  `benchmark/benchmark.sh` is the regenerator.
+- `docs/FUTURE_BACKLOG.md`: the standing triage census refreshes to
+  the 2026-12-15 recount (3160 / 552 / 82 shell+python scripts:
+  47 `.sh` + 35 `.py`), and the header ledger gains this
+  third-pass outcome record.
+
 ### fix: night-depth-cleanup-Z-1 second pass - the cleanup floor re-baselined at the org-move head
 
 - The mechanical floor held at the post-blade-6 head before any

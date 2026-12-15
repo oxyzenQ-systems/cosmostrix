@@ -10,7 +10,7 @@
 The Sunday maintenance lane audits every workspace lockfile against
 the RustSec advisory database and speaks the owner's two scenarios,
 under the estate's sentinel identity - the same bot the zejtron
-sibling runs (github.com/oxyzenQ/zejtron, the mature reference).
+sibling runs (github.com/oxyzenQ-systems/zejtron, the mature reference).
 
   scenario A (fixable): the sweep cleared the finding. The advisory
     was real, the auto-update took the clean version in the same

@@ -249,22 +249,22 @@ count_patterns = [
     (r"\b18 invariants\b", "22 invariants (chroma lock family, recounted 2026-11-20)"),
     (
         r"\b1[45]\d\d\+? tests\b",
-        "3145 test fns (current static count, recounted 2026-12-08)",
+        "3160 test fns (current static count, recounted 2026-12-15)",
     ),
-    (r"~1,?500 tests\b", "3145 test fns (current static count, recounted 2026-12-08)"),
+    (r"~1,?500 tests\b", "3160 test fns (current static count, recounted 2026-12-15)"),
     (
         r"\b220\+ source files\b|\b226 source\b",
-        "550 tracked .rs files (current, recounted 2026-12-08)",
+        "552 tracked .rs files (current, recounted 2026-12-15)",
     ),
     (
         r"~2,?500 tests\b|\b252[0-9] tests\b",
-        "3145 test fns (current static count, recounted 2026-12-08)",
+        "3160 test fns (current static count, recounted 2026-12-15)",
     ),
     (
         r"\b43[0-9] \.rs files\b",
-        "550 tracked .rs files (current, recounted 2026-12-08)",
+        "552 tracked .rs files (current, recounted 2026-12-15)",
     ),
-    (r"Phase 9-B", "Phase 9-D (final form, CHROMA_DRAGON_ENGINE_VERSION)"),
+    (r"Phase 9-B", "Phase 9-E (locked, CHROMA_DRAGON_ENGINE_VERSION)"),
 ]
 count_hits = defaultdict(list)
 for f in files:
