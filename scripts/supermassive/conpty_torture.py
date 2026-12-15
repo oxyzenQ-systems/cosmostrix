@@ -148,21 +148,34 @@ def run_hostile_conpty_session(
     killed = False
     log_path.write_bytes(b"")
     code: int | None = None
+    # The second CI run's finding: pywinpty's isalive() can stay True
+    # for an already-dead child (the ConPTY zombie window), which
+    # turned every leg into a watchdog kill (rc=1). The reader
+    # socket's EOF is the authoritative death signal - drain_once
+    # returns False on it and the loop exits through the wait/reap
+    # path instead of the watchdog.
+    eof = False
 
-    def drain_once() -> None:
-        """Read one ready chunk from the ConPTY into the log (best effort)."""
-        nonlocal captured
+    def drain_once() -> bool:
+        """Read one ready chunk from the ConPTY into the log.
+
+        Returns False when the reader hit EOF (the child is gone) so
+        the caller can break instead of trusting isalive().
+        """
+        nonlocal captured, eof
         try:
             ready, _, _ = _select.select([proc.fd], [], [], 0)
             if not ready:
-                return
+                return True
             chunk = proc.read(65536)
         except (EOFError, OSError):
-            return
+            eof = True
+            return False
         if chunk:
             captured += len(chunk)
             with open(log_path, "ab") as handle:
                 handle.write(chunk.encode("utf-8", errors="replace"))
+        return True
 
     try:
         while True:
@@ -173,8 +186,7 @@ def run_hostile_conpty_session(
                 break
             if on_tick is not None:
                 on_tick(proc, elapsed)
-            drain_once()
-            if not proc.isalive():
+            if not drain_once() or not proc.isalive():
                 break
             time.sleep(0.05)
         if not killed:
@@ -185,7 +197,7 @@ def run_hostile_conpty_session(
             code = proc.exitstatus
         # Drain the exit burst the child wrote on its way out.
         deadline = time.monotonic() + 2.0
-        while time.monotonic() < deadline:
+        while time.monotonic() < deadline and not eof:
             if not proc.isalive():
                 try:
                     ready, _, _ = _select.select([proc.fd], [], [], 0.1)
@@ -266,14 +278,14 @@ def leg_input_flood(mass_path: Path, workdir: Path) -> bool:
             for _ in range(20):
                 try:
                     proc.write(random.choice(junk_pool))
-                except OSError:  # child already gone
+                except (EOFError, OSError):  # child already gone
                     return
             return
         # The same deterministic quit-burst timeline as the pty twin.
         if 4.6 <= elapsed < 6.0:
             try:
                 proc.write("xq")
-            except OSError:  # child already gone
+            except (EOFError, OSError):  # child already gone
                 pass
 
     code, captured = run_hostile_conpty_session(
@@ -299,13 +311,13 @@ def leg_paste_wedge(mass_path: Path, workdir: Path) -> bool:
             try:
                 proc.write("\x1b[200~")
                 proc.write("hostile-paste-content-with-q-inside")
-            except OSError:  # child already gone
+            except (EOFError, OSError):  # child already gone
                 return
             return
         if 4.6 <= elapsed < 6.0:
             try:
                 proc.write("xq")
-            except OSError:  # child already gone
+            except (EOFError, OSError):  # child already gone
                 pass
 
     code, captured = run_hostile_conpty_session(
