@@ -106,12 +106,20 @@ deny = [
 # changes. These are caused by the dependency tree pulling in different
 # major versions of the same crate through different paths:
 #
-# - windows-sys 0.60.2 (via notify v8) vs 0.61.2 (via ctrlc, rustix,
-#   anstream, mio, etc.). Different minor versions of windows-sys —
-#   notify v8 pins 0.60, the rest of the ecosystem uses 0.61.
+# - windows-sys 0.61.2 (via ctrlc, errno, mio, notify v8, rustix,
+#   nu-ansi-term, winapi-util) vs 0.101.0 (via anstyle-query,
+#   anstyle-wincon). Different minor versions of windows-sys —
+#   the established ecosystem generation uses 0.61, the newest
+#   anstyle generation uses 0.101.
 #   Windows-only, transitive-only — it does not affect the cosmostrix
 #   binary on Linux/macOS/FreeBSD at runtime. Skipping it here silences
 #   the duplicate-versions warning without hiding real issues.
+#
+# - windows-link 0.2.1 (via parking_lot_core, windows-sys 0.61.2) vs
+#   0.101.0 (via generator 0.8, windows-sys 0.101.0). Same shape:
+#   Windows-only, transitive-only — it does not affect the cosmostrix
+#   binary on Linux/macOS/FreeBSD at runtime. Skipping the older line
+#   silences the duplicate-versions warning without hiding real issues.
 #
 # v50.0.0-beta.7: removed mio 0.8.11 skip (notify 7 migrated to mio 1.x,
 # eliminating the duplicate). Removed windows-sys 0.48.0 skip (was from
@@ -139,11 +147,20 @@ deny = [
 # rand_chacha 0.9.0 in the dev graph. DEV-ONLY: none of it compiles
 # into a cosmostrix release binary (dev-deps build for `cargo test`
 # only). The duplicates leave when proptest migrates to rand 0.10.
+#
+# 2026-12-15 (weekly deps refresh, PR #27 follow-up): the
+# windows-core family (windows-core, windows-implement,
+# windows-interface, windows-result, windows-strings) left the graph
+# entirely, so the syn second version line is gone too (syn 3.0.10 is
+# single-version). Updated the windows-sys skip from 0.60.2 to 0.61.2
+# and added the windows-link 0.2.1 skip (both Windows-only,
+# transitive-only). Removed the rand 0.9.5 and rand_core 0.9.5 skips —
+# proptest 1.12.0 migrated to rand 0.10.5, so the rand family is
+# single-version again and the skips had nothing left to silence.
 skip = [
-    { name = "windows-sys", version = "0.60.2" },
+    { name = "windows-sys", version = "0.61.2" },
+    { name = "windows-link", version = "0.2.1" },
     { name = "signal-hook", version = "0.3.18" },
-    { name = "rand", version = "0.9.5" },
-    { name = "rand_core", version = "0.9.5" },
 ]
 skip-tree = []
 
