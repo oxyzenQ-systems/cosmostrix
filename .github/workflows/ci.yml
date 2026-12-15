@@ -865,13 +865,23 @@ jobs:
           }
           $rows = Get-Content $mass
           $rows | Write-Host
-          $bad = @($rows | Where-Object { $_ -match 'FAIL' })
+          # The verdict token is word-bounded: run-4 caught the substring
+          # match failing the whole lane on the teeth row's own PASS text
+          # ("fabricated-FAIL-detected=True" - the tooth documenting that
+          # a FAIL row is detectable read as a FAIL row itself). A row
+          # fails when FAIL appears as the mass-row verdict, not inside
+          # the row's prose; PASS/SKIP/DEFERRED verdicts carry the words
+          # only in their evidence text, never as the verdict.
+          $bad = @($rows | Where-Object { $_ -match '(?<![\w-])FAIL(?![\w-])' })
           if ($bad.Count -gt 0) {
             Write-Host "MASS-VERDICT: FAIL ($($bad.Count) FAIL rows)"
             exit 1
           }
           Write-Host "MASS-VERDICT: PASS"
-          Write-Host "OK: the Windows truth lane is live - the portable torture contracts hold on ConPTY, and the POSIX-only legs are skipped loud with their reasons in the rows"
+          Write-Host "OK: the Windows truth lane is live - the run-3-proven contracts"
+          Write-Host "OK: (paste wedge, deadline exit, the transport-surviving restore pair)"
+          Write-Host "OK: hold on ConPTY; the POSIX-only legs skip loud and the storm legs"
+          Write-Host "OK: carry their run-3 measurement in DEFERRED rows (FUTURE_BACKLOG 5c)"
 
       - name: Upload the mass log (the dataset row)
         if: always()

@@ -216,6 +216,24 @@ DEFERRED-CONPTY-STORM-PATH rows carrying the run-3 numbers, and the
 open question is registered in FUTURE_BACKLOG 5c. The lane claims
 what run-3 proved — nothing more.
 
+The fourth run (job 152717030083) proved the scoped lane GREEN on
+silicon — paste-wedge rc=0 (204 KB), deadline-exit rc=0 (553 KB),
+both transport-surviving tails PASS on both legs, teeth PASS — and
+then the workflow's own verdict step failed the job anyway: the pwsh
+row filter matched `FAIL` as a SUBSTRING, and the teeth row's own
+PASS text ("fabricated-FAIL-detected=True" — the tooth documenting
+that a FAIL row is detectable) read as a FAIL row. The teeth firing
+on the verdict parser itself is the fence working, embarrassingly
+well. Fixed the same hour: the verdict regex is word-bounded
+(`(?<![\w-])FAIL(?![\w-])`), teeth-verified locally against the exact
+run-4 rows — all six PASS/SKIP/DEFERRED rows pass, and two
+fabricated real-FAIL rows still flag. The Linux lanes were audited
+for the same trap: their verdict greps also match substrings, but
+their teeth rows never carry the FAIL token inside PASS text
+(transition_floor's teeth rows print only the injected numbers and
+`unparsable-detected`), so they stay as-is — recorded here, not
+fixed blind.
+
 ## What this pass did NOT do
 
 - The Windows config-churn leg is deferred (recorded in the skip
