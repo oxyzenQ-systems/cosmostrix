@@ -687,6 +687,28 @@ standing CI gate: a future float call drifting off the f32
 correctly-rounded law fails the push instead of silently breaking a
 buyer's offline re-verification.
 
+night-frontier-Z10 (2026-12-15) makes the surface TOTAL. The entry's
+original honest scope — "message overlays, cinematic ghost events, and
+click effects are not part of the replay surface" — is closed: the
+ghost spawn path takes the frame instant (its last real-clock read),
+the overlay reveal derives from the frame instant instead of
+`start.elapsed()`, `anchor_virtual_clock` re-instantiates the
+engrave/scorch sidecars (their wall-clock stamps were a live-caught
+divergence source), and the driver arms the overlay, the event engine,
+and a pinned mid-sequence click (frame 60 — a pre-loop inject is
+voided by frame-1 semantic invalidation on structured styles, the
+scene-switch contract; probe-measured). The report grows a coverage
+certificate (`coverage: overlay= ghost= wave=` — per-surface frame
+counts, measured 300/91/134 on the pinned sequence) with test floors
+and a digest-vs-core-path separation tooth, and the supermassive
+battery grows the `replay_coverage` leg (two release-shape runs, one
+digest, warm counters, injection teeth). The D4 engine-oracle vector
+is deliberately UNCHANGED — the D4 row keeps certifying the lean
+release-lane core render; the replay oracle certifies the total
+surface. The full investigation record, including the two real-clock
+bugs the arming caught, is
+[research/NIGHT_FRONTIER_Z10_TOTAL_SURFACE.md](research/NIGHT_FRONTIER_Z10_TOTAL_SURFACE.md).
+
 ### 33. The reproducible release chain (byte-identical two-host builds)
 
 Problem killed: process identity was unclaimed. The provenance depth

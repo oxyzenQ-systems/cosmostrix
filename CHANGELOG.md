@@ -82,6 +82,49 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### research: night-frontier-Z10 - the total-surface replay oracle, the quantizer optimality census, and the scoped minimality seat (2026-12-15)
+
+- **Total-surface replay determinism (K1, landed).** The replay
+  oracle now covers every cell-emitting subsystem: the message
+  overlay, ghost-kanji events, and the click shockwave, all on the
+  anchored virtual clock. Ghost spawns take the frame instant (the
+  event engine's last real-clock read); the overlay reveal derives
+  from the frame instant instead of `start.elapsed()`;
+  `anchor_virtual_clock` re-instantiates the engrave/scorch sidecars
+  (their wall-clock stamps were a live-caught divergence source at
+  frame 7 of the first cross-run test); the click injects at a pinned
+  mid-sequence frame (a pre-loop inject is voided by frame-1 semantic
+  invalidation on structured styles - probe-measured, documented at
+  the constant). The report grows a coverage certificate
+  (`coverage: overlay=300 ghost=91 wave=134` on the pinned sequence)
+  with test floors and an armed-vs-core-path digest separation tooth;
+  the supermassive battery grows the `replay_coverage` leg. The D4
+  engine-oracle vector is deliberately unchanged - the D4 row keeps
+  certifying the lean release-lane core render; the replay oracle
+  certifies the total surface.
+- **The quantizer optimality census (K3, landed).** Every one of the
+  16,777,216 sRGB u8 inputs swept against an independent f64 OKLab
+  reference (transcribed from the spec inside the test module - zero
+  code shared with the shipped f32 path) under two laws:
+  never-worse-than-true-nearest beyond f32 rounding (1e-5), and flip
+  COST under one JND. Measured verdicts: the 256 search's 62 f32/f64
+  flips are all sub-JND in cost; the classic-16 anti-collapse floor's
+  250,913 interventions are each priced within one JND of the best lit
+  candidate; zero non-floor visible flips. The first census run
+  corrected the law's own shape - the gap between two palette slots is
+  the palette's resolution (measured 0.041 in the green cube rungs),
+  not a quantizer defect; the law binds the flip cost instead.
+  Release-mode supermassive lane added; the debug suite keeps the
+  golden subset and the reference anchors.
+- **The emission-minimality Kani seat (K2, scoped not landed).** The
+  bounded-domain for-all over `encode_diff_emission` needs its own
+  session (harness tuning against the solver's container inputs under
+  kani's limits, the Z12 decomposition to stay inside the documented
+  OOM wall). The full design - seam, domain, lemma decomposition,
+  calibration tooth, and the honest kill condition - is recorded in
+  docs/research/NIGHT_FRONTIER_Z10_TOTAL_SURFACE.md so the next
+  session starts at the seat, not the whiteboard.
+
 ### fix: night-signature-1 - the logo's detached signature lane documented and the registry sig verdict contract written once
 
 - The owner's local pass (commit `f3483c9`) landed the detached
