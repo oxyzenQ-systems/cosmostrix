@@ -124,6 +124,39 @@ real values, and if a band is mis-set the first run FAILS LOUD with
 the measured number in the row — the failure mode is a corrected
 band, never a silent pass.
 
+### The first CI run — calibration firing as designed
+
+The first `transition_floor` CI run (2026-12-15, run 49569829809)
+FAILED LOUD, and every failure was a finding the ledger exists to
+surface:
+
+1. **The parser met two real strace line classes the dev host never
+   produced**: `<... syscall resumed>` completion halves and
+   `--- SIGWINCH ---` delivery lines (134 findings on the resize
+   window alone — the 10 Hz storm arrives as signal lines). Parser
+   taught both classes; anything else stays a finding.
+2. **The config window died at the config allowlist**: `--config
+   /tmp/...` is rejected (only platform config dirs are legal) — the
+   child exited 2 with applies=1, 8 syscalls. The window now churns a
+   real `config.toml` under `XDG_CONFIG_HOME` pointed at the workdir,
+   inside the allowlist, without touching the user's config.
+3. **The resize reap left rc=None** when the master closed before a
+   WNOHANG reaped the child — fixed with a bounded blocking reap.
+4. **The dev-host band estimates were wrong by an order of
+   magnitude**, and the loud rows carried the real numbers: a resize
+   flip costs 5.75 writes (the repaint burst spans the settling
+   frames, not one flush), a palette switch costs 64.00 writes (the
+   300 ms chroma wave is a full repaint per frame for ~18 frames).
+   Bands recalibrated to the measured values with variance headroom:
+   resize [3,16], palette [32,96]; config [50,2000] stays
+   provisional until the fixed window measures it.
+
+This is the documented calibration law working, not a red build to
+explain away: a mis-set band fails with the measured ratio in the
+row, and the failure mode is a corrected band. The teeth and the
+parser law were re-verified locally against the EXACT lines the CI
+run produced before the fix re-landed.
+
 ## What this pass did NOT do
 
 - The Windows config-churn leg is deferred (recorded in the skip

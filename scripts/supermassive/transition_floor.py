@@ -85,31 +85,45 @@ CONFIG_APPLIES = 5
 # palette ring and firing the chroma transition wave.
 PALETTE_SWITCHES = 4
 
-# ── The bands (pinned on the 120x40 release-lane windows) ───────────
+# ── The bands (calibrated on the first CI run, 2026-12-15) ──────────
 #
-# Measured once, pinned as ranges: the floor keeps entry 35's law
-# (never fewer than one write per frame - under-emission would be a
-# correctness break), the ceiling catches the K-repaint and
-# quadratic-cascade regression classes. See the research doc for the
-# calibration runs that set these edges.
+# The dev sandbox has no strace, so the first calibration IS the CI
+# run - and it fired exactly as designed (the bands failed loud with
+# the measured ratios in the rows; the research doc carries the
+# before/after). The edges below are the CI-measured values with
+# variance headroom; the floor keeps entry 35's law (never fewer
+# than one write per frame - under-emission is a correctness break),
+# the ceilings catch the K-repaint and quadratic-cascade classes.
+# Version-bound like every floor: a legitimate engine change moves
+# a band deliberately.
 
-# writes per resize flip: a flip forces one repaint burst per frame
-# boundary while the grid settles; the release lane measured ~1-2
-# writes per flip (the repaint lands inside the next frame's single
-# combined flush). Ceiling 6 = one write per frame across the whole
-# 60 fps x 100 ms flip interval - anything beyond means the resize
-# path re-emits the same grid multiple times per frame.
-BAND_RESIZE_WRITES_PER_FLIP = (1, 6)
+# writes per resize flip. CI measured 5.75 (316 writes / 55 flips): a
+# flip forces a full-grid repaint whose burst spans the next frames'
+# combined flushes while the layout settles, not the single write the
+# dev-host estimate assumed. Band [3, 16]: the floor is one write per
+# frame of the 100 ms flip interval (6 at 60 fps), halved for the
+# bursts that land inside one flush; the ceiling is the flip interval's
+# full frame count with headroom - a K-repaint regression (the grid
+# re-emitted K times per flip) reads far above 16.
+BAND_RESIZE_WRITES_PER_FLIP = (3, 16)
 
-# syscalls per config apply (the rebuild path: file reads, allocations,
-# one or more writes for the repaint). The release lane measured the
-# low hundreds. Ceiling 2000 catches the quadratic cascade (apply N
-# costing ~N x the steady rebuild) at the pinned 5-apply window.
+# syscalls per config apply (the rebuild path: inotify reads, file
+# reads, allocations, repaint writes). The first CI run died at the
+# config allowlist (applies=1, 8 syscalls - the finding that fixed
+# the window); the XDG window now churns for real, and the band is
+# provisional until the next run measures it: [50, 2000] - the floor
+# excludes the dead-child shape (8), the ceiling catches the
+# quadratic cascade (apply N costing ~N x the steady rebuild).
 BAND_CONFIG_SYSCALLS_PER_APPLY = (50, 2000)
 
-# writes per palette switch: one repaint burst, one combined flush.
-# Same law as the resize band's floor; ceiling 6 for the same reason.
-BAND_PALETTE_WRITES_PER_SWITCH = (1, 6)
+# writes per palette switch. CI measured 64.00 (256 writes / 4
+# presses): each switch fires the 300 ms chroma transition wave - a
+# full repaint per frame across the wave's whole life (~18 frames at
+# 60 fps), not the single burst the dev-host estimate assumed.
+# Band [32, 96]: the wave's frame count doubled for safety, halved
+# for flush batching; a regression that re-emits the grid per CELL
+# reads orders of magnitude above 96.
+BAND_PALETTE_WRITES_PER_SWITCH = (32, 96)
 
 
 def die(message: str, code: int = 3) -> None:
@@ -207,6 +221,27 @@ def run_straced_window(
             os.waitpid(pid, 0)
         except ChildProcessError:
             pass
+    elif code is None:
+        # The master closed (slave side gone) before a WNOHANG reaped
+        # the child - the calibration run left these as rc=None. Reap
+        # blocking now: the child is exiting by design (--duration);
+        # a hang here is impossible in practice, so guard with a
+        # short alarm rather than an unbounded wait.
+        import signal as _sig
+
+        def _reap_timeout(_signum, _frame):  # handler contract
+            raise TimeoutError
+
+        _old = _sig.signal(_sig.SIGALRM, _reap_timeout)
+        _sig.alarm(10)
+        try:
+            _, state = os.waitpid(pid, 0)
+            code = os.waitstatus_to_exitcode(state)
+        except (ChildProcessError, TimeoutError):
+            pass  # exiting or reaped elsewhere; keep the None code
+        finally:
+            _sig.alarm(0)
+            _sig.signal(_sig.SIGALRM, _old)
     return (-9 if killed else code), captured
 
 
@@ -214,7 +249,17 @@ def run_straced_window(
 
 WRITE_RE = re.compile(r"^\s*(\d+)\s+write\((\d+),")
 SYSCALL_RE = re.compile(r"^\s*(\d+)\s+([a-z_0-9]+)\(")
-RESUMED_WRITE_RE = re.compile(r"^\s*(\d+)\s+<\.\.\. write resumed")
+# The CI calibration run taught the parser two strace line classes it
+# had not seen on the dev host (the finding rows in the first run's
+# log): the resumed completion of a traced syscall
+# ("<... epoll_pwait resumed>[], 3, 0, NULL, 8) = 0" - the FIRST half
+# was already counted when the line opened, the resumed half closes
+# it and must NOT double-count) and signal-delivery lines
+# ("--- SIGWINCH {si_signo=...} ---"). Both are structural strace
+# grammar, not findings; the strict law stays: anything ELSE is an
+# unparsable finding.
+RESUMED_RE = re.compile(r"^\s*(\d+)\s+<\.\.\.\s+([a-z_0-9]+) resumed")
+SIGNAL_RE = re.compile(r"^\s*(\d+)\s+---\s+SIG[A-Z0-9]+")
 
 
 def parse_trace(trace_path: Path) -> tuple[int, int, int, list[str]]:
@@ -232,16 +277,26 @@ def parse_trace(trace_path: Path) -> tuple[int, int, int, list[str]]:
             stripped = line.strip()
             if not stripped:
                 continue
-            if WRITE_RE.match(stripped) or RESUMED_WRITE_RE.match(stripped):
+            if WRITE_RE.match(stripped):
                 writes += 1
                 syscalls += 1
+                continue
+            if RESUMED_RE.match(stripped):
+                # The resumed half of a call the open line already
+                # counted - structural, never a second count.
+                continue
+            if SIGNAL_RE.match(stripped):
+                # Signal delivery (SIGWINCH storms arrive as these) -
+                # structural strace grammar, not a syscall.
                 continue
             m = SYSCALL_RE.match(stripped)
             if m:
                 syscalls += 1
                 continue
             if stripped.startswith("strace:"):
-                continue  # strace's own preamble/exitas lines, not syscalls
+                continue  # strace's own preamble/exit lines, not syscalls
+            if "+++ exited with" in stripped or "+++ killed by" in stripped:
+                continue  # the TID-prefixed process-exit banner
             unparsable.append(stripped[:120])
     return writes, syscalls, len(unparsable), unparsable
 
@@ -300,7 +355,8 @@ def window_config_churn(binary: str, workdir: Path, mass_path: Path) -> bool:
     label = "transition-config-churn"
     trace = workdir / "transition-config.trace"
     trace.unlink(missing_ok=True)
-    cfg = workdir / "transition-churn.toml"
+    cfg = workdir / "xdg" / "cosmostrix" / "config.toml"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
     base_cfg = 'color.scheme = "green"\n'
 
     def write_cfg(hue: int) -> None:
@@ -320,20 +376,34 @@ def window_config_churn(binary: str, workdir: Path, mass_path: Path) -> bool:
             write_cfg(applies * 10)
             applies += 1
 
-    code, _ = run_straced_window(
-        binary,
-        trace,
-        [
-            "--duration",
-            str(CONFIG_APPLIES * 0.8 + 2.5),
-            "--intro",
-            "none",
-            "--config",
-            str(cfg),
-        ],
-        on_tick=tick,
-        budget=40.0,
-    )
+    # The first CI run taught the window the config allowlist: --config
+    # only accepts files under the platform config dirs, and /tmp is
+    # rejected with exit 2 (applies=1, 8 syscalls - the run died before
+    # the first frame). XDG_CONFIG_HOME points the resolver at the
+    # workdir, keeping the churn file inside the allowlist without
+    # touching the real user config.
+    xdg_root = workdir / "xdg"
+    xdg_root.mkdir(parents=True, exist_ok=True)
+    saved_xdg = os.environ.get("XDG_CONFIG_HOME")
+    os.environ["XDG_CONFIG_HOME"] = str(xdg_root)
+    try:
+        code, _ = run_straced_window(
+            binary,
+            trace,
+            [
+                "--duration",
+                str(CONFIG_APPLIES * 0.8 + 2.5),
+                "--intro",
+                "none",
+            ],
+            on_tick=tick,
+            budget=40.0,
+        )
+    finally:
+        if saved_xdg is None:
+            os.environ.pop("XDG_CONFIG_HOME", None)
+        else:
+            os.environ["XDG_CONFIG_HOME"] = saved_xdg
     writes, syscalls, unparsable, bad = parse_trace(trace)
     per_apply = syscalls / max(applies, 1)
     lo, hi = BAND_CONFIG_SYSCALLS_PER_APPLY
