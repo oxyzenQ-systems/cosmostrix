@@ -34,7 +34,12 @@
 #    ruleset allows) is evaluated server-side: it fires the moment
 #    the required check on the pull request concludes green, with no
 #    human in the loop. The owner's Sunday verdict is then: green
-#    merges, red closes (the watchdog below), nothing waits.
+#    merges (and the watchdog deletes the branch the moment it
+#    observes the merge - night-independent-9, the PR #28 lesson:
+#    GitHub's "Automatically delete head branches" setting never
+#    fires for a job-token merge, so without this hand the branch
+#    lingers until the janitor a day later), red closes, nothing
+#    waits.
 #
 # The never-linger law: a failed pass may leave a lane pull request
 # or a lane branch behind - the supersede step closes and deletes
@@ -255,12 +260,38 @@ echo "== The watchdog (green merges, red closes) =="
 # branch, and fail the lane loudly (CALL OWNER - the owner decides
 # the sweep, never the bot). A timeout leaves the armed pull request
 # standing: auto-merge is server-side and needs no live workflow.
+#
+# The merged-path delete (night-independent-9, the PR #28 lesson,
+# 2026-12-15): GitHub's "Automatically delete head branches" repo
+# setting never fires for a merge the job token performs (the
+# janitor's own header documents the fact - an app installation
+# token is not a user), so a green Sunday leaves the lane branch
+# standing until the next janitor pass a day later, and the owner
+# reads it as manual work owed. The watchdog deletes the branch
+# with its own hand the moment it observes the merge - both merged
+# exits (auto-merge observed, direct-merge fallback) run the same
+# delete_branch helper as the red path. The timeout exit does NOT:
+# there the pull request is still open, the branch is still its
+# head, and the janitor owns everything once the pull request
+# concludes (the tip-age guard protects a young branch from any
+# racing pass).
+delete_branch() { # delete_branch - removes the lane head branch
+	if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+		echo "lane branch ${head_branch} deleted after the merge"
+	else
+		# Loud, not fatal: the merge already landed on the base, so
+		# the branch is debris the janitor owns - a refused delete
+		# must never fail a green Sunday.
+		echo "::warning::lane branch ${head_branch} delete was refused - the lane janitor sweeps it"
+	fi
+}
 deadline=$(($(date +%s) + WATCHDOG_TIMEOUT))
 green_polls=0
 while :; do
 	state="$(api GET "/pulls/${pr_number}")"
 	if [[ -n "$(printf '%s' "$state" | json_value 'data.get("merged_at") or ""')" ]]; then
 		echo "the lane pull request #${pr_number} is merged"
+		delete_branch
 		exit 0
 	fi
 	verdict="$(api GET "/commits/${head_sha}/check-runs" |
@@ -284,6 +315,7 @@ else:
 				'{"merge_method":"merge"}' 2>&1 || true)"
 			if printf '%s' "$merge_attempt" | json_value 'bool(data.get("merged"))' | grep -q True; then
 				echo "merged the lane pull request #${pr_number} directly (auto-merge did not fire)"
+				delete_branch
 				exit 0
 			fi
 			echo "direct merge deferred (auto-merge still pending): ${merge_attempt}"
@@ -293,7 +325,7 @@ else:
 		;;
 	RED)
 		api PATCH "/pulls/${pr_number}" '{"state":"closed"}' >/dev/null || true
-		api DELETE "/branches/${head_branch}" >/dev/null 2>&1 || true
+		delete_branch
 		echo "::error::the lane pull request #${pr_number} failed its required check - closed and the branch deleted. CALL OWNER: read the red fast-lane run, decide the sweep."
 		exit 1
 		;;

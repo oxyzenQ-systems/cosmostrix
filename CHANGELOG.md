@@ -82,6 +82,26 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: the merged lane branch now deletes itself in the same breath (night-independent-9, 2026-12-15)
+
+The first fully-automated green Sunday (lane PR #28, 2026-12-15)
+exposed the gap: the ship's watchdog exited green the moment it
+observed the merge but never deleted the lane branch, GitHub's
+"Automatically delete head branches" setting never fires for a
+merge the job token performs (an app installation token is not a
+user - the janitor's header has carried the fact since
+night-independent-8), so the branch stood until the next janitor
+pass a day later and read as manual work owed. The watchdog now
+deletes the branch with its own hand on every concluded exit: the
+merged-observed path, the direct-merge fallback, and the red path
+share one `delete_branch` helper (a refused delete is a loud
+warning, never a failed green Sunday - the merge already landed);
+the timeout exit still leaves the armed pull request to auto-merge
+server-side, and the janitor owns everything once it concludes.
+Teeth: all four exit paths trained against a stubbed API (13
+assertions, MERGED/DIRECT/RED delete, TIMEOUT deliberately does
+not while the pull request is open).
+
 ### research: night-frontier-Z11 - the Windows ConPTY truth lane and the transition-floor ledger (2026-12-15)
 
 - **The Windows ConPTY truth lane (K4, landed, scoped by its three

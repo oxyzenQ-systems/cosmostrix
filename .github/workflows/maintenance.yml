@@ -30,8 +30,13 @@
 # required status check ("build.sh check-all -q", the check job's
 # display name in ci.yml) on the pull request concludes green.
 # Approvals are not required for attributed actors; the ruleset allows
-# merge and rebase (this lane arms MERGE); the branch deletes itself
-# on merge. A red verdict closes the pull request and deletes the
+# merge and rebase (this lane arms MERGE); the ship's watchdog
+# deletes the branch the moment it observes the merge
+# (night-independent-9 - GitHub's "Automatically delete head
+# branches" setting never fires for a job-token merge, so the ship
+# deletes it with its own hand; a lane whose check outlives the
+# watchdog window is the janitor's to sweep). A red verdict closes
+# the pull request and deletes the
 # branch automatically - the owner's Sunday posture is hands off while
 # everything is green, and one decision (CALL OWNER) while it is not.
 #

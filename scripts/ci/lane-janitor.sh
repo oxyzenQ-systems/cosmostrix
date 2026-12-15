@@ -12,9 +12,12 @@
 # lane pull request #8, merged by github-actions[bot] on 2026-12-10,
 # left its lane branch standing). The ship deletes the lane branch
 # with its own hand when its watchdog observes the merge inside the
-# ship run; a lane whose required check outlives the watchdog window
-# merges hours later, with no workflow left alive to clean up - so
-# this janitor owns every lane branch no open pull request claims.
+# ship run (night-independent-9: the merged-path delete landed
+# 2026-12-15 - before it, EVERY green Sunday left the branch to
+# this janitor, a day late); a lane whose required check outlives
+# the watchdog window merges hours later, with no workflow left
+# alive to clean up - so this janitor still owns every lane branch
+# no open pull request claims.
 #
 # The one rule: a lane branch no open pull request claims is debris.
 # One rule covers all three linger shapes - merged (the auto-delete
