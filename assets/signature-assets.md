@@ -75,9 +75,11 @@ the subkey `docs/VERIFY_RELEASE.md` documents for release tags and
 maintainer commits), and verification needs only the repo-pinned
 public half — no keyserver trip:
 
-    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify assets/cosmostrix-original-logo-2026.png.asc \
-                 assets/cosmostrix-original-logo-2026.png
+```bash
+gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+gpg --verify assets/cosmostrix-original-logo-2026.png.asc \
+             assets/cosmostrix-original-logo-2026.png
+```
 
 A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
 primary fingerprint `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331
