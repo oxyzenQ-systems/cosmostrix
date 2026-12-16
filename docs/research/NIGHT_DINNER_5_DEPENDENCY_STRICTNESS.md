@@ -130,7 +130,7 @@ expansion and every type the CLI surface uses). The 10 s A/B bench
 monolith, 2 runs each) is performance-neutral and visual-identical
 within run noise — monolith flat to four decimals on entropy and
 gini; see
-[../bench-labs/night_dinner5/AB_REPORT.md](../bench-labs/night_dinner5/AB_REPORT.md).
+[../../benchmark/bench-labs/night_dinner5/AB_REPORT.md](../../benchmark/bench-labs/night_dinner5/AB_REPORT.md).
 
 The ceiling stays at `<4.7`, not open-ended: a hypothetical clap 5,
 or a 4.7 that removes something, still cannot enter the lockfile
@@ -172,7 +172,7 @@ baseline d533c98 vs the migration commit, cinematic + monolith
 controls) is performance-neutral and visual-identical within run
 noise — monolith flat to four decimals on gini, fps within 0.21% on
 run means, and the frame path never enters notify at all; recorded in
-[../bench-labs/night_dinner5/AB_REPORT.md](../bench-labs/night_dinner5/AB_REPORT.md).
+[../../benchmark/bench-labs/night_dinner5/AB_REPORT.md](../../benchmark/bench-labs/night_dinner5/AB_REPORT.md).
 
 ## The third relaxation: signal-hook 0.3 to 0.4 (NIGHT-dinner-8, 2026-09-30)
 

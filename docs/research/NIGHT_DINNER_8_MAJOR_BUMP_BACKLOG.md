@@ -106,7 +106,7 @@ within run noise — monolith flat to four decimals on gini, fps
 two-sided around zero (means -0.67%, median -0.18%, peak +0.95%),
 cinematic straddling baseline with the usual 3.5K same-binary peak
 spread — recorded in
-[../bench-labs/night_dinner8/AB_REPORT.md](../bench-labs/night_dinner8/AB_REPORT.md).
+[../../benchmark/bench-labs/night_dinner8/AB_REPORT.md](../../benchmark/bench-labs/night_dinner8/AB_REPORT.md).
 
 ## Part 2 — rand 0.9.5 → 0.10.3: the dragon-heart item, done in two import lines
 
@@ -206,7 +206,7 @@ performance-neutral-to-positive: monolith — the RNG-heaviest scene —
 runs +3.6% faster on means with a ~24× tighter run spread (the
 chacha20 + cpufeatures backend at work), cinematic flat at +0.25%;
 recorded in
-[../bench-labs/night_dinner8/AB_REPORT.md](../bench-labs/night_dinner8/AB_REPORT.md).
+[../../benchmark/bench-labs/night_dinner8/AB_REPORT.md](../../benchmark/bench-labs/night_dinner8/AB_REPORT.md).
 
 ## Backlog state at task end
 
@@ -228,7 +228,7 @@ down is empty — "nothing remainings" achieved.
 - `docs/research/NIGHT_DINNER_5_DEPENDENCY_STRICTNESS.md` — the relax policy, the dragon boundary, the prior two relaxations
 - `scripts/depth/signal_smoke.py` — the standing signal regression harness
 - `deny.toml` — the documented skips (signal-hook 0.3.18, rand/rand_core 0.9.5) and their leave-conditions
-- `../bench-labs/night_dinner8/AB_REPORT.md` — the A/B records for both migrations
+- `../../benchmark/bench-labs/night_dinner8/AB_REPORT.md` — the A/B records for both migrations
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--

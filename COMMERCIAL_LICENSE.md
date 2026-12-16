@@ -133,20 +133,20 @@ it; the entry paid tier is Professional now.
 
 cosmostrix licenses more architectural surface than any other project
 in the owner's portfolio, and the price tracks that surface. Every
-figure below is measurable from this repository (cloc 2.04, with
+figure below is measurable from this repository (cloc 2.12, with
 `target/`, `.git/`, and `docs/archive/` excluded from the count):
 
-- **Code depth.** cloc reports 110,453 lines of Rust code across 519
-  `.rs` files, plus 59,266 lines of documentation comments — a 54%
+- **Code depth.** cloc reports 117,667 lines of Rust code across 553
+  `.rs` files, plus 64,498 lines of documentation comments — a 55%
   comment ratio, the discipline that makes the architectural patterns
   legible to a licensee.
-- **Documentation depth.** 173 markdown documents and 27,685 content
+- **Documentation depth.** 214 markdown documents and 36,604 content
   lines (the frozen `docs/archive/` history excluded, matching the
   count's shape) — the architecture records, audits, research ledgers,
   and operational playbooks that a pattern licensee actually reads.
-- **Tooling depth.** 15,231 lines of shell, Python, and YAML across
-  the test harnesses, CI workflows, and gate suite (7,004 shell +
-  4,955 Python + 3,272 YAML).
+- **Tooling depth.** 23,445 lines of shell, Python, and YAML across
+  the test harnesses, CI workflows, and gate suite (8,281 shell +
+  10,717 Python + 4,447 YAML).
 - **Six original motion-math systems.** Navier-Stokes FLIP/PIC fluid
   projection, Physarum stigmergic network, Lorenz RK4 strange attractor,
   boids with a spatial-hash neighbor graph, FABRIK chain dynamics, and

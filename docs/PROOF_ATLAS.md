@@ -29,7 +29,7 @@ inherits its number's truth from
   campaign applies, and it must never become the truth itself —
   `src/` is the truth; the atlas only routes to it.
 
-## The atlas (entries 1-47 and 49-60)
+## The atlas (entries 1-47 and 49-62)
 
 | # | The innovation | Proof artifact(s) | The verifier |
 |---|---|---|---|

@@ -84,6 +84,48 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### docs: night-depth-cleanup-Z-2 - the master depth cleanup: broken links healed, stale depth figures re-measured, the census entry restored (2026-12-16)
+
+The end-to-end sweep over every living doc and the comment tree
+(source code is truth; frozen archive records untouched; nothing
+told twice - each fact keeps its single home):
+
+- Two research docs pointed at bench-labs through a dead relative
+  path (`../bench-labs/` resolves to the repo root, not
+  `benchmark/`): NIGHT_DINNER_5 and NIGHT_DINNER_8 now reference
+  `../../benchmark/bench-labs/` - the repo-wide local-link sweep
+  now finds ZERO broken local links across all 214 living markdown
+  documents.
+- COMMERCIAL_LICENSE.md's "measurable from this repository" depth
+  figures had drifted with the repo's growth: re-measured with
+  cloc 2.12 under the stated exclusions - 117,667 Rust code lines
+  across 553 .rs files plus 64,498 comment lines (55% ratio),
+  214 markdown documents with 36,604 content lines, tooling depth
+  23,445 (8,281 shell + 10,717 Python + 4,447 YAML); README.md's
+  documentation depth follows (81,000+ lines across 290+
+  documents, measured 81,712 across 296).
+- INNOVATIONS.md entry 61 (the quantizer optimality census,
+  night-frontier-Z10 K3) was missing while PROOF_ATLAS.md carried
+  row 61 - a broken truth-inheritance (the atlas's own law: a row
+  inherits its number's truth from INNOVATIONS.md). The entry is
+  restored from the measured record (CHANGELOG K3, the Z10
+  research doc, the atlas row); the stale "the sixty" heading (61
+  numbered sections at last count) is now "The innovations, in
+  dependency order", and the atlas range heading reads 49-62.
+- The 48 remaining backtick file references in dated audit and
+  research records are verified as self-describing historical
+  records (each notes its own dead-script cleanups or
+  "preserved as a record" status) - intentionally left, per the
+  frozen-record law.
+- Comment tree: no TODO/FIXME/debug/dbg!/todo!/unimplemented!
+  residuals in src/; the flagged bench_report block is
+  documentation prose, not commented-out code. No duplicate
+  400+ character paragraphs exist across living docs.
+
+Local gates at landing: markdownlint, codespell, check-name-case
+(4031 tokens, 0 violations), check-permissions (1315 files,
+644/755, shebang parity) all pass.
+
 ### feat: night-master-hardening-1 - the CLA/DCO acceptance gate, the versioned trademark policy, and the versioned notice (2026-12-16)
 
 The legal hardening the zelynic sibling received under the same

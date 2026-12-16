@@ -177,7 +177,7 @@ pipeline, Crystal Dragon ambient scheduler), over 110K lines of Rust, 14
 rain styles — six of them original motion-math systems
 (Navier-Stokes FLIP/PIC, Physarum stigmergy, Lorenz RK4, boids
 spatial hash, FABRIK chain dynamics, Keplerian orbits) — and over
-77,000 lines of markdown documentation across 270+ documents. The aesthetic
+81,000 lines of markdown documentation across 290+ documents. The aesthetic
 is *what you see*. It is not *all there is*. Every engine is locked
 by invariant tests on every commit.
 

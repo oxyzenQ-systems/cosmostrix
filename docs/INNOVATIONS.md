@@ -41,7 +41,7 @@ own every tuning parameter (`src/central_control_rains/`,
 (`src/config/`). The cooperation model is told once in
 [THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md).
 
-## The sixty, in dependency order
+## The innovations, in dependency order
 
 ### 1. The diff-based render path (the Cosmic Dragon)
 
@@ -2263,6 +2263,39 @@ density_band_calibration_must_refute` must FAIL with VERIFICATION
 FAILED (the calibration red), and the lane seat turns exactly that
 red green; `--harness density_modifier_stays_in_band_for_any_input`
 must still SUCCEED beside it.
+
+### 61. The quantizer optimality census (every sRGB u8 input, two laws, an independent f64 reference, night-frontier-Z10)
+
+Problem killed: the Chroma Dragon's quantizer shipped with lock
+suites on its public contract but no instrument for OPTIMALITY - a
+cheaper quantizer that collapsed gradients or flipped colors past
+perceptual equality would pass every existing lock while degrading
+every gradient on screen. The claim "the 256-search and the
+classic-16 floor are perceptually safe" was prose with no census
+behind it, the same naked-claim shape this file exists to kill.
+
+Mechanism (night-frontier-Z10, K3): every one of the 16,777,216 sRGB
+u8 inputs is swept against an independent f64 OKLab reference
+(transcribed from the spec inside the test module - zero code shared
+with the shipped f32 path) under two laws: never-worse-than-true-
+nearest beyond f32 rounding (1e-5), and flip COST under one JND.
+Measured verdicts: the 256 search's 62 f32/f64 flips are all
+sub-JND in cost; the classic-16 anti-collapse floor's 250,913
+interventions are each priced within one JND of the best lit
+candidate; zero non-floor visible flips. The first census run
+corrected the law's own shape - the gap between two palette slots
+is the palette's resolution (measured 0.041 in the green cube
+rungs), not a quantizer defect; the law binds the flip cost
+instead.
+
+Truth: `src/engine/chroma_dragon_engine/palette/quantize/quantize_census.rs`
+(the census module + the independent reference) and
+`quantize.rs` (the shipped searches it sweeps).
+
+Verifier: `cargo test quantize_census` (golden subset + anchors,
+debug) + the `quantizer_census` release-mode supermassive leg -
+the full 16,777,216-input cube under the never-worse-than-true-
+nearest and sub-JND flip-cost laws.
 
 ### 62. The transition-floor ledger (the kernel cost of every transition, night-frontier-Z11)
 
