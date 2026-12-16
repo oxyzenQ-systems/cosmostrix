@@ -4,7 +4,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-> cosmostrix is a professional-grade cinematic Matrix rain renderer built in Rust. Contributions are welcome — especially bug fixes, platform compatibility improvements, and documentation. See [TRADEMARK.md](TRADEMARK.md) §4a for the contribution fork policy. By submitting a PR you accept the [Contributor License Agreement](CLA.md) — the DCO-style `Signed-off-by:` commit line is the acceptance mechanism (Section 3).
+> cosmostrix is a professional-grade cinematic Matrix rain renderer built in Rust. Contributions are welcome — especially bug fixes, platform compatibility improvements, and documentation. See [TRADEMARK.md](TRADEMARK.md) §2.3 for the contribution fork policy. By submitting a PR you accept the [Contributor License Agreement](CLA.md) — the DCO-style `Signed-off-by:` commit line is the acceptance mechanism (Section 6).
 
 ## 1. Getting Started
 
@@ -75,7 +75,10 @@ grants the Owner the right to dual-license the project
 (AGPL-3.0-only + Commercial, see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md))
 while you keep full copyright to your Contribution. PRs without a
 sign-off can instead post the comment `I have read the CLA and I agree`
-on the PR itself.
+on the PR itself. A CI gate enforces this on every pull request
+(`.github/workflows/cla-dco.yml`, night-master-hardening-1): the PR
+shows red until one of the two acceptance options is present. The
+owner's own PRs, bot PRs, and the `cla-exempt` label are exempt.
 
 **Before committing**: (1) Run `./scripts/build.sh check-all` — all checks must pass; (2) Run `cargo fmt --all` if formatting issues; (3) Verify no debug `eprintln!` / `println!` in production code paths (use `push_runtime_warning` for diagnostics during rain — see AB-10).
 
@@ -93,8 +96,8 @@ on the PR itself.
 
 ## 4. Forking Policy
 
-- **Contribution forks** (PRs back to upstream): allowed without permission. Keep the cosmostrix name/logo/branding unchanged. See [TRADEMARK.md §4a](TRADEMARK.md).
-- **Non-contribution forks** (rebrand, relaunch, derivative product): require owner discussion first. See [TRADEMARK.md §4b](TRADEMARK.md).
+- **Contribution forks** (PRs back to upstream): allowed without permission. Keep the cosmostrix name/logo/branding unchanged. See [TRADEMARK.md §2.3](TRADEMARK.md).
+- **Non-contribution forks** (rebrand, relaunch, derivative product): require owner discussion first. See [TRADEMARK.md §3.1](TRADEMARK.md).
 
 Community interactions in every project space follow the [Code of Conduct](CODE_OF_CONDUCT.md) — the "Boring and Serious" rules. Enforcement reports go to the maintainer privately.
 

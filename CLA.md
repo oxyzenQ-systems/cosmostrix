@@ -67,11 +67,26 @@ You accept these terms by either:
   `git commit -s` adds it automatically from your git identity), **or**
 - Commenting `I have read the CLA and I agree` on your pull request.
 
+The sign-off certifies that the Contribution was authored by you (or
+prepared under your direction) and that you have the right to submit
+it under this CLA — the same standard the Linux kernel, Docker, and
+Git itself run on.
+
+A CI gate enforces this acceptance on every pull request
+(`.github/workflows/cla-dco.yml`, night-master-hardening-1): a pull
+request whose commits lack the `Signed-off-by:` line and which
+carries no agreeing comment from its author is marked failing until
+one of the two options is added. Bot-authored pull requests and the
+owner's own pull requests are exempt (a bot cannot accept legal
+terms; the licensor holds every right already), and the `cla-exempt`
+label is the owner-granted exemption lane for the rare human pull
+request that needs it.
+
 Nothing here reduces the AGPL-3.0-only rights you hold under
 [LICENSE](LICENSE) as a recipient of the project.
 
 **Contact:** [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
-**Last Updated:** 2026-09-26
+**Last Updated:** 2026-12-16
 
 Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
 

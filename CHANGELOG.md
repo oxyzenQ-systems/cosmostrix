@@ -84,6 +84,47 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### feat: night-master-hardening-1 - the CLA/DCO acceptance gate, the versioned trademark policy, and the versioned notice (2026-12-16)
+
+The legal hardening the zelynic sibling received under the same
+lane name (github.com/oxyzenQ-systems/zelynic,
+night-master-hardening-1, 2026-12-16) lands here, on this repo's
+curl-only CI style. Three pieces:
+
+- The CLA/DCO gate (`.github/workflows/cla-dco.yml` plus
+  `scripts/ci/cla-dco-gate.sh`): a pull request must carry ONE of
+  the two acceptance options CLA.md section 6 names - a
+  Signed-off-by line on every commit (DCO style), or the author's
+  own "I have read the CLA and I agree" comment. Before this lane
+  the acceptance was verified by nothing: a PR without either
+  could merge, leaving a chain-of-title hole in the commercial
+  relicensing of that code. The verdict function is fixture-proven
+  rootless (11-case self-test: the owner and bot exemptions, the
+  cla-exempt label lane, the DCO pass, the comment pass, the body
+  pass, and the red shapes - `scripts/ci/cla-dco-gate.sh
+  --self-test`, 11 passed 0 failed at landing). CLA.md section 6
+  now documents the gate and the three exemption lanes.
+- The trademark policy is versioned (TRADEMARK.md, policy version
+  1.0, 2026-12-16): the estate standard - each revision carries a
+  date and change note, git history is the revision record, the
+  version in force is the version published at the time of use.
+  The permitted-uses section now carries the mechanically
+  checkable "unchanged" definition this repo's evidence actually
+  supports: the BLAKE3 sidecar (`b3sum -c assets/signature.b3sum`)
+  plus the master logo's detached OpenPGP signature
+  (`cosmostrix-original-logo-2026.png.asc`, night-signature-1).
+- The NOTICE is versioned alongside it (revision 1.0, same date),
+  and its forking-policy summary points at the renumbered
+  sections (TRADEMARK.md 2.3 and 3.1, was 4a/4b).
+
+Honest scope: the pricing ladder, tiers, and COMMERCIAL_LICENSE.md
+are untouched (already current); the SECURITY.md posture keeps its
+project-appropriate shape (a terminal renderer, not a root eBPF
+tool - zelynic's deeper sections describe surfaces this codebase
+does not have). The 24h lane expiry (night-independent-8) already
+stood; the auto-merge arming this gate complements is
+night-master-infra-1's lane, documented there.
+
 ### fix: the merged lane branch now deletes itself in the same breath (night-independent-9, 2026-12-15)
 
 The first fully-automated green Sunday (lane PR #28, 2026-12-15)

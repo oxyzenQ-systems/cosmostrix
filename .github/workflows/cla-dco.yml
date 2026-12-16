@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+#
+# night-master-hardening-1: the CLA/DCO acceptance gate.
+#
+# The legal foundation the dual-license offer stands on is the CLA
+# (CLA.md section 6): every contribution must carry ONE of the two
+# acceptance options - a Signed-off-by: line on every commit (DCO
+# style), or the author's own "I have read the CLA and I agree"
+# comment on the pull request. Before this lane the acceptance was
+# verified by nothing - a PR without either could merge, leaving a
+# chain-of-title hole in the commercial relicensing of that code.
+# The zelynic sibling runs the same gate (cla-dco.yml,
+# night-master-hardening-1) - the estate-wide standard, on this
+# repo's curl-only CI style.
+#
+# Exemptions, by design (the script's header documents each):
+#   - the owner's own PRs (the licensor needs no CLA with itself),
+#   - bot-authored PRs (a bot cannot accept legal terms),
+#   - the cla-exempt label (the owner-granted lane - grant it
+#     deliberately: a labeled PR rides without the CLA check).
+#
+# The verdict function is fixture-proven: scripts/ci/cla-dco-gate.sh
+# --self-test runs the same verdict over an 11-case matrix (the
+# exemptions, the DCO pass, the comment pass, the body pass, and
+# the red shapes) rootless - the lane's logic is never vacuous.
+
+name: "Cosmic Dragon Guard - CLA/DCO Gate"
+
+'on':
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  # Read-only lane: the pull request's commits and comments are read
+  # through the REST surface; nothing is written, ever.
+  contents: read
+  pull-requests: read
+
+env:
+  # Opt into Node.js 24 for GitHub Actions (Node 20 deprecated June 2026)
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  cla-dco:
+    name: "CLA/DCO acceptance gate"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The gate reads no history - the checkout exists so the
+          # gate script is on disk.
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Gate the pull request's CLA/DCO acceptance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bash scripts/ci/cla-dco-gate.sh
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
