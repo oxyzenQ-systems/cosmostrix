@@ -126,6 +126,36 @@ Local gates at landing: markdownlint, codespell, check-name-case
 (4031 tokens, 0 violations), check-permissions (1315 files,
 644/755, shebang parity) all pass.
 
+### fix: night-cla-dco - the gate's live temp cleanup trap (2026-12-16)
+
+The zylaxium sibling caught it first (fc1b8a0, night-cla-dco) and
+this repo carries the same lineage: `live()` held its work dir in a
+function-local `tmp` while the EXIT trap referenced it in single
+quotes - the trap runs AFTER `live()` returns, so under the gate's
+own `set -Eeuo pipefail` the variable was already gone. Proven live
+here before the fix (bogus-credential run against the real script):
+`tmp: unbound variable`, the temp dir leaked, and - the part that
+matters - a PASSING verdict exited 1, because the failing EXIT trap
+overrides the exit status: the gate would have gone red on the
+first DCO-compliant pull request it ever judged. The fix is the
+zylaxium shape: the path moves to script scope
+(`CLA_DCO_TMP_DIR`), the trap and every reference in `live()` read
+the script-scope variable. The self-test's RETURN trap keeps its
+function-local `tmp` on purpose - a RETURN trap fires inside the
+function's own scope, where the local is still bound.
+
+Teeth (all rerun at landing): the bogus-credential live run exits
+22 (curl's own refusal code, the fail-closed shape) with zero
+unbound-variable lines and zero leaked temp dirs (the bug leaked
+one dir per run); a script-scope-variable repro of the pass path
+exits 0; `--self-test` passes its 11-case matrix; the usage path
+keeps exit 2 (verified: `rm -rf ""` is a silent no-op, so the
+pre-mktemp exit path is clean). shellcheck, shfmt -d, and the
+permissions gate pass. Honest note: the sibling estate still
+carries the bug in zelynic's `cla-dco-gate.sh` (line 189, the same
+`live()` shape) - zejtron has no such gate; fixing zelynic is its
+own lane, flagged to the owner.
+
 ### feat: night-master-hardening-1 - the CLA/DCO acceptance gate, the versioned trademark policy, and the versioned notice (2026-12-16)
 
 The legal hardening the zelynic sibling received under the same

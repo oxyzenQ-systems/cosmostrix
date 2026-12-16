@@ -63,6 +63,13 @@ OWNER_LOGINS="rezky_nightky oxyzenQ"
 # The exemption label - the owner-granted lane.
 EXEMPT_LABEL="cla-exempt"
 
+# The live-mode EXIT trap runs after `live()` returns. Keep its path at
+# script scope so `set -u` cannot invalidate a function-local variable
+# before cleanup runs (the zylaxium night-cla-dco lesson, fc1b8a0: a
+# function-local temp path left the EXIT trap an unbound variable - a
+# passing verdict exited 1 and the temp dir leaked).
+CLA_DCO_TMP_DIR=""
+
 # ── the verdict function ────────────────────────────────────────────
 # Reads pr.json, commits.json, comments.json from $1 and decides.
 gate_verdict() {
@@ -198,15 +205,14 @@ self_test() {
 
 # ── live mode: fetch the PR shapes, then the same verdict ───────────
 live() {
-	local tmp
 	for var in PR_NUMBER GITHUB_TOKEN GITHUB_REPOSITORY; do
 		if [ -z "${!var:-}" ]; then
 			echo "::error::live mode needs ${var} in the environment (the CI workflow sets all three)"
 			exit 2
 		fi
 	done
-	tmp="$(mktemp -d)"
-	trap 'rm -rf "$tmp"' EXIT
+	CLA_DCO_TMP_DIR="$(mktemp -d)"
+	trap 'rm -rf "$CLA_DCO_TMP_DIR"' EXIT
 	# The curl retry contract (the lane-expiry pattern): a refused
 	# read is a dead gate, never a silent pass. The commit list pages
 	# at 100; a PR beyond 250 commits is a shape this gate has never
@@ -217,11 +223,11 @@ live() {
 			-H "Accept: application/vnd.github+json" \
 			"https://api.github.com/repos/${GITHUB_REPOSITORY}${1}"
 	}
-	api "/pulls/${PR_NUMBER}" >"${tmp}/pr.json"
-	api "/pulls/${PR_NUMBER}/commits?per_page=100" >"${tmp}/commits.json"
-	api "/issues/${PR_NUMBER}/comments?per_page=100" >"${tmp}/comments.json"
-	echo "CLA/DCO gate: PR #${PR_NUMBER} - $(jq 'length' "${tmp}/commits.json") commit(s), $(jq 'length' "${tmp}/comments.json") comment(s)"
-	gate_verdict "$tmp"
+	api "/pulls/${PR_NUMBER}" >"${CLA_DCO_TMP_DIR}/pr.json"
+	api "/pulls/${PR_NUMBER}/commits?per_page=100" >"${CLA_DCO_TMP_DIR}/commits.json"
+	api "/issues/${PR_NUMBER}/comments?per_page=100" >"${CLA_DCO_TMP_DIR}/comments.json"
+	echo "CLA/DCO gate: PR #${PR_NUMBER} - $(jq 'length' "${CLA_DCO_TMP_DIR}/commits.json") commit(s), $(jq 'length' "${CLA_DCO_TMP_DIR}/comments.json") comment(s)"
+	gate_verdict "$CLA_DCO_TMP_DIR"
 }
 
 case "${1:-}" in
