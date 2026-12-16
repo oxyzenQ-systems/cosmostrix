@@ -125,6 +125,31 @@ does not have). The 24h lane expiry (night-independent-8) already
 stood; the auto-merge arming this gate complements is
 night-master-infra-1's lane, documented there.
 
+### fix: night-independent-10 - the lane merge sweep deletes a merged branch at merge speed, not day speed (2026-12-15)
+
+The PR #29 lesson (the second automated Sunday): the watchdog
+window raised to the lane's measured arming-to-merge latency still
+died before a merge that an Actions queue delay pushed past it, and
+a merge landing with no ship run alive lingered until the janitor a
+day later - while the owner reads GitHub's "the branch can be
+safely deleted" banner as a broken promise. The new event-driven
+seat (lane-merge-sweep.yml, scripts/ci/lane-merge-sweep.sh) rides
+the CI run's completion event - the same conclusion that feeds the
+auto-merge evaluator - so it fires within seconds of the check that
+decides the lane, and again on every owner-clicked rerun. One rule,
+the janitor's own, judged at merge speed: a merged lane branch is
+debris now, not tomorrow (delete, idempotent); a red lane whose
+required check concluded non-green with no live ship run gets the
+watchdog's verdict executed (close, delete branch, CALL OWNER);
+everything else (an open lane still in flight, an arming that never
+fired) exits quietly - the sweep never races a healthy ship. The
+lane-prefix guard rides twice (the workflow job-level filter, the
+script's own re-proof) and the merged-path poll waits out the
+check-completed/merge ordering before any verdict. The
+docs/MAINTENANCE.md dormant-mode contract and the
+docs/workflow/ABOUT_CI.md workflow table now carry the third seat
+alongside the watchdog and the janitor.
+
 ### fix: the merged lane branch now deletes itself in the same breath (night-independent-9, 2026-12-15)
 
 The first fully-automated green Sunday (lane PR #28, 2026-12-15)
