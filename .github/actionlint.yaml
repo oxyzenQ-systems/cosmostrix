@@ -17,3 +17,12 @@ self-hosted-runner:
     # databases do not know it and fail the runner-label check
     # without this declaration - same reason as windows-11-arm above.
     - macos-26
+    # ubuntu-26.04 is a real GitHub-hosted runner label (GA since the
+    # 2026-09-17 runner changelog; the lane janitor and the
+    # maintenance queue-reset job ride it - night-master-infra-1, the
+    # zylaxium lane law parity). actionlint 1.7.x still enumerates
+    # ubuntu-24.04 as the newest Ubuntu, so the label is registered
+    # here - the same escape hatch the [runner-label] finding
+    # suggests. Harmless once a newer actionlint knows the label
+    # natively.
+    - ubuntu-26.04

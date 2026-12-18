@@ -39,10 +39,10 @@
 #     this sweep never races a healthy ship.
 #
 # Two guards keep the rule from ever biting a live ship:
-#   - the lane-prefix guard: the calling workflow filters the event
-#     at the job level, and this script re-proves the same prefix
-#     for a direct run - only the chore/deps-weekly- family is ever
-#     judged;
+#   - the lane-family guard: the calling workflow filters the event
+#     at the job level, and this script re-proves the same family
+#     for a direct run - only the chore/deps-<date> and
+#     chore/rust-deps-<date> families are ever judged;
 #   - the merged-path poll: the auto-merge evaluator lands the merge
 #     within seconds of the check conclusion, but the check-completed
 #     event and the merge are not ordered - the sweep polls the
@@ -90,10 +90,12 @@ fi
 : "${RUN_HEAD_BRANCH:?RUN_HEAD_BRANCH must be set (the head branch of the completed run)}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane prefix the ship passes (--head, ship-dependency-lane.sh)
+# The lane family the ship passes (--head, ship-dependency-lane.sh)
 # and the janitor sweeps: the same spelling, the same family, one
-# definition each side.
-LANE_PREFIX="chore/deps-weekly-"
+# definition each side. The exact dated shape, so a human branch can
+# never collide with the family by prefix luck (night-master-infra-1,
+# the zylaxium lane law).
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 # The quality ruleset's one required status check - the check job's
 # display name in ci.yml, byte-for-byte the ship's REQUIRED_CHECK
 # (a reader can copy the name into a terminal). The red path reads
@@ -118,9 +120,9 @@ api() { # api <method> <path> [json-data]
 	curl "${args[@]}" "${API}${path}"
 }
 
-# The lane-prefix guard: the calling workflow filters the event at
-# the job level; a direct run re-proves the same prefix here.
-if [[ "${RUN_HEAD_BRANCH}" != "${LANE_PREFIX}"* ]]; then
+# The lane-family guard: the calling workflow filters the event at
+# the job level; a direct run re-proves the same family here.
+if ! [[ "${RUN_HEAD_BRANCH}" =~ ^${LANE_FAMILY_REGEX}$ ]]; then
 	echo "head branch ${RUN_HEAD_BRANCH} is not a lane - nothing to sweep"
 	exit 0
 fi

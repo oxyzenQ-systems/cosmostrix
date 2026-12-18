@@ -1,53 +1,45 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: UNIX-only (Linux, macOS, BSD) - cosmostrix is a terminal tool,
-# and this script rides only POSIX curl/python3.
 #
-# THE LANE JANITOR (night-independent-4, the merged-lane linger
-# fix): GitHub's "Automatically delete head branches" setting never
-# fires for a merge the job token performs - the GITHUB_TOKEN is an
-# app installation token, and the setting honors user and
-# merge-queue merges only (proven live on the sibling estate: zejtron
-# lane pull request #8, merged by github-actions[bot] on 2026-12-10,
-# left its lane branch standing). The ship deletes the lane branch
-# with its own hand when its watchdog observes the merge inside the
-# ship run (night-independent-9: the merged-path delete landed
-# 2026-12-15 - before it, EVERY green Sunday left the branch to
-# this janitor, a day late); night-independent-10 calibrated that
-# window to the lane's measured arming-to-merge latency (the PR #29
-# merge landed three minutes after the old 720s window died) and
-# the lane merge sweep watcher now deletes the branch within
-# minutes of any merge the ship run does not observe - this janitor
-# keeps the day-scale fallback for the closed, expired, and
-# orphaned lanes no other seat owns.
+# THE LANE JANITOR (night-master-infra-1, the zejtron port of
+# night-independent-4, the merged-lane linger fix): GitHub's
+# "Automatically delete head branches" setting never fires for a
+# merge the job token performs - the GITHUB_TOKEN is an app
+# installation token, and the setting honors user and merge-queue
+# merges only (proven live in the zejtron reference: lane pull
+# request #8, merged by github-actions[bot] on 2026-12-10, left its
+# lane branch standing). The ship and the witness delete the lane
+# branch with their own hands when they observe the merge inside
+# their own runs; a lane whose required check outlives both windows
+# merges hours later with no workflow left alive to clean up - so
+# this janitor owns every lane branch no open pull request claims.
 #
 # The one rule: a lane branch no open pull request claims is debris.
 # One rule covers all three linger shapes - merged (the auto-delete
-# gap), closed (a red lane, an expired lane, or a superseded pass
-# whose delete was refused), and orphaned (a push whose pull request
-# step died before opening). Two guards keep the rule from ever
-# biting a live ship:
+# gap), closed (a red lane or a superseded pass whose delete was
+# refused), and orphaned (a push whose pull request step died before
+# opening). Two guards keep the rule from ever biting a live ship:
 #   - the open-pull guard: a branch an OPEN pull request claims is
-#     never touched, whatever its prefix;
+#     never touched, whatever its name;
 #   - the tip-age guard: a lane branch whose tip commit is younger
 #     than MIN_TIP_AGE_SEC (default 5400, 90 minutes) is skipped -
-#     a sweep that pushed its branch seconds ago and has not opened
+#     a ship that pushed its branch seconds ago and has not opened
 #     its pull request yet must never lose the branch to this
-#     janitor riding the same 03:00 UTC clock hour.
+#     janitor riding the same 03:30 UTC clock hour.
 #
 # Zero secrets, zero checkout content: the janitor rides the job
 # token alone (contents:write deletes the branch,
-# pull-requests:read enumerates the open pull requests) through the
+# pull-requests:write enumerates the open pull requests) through the
 # REST API - it judges branches, not trees.
 #
 # Usage:
-#   scripts/ci/lane-janitor.sh
+#   bash scripts/ci/lane-janitor.sh
 #
 # Environment:
 #   GITHUB_TOKEN       the Actions job token (contents:write and
-#                      pull-requests:read are granted by the calling
-#                      workflow)
+#                      pull-requests:write are granted by the
+#                      calling workflow)
 #   GITHUB_REPOSITORY  the 'owner/name' repository
 #   MIN_TIP_AGE_SEC    optional tip-age guard override (default 5400)
 #   PAGE_LIMIT         optional enumeration page cap (default 5)
@@ -67,9 +59,12 @@ fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane prefix the ship passes (--head, ship-dependency-lane.sh):
-# the same spelling, the same family, one definition each side.
-LANE_PREFIX="chore/deps-weekly-"
+# The lane family the ship opens (chore/deps- and chore/rust-deps-,
+# maintenance.yml) and the expiry pass closes: the same spelling,
+# the same family, one definition each side. The exact dated shape,
+# so a human branch can never collide with the family by prefix
+# luck.
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 MIN_TIP_AGE_SEC="${MIN_TIP_AGE_SEC:-5400}"
 PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$MIN_TIP_AGE_SEC" =~ ^[0-9]+$ ]] || MIN_TIP_AGE_SEC=5400
@@ -125,7 +120,7 @@ done
 sort -u -o "$open_heads" "$open_heads"
 echo "open pull request heads: $(wc -l <"$open_heads")"
 
-echo "== The lane branches (${LANE_PREFIX}*) =="
+echo "== The lane branches (${LANE_FAMILY_REGEX}) =="
 page=1
 while ((page <= PAGE_LIMIT)); do
 	page_json="$(api GET "/branches?per_page=100&page=${page}")" ||
@@ -135,11 +130,12 @@ while ((page <= PAGE_LIMIT)); do
 		}
 	printf '%s' "$page_json" |
 		python3 -c '
-import json, sys
+import json, re, sys
+family = re.compile(sys.argv[1])
 for branch in json.load(sys.stdin):
-    if branch["name"].startswith("chore/deps-weekly-"):
+    if family.fullmatch(branch["name"]):
         print(branch["name"], branch["commit"]["sha"])
-' >>"$lane_tips"
+' "$LANE_FAMILY_REGEX" >>"$lane_tips"
 	n="$(printf '%s' "$page_json" | json_value 'len(data)')"
 	[ "${n:-0}" -lt 100 ] && break
 	page=$((page + 1))
@@ -181,17 +177,14 @@ except Exception:
 		continue
 	fi
 	# The deletion rides the git refs endpoint (the nested-name
-	# law): the REST branches endpoint does not resolve a nested
-	# branch name in its deletion path - a raw nested name and
-	# its URL-encoded form both answer 404 there, while the GET
-	# shape coincidentally tolerates raw slashes (proven live on
-	# the sibling estate by the janitor's first dispatched pass,
-	# zejtron run 48813091625, 2026-12-11, both lane branches
-	# refused). The git refs endpoint owns the hierarchy: DELETE
-	# /git/refs/heads/<name> resolves every nested shape and
-	# answers 204 (proven on the sibling repository the same
-	# hour).
-	if api DELETE "/git/refs/heads/${branch}" >/dev/null 2>&1; then
+	# law, the zejtron reference's out-hunt): the REST branches
+	# endpoint does not resolve a nested branch name in its
+	# deletion path - a raw nested name and its URL-encoded form
+	# both answer 404 there - while DELETE /git/refs/heads/<name>
+	# resolves every nested shape. The branch name is URL-encoded
+	# so the slash inside the dated family survives the path.
+	encoded="${branch//\//%2F}"
+	if api DELETE "/git/refs/heads/${encoded}" >/dev/null 2>&1; then
 		echo "deleted ${branch} (${age}s old, no open pull request claims it)"
 		deleted=$((deleted + 1))
 	else

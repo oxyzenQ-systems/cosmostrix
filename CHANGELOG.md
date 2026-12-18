@@ -86,6 +86,44 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### ci: night-master-infra-1 - the zylaxium lane law ported bit-to-bit: the exact dated lane family, the queue-reset second seat, the honest delete proofs (2026-12-18)
+
+The maintenance deps bot's lane hygiene is now byte-identical with
+the mature zylaxium reference (cmp-verified: lane-expiry.sh,
+lane-janitor.sh, lane-expiry-family-test.sh), closing the last
+behavioral divergence between the estates:
+
+- The lane family moved from the old `chore/deps-weekly-` prefix to
+  the exact dated namespaces `chore/deps-<date>` /
+  `chore/rust-deps-<date>` (regex fullmatch everywhere: the expiry
+  pass, the janitor sweep, the ship's supersede pass, and the merge
+  sweep's guard) - a human branch can never collide with the family
+  by prefix luck. The ship opens `chore/deps-<date>` now.
+- `maintenance.yml` carries the queue-reset second seat
+  (night-master-infra-1's janitor engine): the same two hygiene
+  passes run on EVERY maintenance dispatch, so the never-linger law
+  holds even on a scheduler-silent day. The daily janitor rides the
+  03:30 UTC slot and a SHA-pinned checkout (v7.0.1) with
+  fetch-tags: false, matching the reference workflow byte-for-byte
+  except the guard's name line.
+- The lane merge sweep judges the same family (job-level filter
+  plus the script's regex guard) and keeps its minutes-scale
+  merged-branch deletion - the seat zylaxium does not carry.
+- Live proofs recorded before the port (honesty over assumption):
+  DELETE /git/refs/heads/&lt;raw nested name&gt; answers 204 and the
+  %-encoded shape answers 204 on an existing ref on this repository
+  (both delete shapes work; the port takes the reference's encoded
+  shape), and PR timelines prove the merged-path branch delete lands
+  seconds after the merge on both estates (zylaxium #96: 11 s;
+  cosmostrix #31: 16 s). The expiry law's own live proof stands
+  (2026-12-11 expiry-proof pull request) and the daily janitor has
+  run green every day.
+- New `scripts/tests/lane-expiry-family-test.sh` (the reference's
+  proof battery, byte-identical): 7/7 PASS locally - the family
+  predicate, the fail-closed age clock, and the expiry-comment JSON.
+- Docs synced: docs/workflow/ABOUT_CI.md (the janitor row, the
+  merge-sweep row, the maintenance row, the schedule law section).
+
 ### docs: night-depth-cleanup-Z-2 - the master depth cleanup: broken links healed, stale depth figures re-measured, the census entry restored (2026-12-16)
 
 The end-to-end sweep over every living doc and the comment tree

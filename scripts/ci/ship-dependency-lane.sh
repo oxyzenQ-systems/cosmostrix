@@ -14,7 +14,7 @@
 #
 # The design is the zejtron night-independent-4 contract, ported to
 # this repository's names (the required check this repo's ruleset
-# pins, the lane branch prefix, and the merge method the estate's
+# pins, the lane branch family, and the merge method the estate's
 # ruleset allows).
 #
 # The two GitHub facts the design rides:
@@ -115,9 +115,12 @@ fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane prefix every supersede step treats as its own (the branch
-# spelling belongs to this script; the workflow passes it through).
-LANE_PREFIX="chore/deps-weekly-"
+# The lane family every supersede step treats as its own - the same
+# regex the expiry pass and the janitor judge (the branch spelling
+# belongs to this script; the workflow passes it through). The exact
+# dated shape, so a human branch can never collide with the family
+# by prefix luck (night-master-infra-1, the zylaxium lane law).
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 # The quality ruleset's one required status check - the check job's
 # display name in ci.yml (a reader can copy the name into a
 # terminal). The watchdog reads this context off the lane commit.
@@ -172,18 +175,19 @@ echo "== The supersede pass (the never-linger law) =="
 # itself.
 api GET "/pulls?state=open&per_page=100" |
 	python3 -c '
-import json, sys
+import json, re, sys
+family = re.compile(sys.argv[1])
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"].startswith("chore/deps-weekly-"):
+    if family.fullmatch(pr["head"]["ref"]):
         print(pr["number"])
-' |
+' "$LANE_FAMILY_REGEX" |
 	while read -r stale_pr; do
 		echo "closing stale lane pull request #${stale_pr}"
 		api PATCH "/pulls/${stale_pr}" '{"state":"closed"}' >/dev/null || true
 	done
 
 git ls-remote --heads origin |
-	awk -v prefix="refs/heads/${LANE_PREFIX}" 'index($2, prefix) == 1 {print $2}' |
+	awk -v re="^refs/heads/${LANE_FAMILY_REGEX}$" '$2 ~ re {print $2}' |
 	while read -r stale_ref; do
 		echo "deleting stale lane branch ${stale_ref#refs/heads/}"
 		git push origin --delete "${stale_ref#refs/heads/}" >/dev/null 2>&1 || true

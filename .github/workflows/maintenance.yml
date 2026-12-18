@@ -25,7 +25,9 @@
 # deleted the MAINTENANCE_PAT secret, so a direct push can never
 # evaluate as an allowed actor again, and it must not, that was the
 # whole point. The lane now ships through the same wall every human
-# ships through: a lane pull request (branch chore/deps-weekly-<date>),
+# ships through: a lane pull request (branch chore/deps-<date>, the
+# exact dated family the ship opens and every hygiene pass judges -
+# the night-master-infra-1 parity port of the zylaxium lane law),
 # armed with auto-merge, merged by GitHub itself the moment the
 # required status check ("build.sh check-all -q", the check job's
 # display name in ci.yml) on the pull request concludes green.
@@ -46,10 +48,13 @@
 #
 # The third state - a lane pull request that is neither merged nor
 # red - has a daily owner since night-independent-8: the lane janitor
-# (lane-janitor.yml) expires any open chore/deps-weekly-* pull
-# request past its TTL (default one day) and sweeps the lane branches
-# no open pull request claims, so an unapproved lane pull request can
-# never accumulate.
+# (lane-janitor.yml) expires any open chore/deps-<date> (or
+# chore/rust-deps-<date>) pull request past its TTL (default one day)
+# and sweeps the lane branches no open pull request claims, so an
+# unapproved lane pull request can never accumulate. The weekly
+# queue-reset job below is the law's second seat (night-master-infra-1,
+# the zylaxium port): it runs the same two passes on every
+# maintenance run, so the law holds even on a scheduler-silent day.
 #
 # The whole ship rides the Actions job token: contents:write pushes
 # the lane branch, pull-requests:write opens/closes/merges the lane
@@ -471,6 +476,54 @@ jobs:
             ${{ runner.temp }}/axp1-address-manifest.txt
           if-no-files-found: error
 
+  # The queue reset (the supersede law's second seat,
+  # night-master-infra-1's janitor engine, the zylaxium parity port):
+  # the daily Lane Janitor workflow is the law's first seat, but a
+  # schedule GitHub has not yet registered cannot be the only one -
+  # both this estate and the zejtron reference missed the first daily
+  # anchor after their janitor lanes landed. This job therefore runs
+  # the same two passes (scripts/ci/lane-expiry.sh, then
+  # scripts/ci/lane-janitor.sh - the default one-day TTL) over the
+  # open queue on EVERY run of this workflow - changed week or
+  # no-change week alike - so a lane pull request the owner never
+  # blessed closes here and the queue resets weekly even on a
+  # scheduler-silent day. It is never a ship precondition (the ship
+  # jobs do not need it and run in parallel), the fresh pull request
+  # this run may open is minutes old and inside the TTL by
+  # construction, and a sweep whose enumeration is refused fails this
+  # job red - the failure names itself, the ship is untouched.
+  queue-reset:
+    name: Weekly queue reset (the supersede law)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # The close-and-comment, branch-delete and expiry-comment
+      # seats - the same scopes the daily lane rides.
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      # The expiry pass runs first, so a pull request it closes has
+      # its head branch swept by the branch pass in the same run -
+      # the branch is unclaimed the moment the pull request closes.
+      - name: Expire the lane pull requests the TTL leaves behind
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/lane-expiry.sh
+
+      - name: Sweep the lane branches no open pull request claims
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/lane-janitor.sh
+
   ship:
     name: Cosmic Dragon Guard - Dependency Ship
     runs-on: ubuntu-24.04
@@ -653,7 +706,7 @@ jobs:
         shell: bash
         run: |
           ./scripts/ci/ship-dependency-lane.sh \
-            --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
+            --head "chore/deps-$(date -u +%Y-%m-%d)" \
             --base "${DEFAULT_BRANCH}" \
             --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"

@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: UNIX-only (Linux, macOS, BSD) - cosmostrix is a terminal tool,
-# and this script rides only POSIX curl/python3.
 #
-# THE LANE EXPIRY (night-independent-8): the owner's ask, verbatim -
-# a lane pull request nobody approves must not sit open for weeks.
-# The ship resolves the healthy shapes (a green required check merges
-# by auto-merge, a red one closes by the watchdog), but a lane whose
-# required check never concludes - the approval-required state whose
-# approval was refused, an arming that never fired, a watchdog that
-# died - had no seat owning it before the next Sunday supersede: an
-# unapproved lane lingered up to a week. This pass owns the day
-# scale: the never-linger law now holds day-by-day, not week-by-week.
+# THE LANE EXPIRY (night-master-infra-1, the zejtron port of
+# night-independent-8): the owner's ask, verbatim - a lane pull
+# request nobody approves must not sit open for weeks. The ship arms
+# server-side auto-merge (GitHub merges the green lane itself), the
+# witness closes a red lane, but a lane whose required check never
+# concludes - an arming that was refused, a witness that died - had
+# no seat owning it before the next Sunday supersede: an unapproved
+# lane lingered up to a week. This pass owns the day scale: the
+# never-linger law now holds day-by-day, not week-by-week.
 #
 # The one rule: an open lane pull request older than the expiry TTL
 # (LANE_EXPIRY_SEC, default 86400 - one day, the owner's number) is
@@ -20,10 +18,10 @@
 # branch sweep riding the same workflow run
 # (scripts/ci/lane-janitor.sh, right after this pass) deletes its
 # head branch. Three guards keep the rule from biting a live lane:
-#   - the lane-prefix guard: only the chore/deps-weekly- family is
-#     judged - a human pull request is never touched, whatever its
-#     age (the AXP1 lane family is one-shot: born by the Sunday sweep,
-#     resolved by the ship, superseded by the next sweep);
+#   - the lane-family guard: only the dated weekly namespaces are
+#     judged - chore/deps-YYYY-MM-DD and chore/rust-deps-YYYY-MM-DD,
+#     the exact two families the ship opens (a human pull request is
+#     never touched, whatever its age);
 #   - the draft guard: a draft is the owner's parking brake - the
 #     pass reports it and never closes it;
 #   - the TTL clock: the pull request's creation time is the lane's
@@ -39,7 +37,7 @@
 # requests, not trees.
 #
 # Usage:
-#   scripts/ci/lane-expiry.sh
+#   bash scripts/ci/lane-expiry.sh
 #
 # Environment:
 #   GITHUB_TOKEN       the Actions job token (pull-requests:write and
@@ -65,10 +63,11 @@ fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane prefix the ship passes (--head, ship-dependency-lane.sh)
-# and the janitor sweeps: the same spelling, the same family, one
-# definition each side.
-LANE_PREFIX="chore/deps-weekly-"
+# The lane family the ship opens (chore/deps- and chore/rust-deps-,
+# maintenance.yml) and the janitor sweeps: the same spelling, the
+# same family, one definition each side. The exact dated shape, so a
+# human branch can never collide with the family by prefix luck.
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 LANE_EXPIRY_SEC="${LANE_EXPIRY_SEC:-86400}"
 PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$LANE_EXPIRY_SEC" =~ ^[0-9]+$ ]] || LANE_EXPIRY_SEC=86400
@@ -102,7 +101,7 @@ except Exception:
 lane_prs="$(mktemp)"
 trap 'rm -f "$lane_prs"' EXIT
 
-echo "== The lane pull requests (${LANE_PREFIX}*, expiry TTL ${LANE_EXPIRY_SEC}s) =="
+echo "== The lane pull requests (${LANE_FAMILY_REGEX}, expiry TTL ${LANE_EXPIRY_SEC}s) =="
 page=1
 while ((page <= PAGE_LIMIT)); do
 	page_json="$(api GET "/pulls?state=open&per_page=100&page=${page}")" ||
@@ -112,11 +111,12 @@ while ((page <= PAGE_LIMIT)); do
 		}
 	printf '%s' "$page_json" |
 		python3 -c '
-import json, sys
+import json, re, sys
+family = re.compile(sys.argv[1])
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"].startswith("chore/deps-weekly-"):
+    if family.fullmatch(pr["head"]["ref"]):
         print(pr["number"], pr["head"]["ref"], pr["draft"], pr["created_at"])
-' >>"$lane_prs"
+' "$LANE_FAMILY_REGEX" >>"$lane_prs"
 	n="$(printf '%s' "$page_json" | json_value 'len(data)')"
 	[ "${n:-0}" -lt 100 ] && break
 	page=$((page + 1))
@@ -161,13 +161,15 @@ except Exception:
 import json, sys
 print(json.dumps({
     "body": (
-        "The lane expired: open for {age}s, past the {ttl}s expiry TTL,"
-        " with no green merge and no red close. The never-linger law"
-        " (night-independent-8) closes expired lanes so nothing waits on"
+        "The weekly lane expired: open for {age}s, past the {ttl}s expiry"
+        " TTL (night-master-infra-1, the zejtron port of"
+        " night-independent-8), with no green merge and no red close."
+        " The never-linger law closes expired lanes so nothing waits on"
         " an approval indefinitely. The head branch is swept by the lane"
-        " janitor in the same pass. The next Sunday sweep recreates the"
-        " lane fresh; to ship this exact lane instead, reopen this pull"
-        " request and re-dispatch the maintenance workflow."
+        " janitor in the same pass. Nothing is lost: the next Sunday lane"
+        " re-opens a fresh pull request carrying the fresh drift."
+        " To ship this exact lane instead, reopen this pull request and"
+        " re-dispatch the maintenance workflow."
     ).format(age=sys.argv[1], ttl=sys.argv[2]),
 }))
 ' "$age" "$LANE_EXPIRY_SEC")"

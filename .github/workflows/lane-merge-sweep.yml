@@ -54,11 +54,12 @@ concurrency:
 
 jobs:
   sweep:
-    # The lane-prefix guard, event level: every non-lane CI
+    # The lane-family guard, event level: every non-lane CI
     # completion (a push to main, a human pull request, a dispatched
     # non-lane tree) skips in seconds - the sweep's cost outside the
-    # chore/deps-weekly- family is one skipped job per CI run.
-    if: github.event.workflow_run.head_branch != null && startsWith(github.event.workflow_run.head_branch, 'chore/deps-weekly-')
+    # chore/deps-<date> and chore/rust-deps-<date> families is one
+    # skipped job per CI run.
+    if: github.event.workflow_run.head_branch != null && (startsWith(github.event.workflow_run.head_branch, 'chore/deps-') || startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-'))
     name: Sweep the lane branch (merged now, red nobody executed)
     runs-on: ubuntu-24.04
     # The sweep is a handful of REST calls over seconds plus the
