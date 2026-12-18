@@ -86,6 +86,30 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### docs: night-masterclass-branding-1 - the cosmostrix brand origin record: the signed-name declaration, its deterministic hash, and its Bitcoin-anchored timestamp (2026-12-18)
+
+The origin-declaration law (the zyntralium sibling record) completed
+for this repository:
+
+- `BRAND_ORIGIN.md`: the creator, maintainer, and first-documented-
+  adoption record (2025-12-22, the platform repository creation date,
+  API-verifiable) with the origin statement and the estate's evidence
+  map (the DCO-carrying commit, the IP-EVIDENCE vault, the signature
+  assets and the pinned maintainer fingerprint, TRADEMARK.md policy).
+- `BRAND_ORIGIN.md.sha256sum`: the deterministic SHA-256 sidecar
+  (`sha256sum -c` verified).
+- `BRAND_ORIGIN.md.ots`: the OpenTimestamps receipt, pending
+  attestation from four calendars (alice, bob, finney, catallaxy) -
+  it upgrades to a Bitcoin-block-verified proof with `ots upgrade`
+  once the calendars anchor, then `ots verify` reads the block time.
+  The GPG-signed origin tag remains an owner action by design (the
+  version-control law reserves tags for the owner, and the signing
+  key never leaves the owner's control).
+- `TRADEMARK.md` section 1 now points at the origin record, so the
+  trademark chain and the authorship chain read as one.
+- The `*.bak` ignore law was already in force (the .gitignore
+  Temporary files block) - verified, no change needed.
+
 ### ci: night-master-infra-1 - the zylaxium lane law ported bit-to-bit: the exact dated lane family, the queue-reset second seat, the honest delete proofs (2026-12-18)
 
 The maintenance deps bot's lane hygiene is now byte-identical with

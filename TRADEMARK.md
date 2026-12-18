@@ -33,6 +33,13 @@ source license — the two are negotiated independently.
 
 The name **"cosmostrix"** and all associated logos, icons, artwork, and visual identifiers (collectively, the **"Marks"**) are trademarks of the project creator (`rezky_nightky (oxyzenQ)`). These Marks are **not** covered by the AGPL-3.0-only license granted to the source code and are reserved by the owner in full.
 
+The authorship provenance of the name — who created it, when it was
+first adopted, and where the evidence lives — is recorded in
+[BRAND_ORIGIN.md](BRAND_ORIGIN.md), bound by its deterministic hash
+sidecar (`BRAND_ORIGIN.md.sha256sum`) and the OpenTimestamps receipt
+(`BRAND_ORIGIN.md.ots`) that anchors the hash into the Bitcoin
+blockchain.
+
 The cosmostrix logo was created through AI-assisted generation under the direct, original creative direction and specific prompting of the owner. It is claimed and used exclusively as the brand identity (Trademark) of this project.
 
 This project is NOT for sale. Source-code theft, rebranding, or re-distribution under a different license without the express written consent of rezky_nightky (oxyzenQ) is strictly prohibited. That includes the specific case of taking the code — or any fork, copy, or derivative of it — into a closed-source commercial product without contacting the owner and paying for a Commercial License (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)); such use is theft and is treated as such.
