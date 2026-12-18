@@ -99,7 +99,7 @@ gimmick - answered with evidence, honestly:
   The wall-clock module (`src/clock/`) is second-precision by design
   (display stamps), and claims nothing finer.
 - The live platform probe (new `scripts/tests/ns-precision-probe.sh`
-  + `ns-precision-probe.rs`, zero dependencies, compiles with the
+  and `ns-precision-probe.rs`, zero dependencies, compiles with the
   pinned toolchain): 200,000 consecutive `Instant` pairs measured
   28 ns minimum, ~30 ns median, 533 distinct delta values - a
   microsecond- or millisecond-granular clock fails the battery's two
