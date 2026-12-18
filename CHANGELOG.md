@@ -139,10 +139,20 @@ for this repository:
   assets and the pinned maintainer fingerprint, TRADEMARK.md policy).
 - `BRAND_ORIGIN.md.sha256sum`: the deterministic SHA-256 sidecar
   (`sha256sum -c` verified).
-- `BRAND_ORIGIN.md.ots`: the OpenTimestamps receipt, pending
-  attestation from four calendars (alice, bob, finney, catallaxy) -
-  it upgrades to a Bitcoin-block-verified proof with `ots upgrade`
-  once the calendars anchor, then `ots verify` reads the block time.
+- `BRAND_ORIGIN.md.ots`: the OpenTimestamps receipt, now anchored —
+  `ots upgrade` embedded the Bitcoin attestation the same day it was
+  stamped: **Bitcoin block 980667** (block time 2026-12-18T11:56:05Z,
+  hash 0000000000000000000191b5bcf5996026d8ceab84250d3e7f3eb3bba02ce27c,
+  merkle root 10dd67b940dee94a9a9923448590f87783878aaf86c30a8dc7b89e
+  acaf57074a), verified independently of the ots client by fetching the
+  real block header from public APIs and walking the receipt's op tree
+  from the document SHA-256 to the attested merkle-root digest. The
+  declaration provably existed no later than 2026-12-18T11:56:05Z,
+  independent of this repository's operators. `ots verify` against a
+  local Bitcoin node reads the same verdict. The anchored document is
+  now hash-pinned: the "(when present)" wording inside BRAND_ORIGIN.md
+  is immutable by design — any edit changes the hash and breaks the
+  chain, so an edit requires a fresh stamp.
   The GPG-signed origin tag remains an owner action by design (the
   version-control law reserves tags for the owner, and the signing
   key never leaves the owner's control).
