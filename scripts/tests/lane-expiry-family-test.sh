@@ -13,21 +13,21 @@ PASS=0
 FAIL=0
 
 check() {
-    local name="$1" expected="$2" got="$3"
-    if [ "$expected" = "$got" ]; then
-        echo "PASS  $name"
-        PASS=$((PASS + 1))
-    else
-        echo "FAIL  $name  expected=$expected got=$got"
-        FAIL=$((FAIL + 1))
-    fi
+	local name="$1" expected="$2" got="$3"
+	if [ "$expected" = "$got" ]; then
+		echo "PASS  $name"
+		PASS=$((PASS + 1))
+	else
+		echo "FAIL  $name  expected=$expected got=$got"
+		FAIL=$((FAIL + 1))
+	fi
 }
 
 # The exact family predicate from scripts/ci/lane-expiry.sh, verbatim.
 family_filter() {
-    local queue="$1"
-    printf '%s' "$queue" |
-        python3 -c '
+	local queue="$1"
+	printf '%s' "$queue" |
+		python3 -c '
 import json, re, sys
 family = re.compile(sys.argv[1])
 for pr in json.load(sys.stdin):
@@ -39,7 +39,7 @@ for pr in json.load(sys.stdin):
 # The exact fail-closed age clock from scripts/ci/lane-expiry.sh,
 # verbatim.
 age_of() {
-    python3 -c '
+	python3 -c '
 import datetime, sys
 try:
     created = datetime.datetime.fromisoformat(
