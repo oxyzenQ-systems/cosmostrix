@@ -86,6 +86,47 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### ci: night-master-infra-1 - the scheduled lane orphan sweep: the never-linger law no longer trusts event delivery (2026-12-18)
+
+The PR #32 live lesson (the merge landed 80 minutes after the ship's
+watchdog window died and the merged branch lingered until the owner
+saw it): the lane merge sweep's `workflow_run` trigger is a promise
+GitHub does not always keep - neither of PR #32's lane CI
+completions that day (the dispatched backstop's failure at
+11:11:41Z, the pull_request success at 12:59:23Z) delivered a sweep
+run at all, while every push-completion event did, and a merge
+performed under the github-actions bot identity fires no push lanes
+on main for the sweep to ride. The event path is kept (it is the
+merge-speed fast path when delivery works), but the law now stands
+on the one trigger GitHub always delivers - the clock:
+
+- `lane-merge-sweep.yml` carries a ten-minute schedule beside its
+  `workflow_run` trigger; the job guard passes scheduled runs
+  (no event branch to name) and keeps the lane-family filter for
+  event runs.
+- `scripts/ci/lane-merge-sweep.sh` grew the scheduled mode: an
+  empty `RUN_HEAD_BRANCH` rides the janitor's orphan sweep
+  (`scripts/ci/lane-janitor.sh`, the open-pull guard and the
+  fail-closed age clock) with the tip-age guard tightened to ten
+  minutes (`SWEEP_MIN_TIP_AGE_SEC=600` - the push-to-pull-request
+  race it guards is seconds wide, and the day-scale 90-minute
+  default would delay the within-minutes promise). Every lane
+  branch no open pull request claims now dies within ten minutes
+  of any merge the ship does not observe, event delivery or not.
+- Live proofs recorded before the port (honesty over assumption):
+  the scheduled mode ran the real orphan pass green against this
+  repository (0 lane branches, exit 0), the event path re-proved
+  its idempotency on the merged PR #32 lane (`already gone (pull
+  request #32 merged)`, exit 0), and the janitor's instant-cleanup
+  dispatch deleted the lingering `chore/deps-2026-12-18` branch
+  during the diagnosis (run 50303845118, the branch answered 404
+  seconds later).
+- Docs synced: maintenance.yml (the ship header, the lane pull
+  request body), lane-janitor.yml (the shared-script cross
+  reference), ship-dependency-lane.sh (the watchdog-window residual,
+  the PR #32 far tail), docs/MAINTENANCE.md, docs/workflow/
+  ABOUT_CI.md (the merge-sweep row's trigger column).
+
 ### docs: night-masterclass-branding-1 - the cosmostrix brand origin record: the signed-name declaration, its deterministic hash, and its Bitcoin-anchored timestamp (2026-12-18)
 
 The origin-declaration law (the zyntralium sibling record) completed

@@ -134,11 +134,18 @@ REQUIRED_CHECK="build.sh check-all -q"
 # old default window (720s) died at minute 12, three minutes before
 # the merge it exists to observe, so the merged-path delete
 # (night-independent-9) never ran and the branch lingered until the
-# janitor a day later. 2400s (40 minutes) covers the measured worst
-# (20.5 minutes) with queue-delay and cold-cache margin; the ship
-# job's timeout-minutes rides to 45 with it. The residual - a merge
-# that lands after even this window - is the lane merge sweep
-# watcher's (night-independent-10) and the janitor's to own: the
+# janitor a day later. 2400s (40 minutes) covers the PR #29-day
+# measured worst (20.5 minutes) with queue-delay and cold-cache
+# margin; the ship job's timeout-minutes rides to 45 with it. The
+# window is still a window, and the PR #32 lesson (2026-12-18) rode
+# the far tail: the required check concluded about two hours after
+# arming, the watchdog died at minute 40, and the merge landed
+# unobserved. The residual - a merge that lands after even this
+# window - is the lane merge sweep watcher's (night-independent-10)
+# and the janitor's to own: the sweep deletes the branch from its
+# workflow_run event when GitHub delivers one, its ten-minute
+# scheduled orphan pass when it does not (night-master-infra-1,
+# the PR #32 fix), and the daily janitor is the last seat - the
 # branch never outlives the day.
 WATCHDOG_TIMEOUT="${WATCHDOG_TIMEOUT:-2400}"
 POLL_INTERVAL="${POLL_INTERVAL:-30}"

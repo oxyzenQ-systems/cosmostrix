@@ -40,8 +40,14 @@
 # window to the lane's measured arming-to-merge latency - the PR #29
 # merge landed three minutes after the old 720s window died - and
 # added the lane merge sweep watcher, which deletes the branch
-# within minutes of any merge the ship run does not observe; the
-# janitor stays the day-scale fallback). A red verdict closes
+# within minutes of any merge the ship run does not observe; since
+# the PR #32 lesson (night-master-infra-1, 2026-12-18) the sweep
+# also carries a ten-minute scheduled orphan pass beside its event
+# trigger, because a lane's CI completions can deliver no sweep
+# event at all - both of PR #32's lane completions delivered none -
+# and a bot-identity merge fires no push lanes on main, so the
+# clock is the only trigger GitHub always delivers; the janitor
+# stays the day-scale fallback). A red verdict closes
 # the pull request and deletes the
 # branch automatically - the owner's Sunday posture is hands off while
 # everything is green, and one decision (CALL OWNER) while it is not.
@@ -685,7 +691,8 @@ jobs:
             echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "- the sweep froze the serde family at its committed versions (the deny.toml ban; night-independent-5)"
             echo "- green required check merges the lane automatically"
-            echo "- the merged lane branch is deleted automatically (the ship's watchdog, or the lane merge sweep within minutes of a merge the ship run does not observe)"
+            echo "- the merged lane branch is deleted automatically (the ship's watchdog, or the lane merge sweep -"
+            echo "  its event or its ten-minute scheduled pass - within minutes of a merge the ship run does not observe)"
             echo "- red required check closes and deletes the lane automatically"
             if [[ -s "$note_file" ]]; then
               echo

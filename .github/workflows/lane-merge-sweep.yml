@@ -21,13 +21,32 @@
 # conclusion that feeds the auto-merge evaluator. Every rerun of
 # the lane's CI run re-fires the sweep, so a merge that landed
 # hours after the ship run still finds a live sweeper (the owner's
-# rerun-after-the-merge shape). The sweep judges pull requests and
-# check runs, never trees: the merged path deletes the branch, the
-# red path executes the watchdog's verdict nobody executed (close,
-# delete, CALL OWNER - green beats failure, so a failed dispatched
-# backstop run never closes a green lane), everything else exits
-# for the watchdog, the expiry pass, and the janitor. The contract
-# lives in scripts/ci/lane-merge-sweep.sh.
+# rerun-after-the-merge shape).
+#
+# The scheduled seat (night-master-infra-1, the PR #32 lesson,
+# 2026-12-18): the event trigger is a promise GitHub does not
+# always keep - the PR #32 merge landed 80 minutes after the
+# ship's watchdog window died, and neither lane CI completion that
+# day (the dispatched backstop's failure at 11:11:41Z, the
+# pull_request success at 12:59:23Z) delivered a sweep run at all,
+# while every push-completion event did; a merge performed under
+# the github-actions bot identity fires no push lanes on main for
+# the sweep to ride either. The clock is the one trigger GitHub
+# always delivers, so the sweep also runs on a ten-minute
+# schedule: no event branch to judge, so the pass rides the
+# janitor's orphan sweep (the open-pull guard and a ten-minute
+# tip-age guard keep a mid-flight ship untouchable) and deletes
+# every lane branch no open pull request claims. The event run
+# stays the merge-speed fast path; the schedule is the
+# deterministic floor under the "within minutes" promise.
+#
+# The event path judges pull requests and check runs, never trees:
+# the merged path deletes the branch, the red path executes the
+# watchdog's verdict nobody executed (close, delete, CALL OWNER -
+# green beats failure, so a failed dispatched backstop run never
+# closes a green lane), everything else exits for the watchdog,
+# the expiry pass, and the janitor. The contract lives in
+# scripts/ci/lane-merge-sweep.sh.
 
 name: Cosmic Dragon Guard - Lane Merge Sweep
 
@@ -37,6 +56,15 @@ name: Cosmic Dragon Guard - Lane Merge Sweep
       - Cosmic Dragon Guard - CI
     types:
       - completed
+  schedule:
+    # The deterministic floor (see the scheduled seat above): a
+    # merge the ship's window did not observe can outlive every
+    # event delivery, so the orphan pass also rides the clock every
+    # ten minutes. GitHub schedules cron runs on best effort and
+    # may skip a slot under load - the daily janitor (03:30 UTC)
+    # stays the last seat, so a skipped slot only delays the sweep,
+    # it never orphans a branch permanently.
+    - cron: '*/10 * * * *'
 
 permissions:
   contents: read
@@ -58,9 +86,15 @@ jobs:
     # completion (a push to main, a human pull request, a dispatched
     # non-lane tree) skips in seconds - the sweep's cost outside the
     # chore/deps-<date> and chore/rust-deps-<date> families is one
-    # skipped job per CI run.
-    if: github.event.workflow_run.head_branch != null && (startsWith(github.event.workflow_run.head_branch, 'chore/deps-') || startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-'))
-    name: Sweep the lane branch (merged now, red nobody executed)
+    # skipped job per CI run. Scheduled runs carry no workflow_run
+    # event at all, so they pass the guard on the event-name check
+    # and ride the scheduled orphan pass.
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event.workflow_run.head_branch != null &&
+      (startsWith(github.event.workflow_run.head_branch, 'chore/deps-') ||
+      startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-')))
+    name: Sweep the lane branch (event verdict, scheduled orphan pass)
     runs-on: ubuntu-24.04
     # The sweep is a handful of REST calls over seconds plus the
     # merged-path poll (default 180 seconds); 10 minutes stays

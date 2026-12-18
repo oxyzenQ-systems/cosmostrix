@@ -54,6 +54,19 @@
 # closes and enumerates the lane's pull requests) through the REST
 # API - it judges pull requests and check runs, not trees.
 #
+# THE SCHEDULED SEAT (night-master-infra-1, the PR #32 lesson,
+# 2026-12-18): the event delivery this sweep rides is not
+# guaranteed - on PR #32 neither lane CI completion that day (the
+# dispatched backstop's failure, the pull_request success) produced
+# a sweep run, and a merge under the github-actions bot identity
+# fires no push lanes on main for the sweep to ride. An empty
+# RUN_HEAD_BRANCH (the workflow's ten-minute schedule) runs the
+# orphan pass instead: the janitor's own sweep script (the
+# open-pull guard, the tip-age guard tightened to ten minutes)
+# deletes every lane branch no open pull request claims. The event
+# path stays the merge-speed fast path; the schedule is the
+# deterministic floor under the within-minutes promise.
+#
 # Usage:
 #   scripts/ci/lane-merge-sweep.sh
 #
@@ -62,7 +75,9 @@
 #                         pull-requests:write are granted by the
 #                         calling workflow)
 #   GITHUB_REPOSITORY     the 'owner/name' repository
-#   RUN_HEAD_BRANCH       the completed run's head branch (the event)
+#   RUN_HEAD_BRANCH       the completed run's head branch (the event);
+#                         EMPTY on the scheduled pass - the orphan
+#                         sweep mode instead of the event verdict
 #   RUN_HEAD_SHA          the completed run's head commit (the event;
 #                         the red path falls back to the lane pull
 #                         request's head when the event omits it)
@@ -87,7 +102,32 @@ fi
 
 : "${GITHUB_TOKEN:?GITHUB_TOKEN must be set}"
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
-: "${RUN_HEAD_BRANCH:?RUN_HEAD_BRANCH must be set (the head branch of the completed run)}"
+# The event path requires the completed run's head branch; the
+# scheduled path carries no event at all (an empty
+# RUN_HEAD_BRANCH) and owns the orphan sweep instead - there is no
+# event branch to name.
+
+# The scheduled seat (night-master-infra-1, the PR #32 lesson,
+# 2026-12-18): a merge the ship's window did not observe can
+# outlive every event delivery - on PR #32 neither lane CI
+# completion (the dispatched backstop's failure, the pull_request
+# success) delivered a sweep run, and a merge under the
+# github-actions bot identity fires no push lanes on main for the
+# sweep to ride. The clock is the one trigger GitHub always
+# delivers, so the scheduled pass rides the janitor's orphan sweep:
+# every lane branch no open pull request claims is debris, and the
+# tip-age guard keeps a mid-flight ship untouchable - tightened
+# here to ten minutes (SWEEP_MIN_TIP_AGE_SEC), because the
+# push-to-pull-request race it guards is seconds wide and the
+# janitor's day-scale 90-minute default would delay the
+# within-minutes promise it exists to keep. A delivered event run
+# is still the merge-speed fast path; this pass is the
+# deterministic floor.
+if [[ -z "${RUN_HEAD_BRANCH:-}" ]]; then
+	echo "== Scheduled lane orphan sweep (no workflow_run event) =="
+	MIN_TIP_AGE_SEC="${SWEEP_MIN_TIP_AGE_SEC:-600}" bash "$(dirname "$0")/lane-janitor.sh"
+	exit 0
+fi
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
 # The lane family the ship passes (--head, ship-dependency-lane.sh)

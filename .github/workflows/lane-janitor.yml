@@ -27,6 +27,10 @@ name: Cosmic Dragon Guard - Lane Janitor
 #   performs - proven live in the zejtron reference), closed (a red
 #   lane or a superseded pass whose delete was refused), and
 #   orphaned (a push whose pull request step died before opening).
+#   The lane merge sweep's scheduled pass (night-master-infra-1,
+#   the PR #32 fix) rides this same script at a ten-minute cadence
+#   with the tip-age guard tightened to ten minutes, so this daily
+#   run is the last seat, not the only one.
 #   The open-pull guard and the tip-age guard in the script keep the
 #   sweep from ever biting a live ship.
 #
