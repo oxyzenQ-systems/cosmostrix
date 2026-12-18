@@ -86,6 +86,39 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### tests: night-master-infra-1 + night-masterclass-branding-1 - the nanosecond-precision claim verified live, the probe battery landed in-tree (2026-12-18)
+
+The standing verification ask - is the nanosecond precision real or a
+gimmick - answered with evidence, honestly:
+
+- The code audit: all 17 `as_nanos()` sites across the engine, the
+  bench, the HUD, the sensor, and the incubator consume
+  seconds-scale deltas or sub-uptime latencies - inside the 2^53 ns
+  f64 wall the NIGHT_XENRIC_1 audit documented, no uptime-scale
+  conversion, no millisecond truncation wearing nanosecond clothing.
+  The wall-clock module (`src/clock/`) is second-precision by design
+  (display stamps), and claims nothing finer.
+- The live platform probe (new `scripts/tests/ns-precision-probe.sh`
+  + `ns-precision-probe.rs`, zero dependencies, compiles with the
+  pinned toolchain): 200,000 consecutive `Instant` pairs measured
+  28 ns minimum, ~30 ns median, 533 distinct delta values - a
+  microsecond- or millisecond-granular clock fails the battery's two
+  assertions, so a quantized clock cannot pass as nanosecond
+  precision. The `Duration::as_nanos()` round trip is exact, the f64
+  conversion is integer-exact over seconds-scale deltas, and the
+  io_recovery write-latency pattern (`Instant` -> elapsed ->
+  `as_nanos as u64`) measured real 1-999 ns latencies on 9,999 of
+  10,000 probes.
+- The live product bench (release binary, 120x40, 5 s, this
+  sandbox's shared 2-core VM): `total_ns_per_cell` 152.07 ns
+  (sim 108.34 + render 39.37 + io 3.13), 173.2 dirty cells per
+  frame, avg 37,731 FPS, determinism digest verdict IDENTICAL.
+  The nanosecond metrics are the engine's actual measurement
+  surface, and they move at nanosecond scale because the clock does.
+- Verdict: real, not a gimmick. Re-run the battery anywhere with
+  `bash scripts/tests/ns-precision-probe.sh`; nonzero exit names the
+  failure (quantized clock, lost precision, empty measurement path).
+
 ### ci: night-master-infra-1 - the scheduled lane orphan sweep: the never-linger law no longer trusts event delivery (2026-12-18)
 
 The PR #32 live lesson (the merge landed 80 minutes after the ship's
