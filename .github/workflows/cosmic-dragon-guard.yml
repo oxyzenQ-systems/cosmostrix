@@ -104,12 +104,14 @@ jobs:
             set_apt_mirror archive.ubuntu.com
             sudo timeout 70 apt-get "${apt_options[@]}" update -qq
           fi
-          if ! sudo timeout 45 apt-get "${apt_options[@]}" install -y -qq shellcheck; then
+          if ! sudo timeout 45 apt-get "${apt_options[@]}" --download-only install -y -qq shellcheck; then
             echo "Package installation stalled; retrying on archive.ubuntu.com"
             set_apt_mirror archive.ubuntu.com
             sudo timeout 70 apt-get "${apt_options[@]}" update -qq
-            sudo timeout 70 apt-get "${apt_options[@]}" install -y -qq shellcheck
+            sudo timeout 70 apt-get "${apt_options[@]}" --download-only install -y -qq shellcheck
           fi
+          # Keep the dpkg transaction outside the download timeout.
+          sudo apt-get --no-download install -y -qq shellcheck
           # Unpinned on purpose (owner policy 2026-08-30): CI-installed
           # deps resolve their latest upstream release at run time - zero
           # hardcoded dep versions in .github/*, minimal maintenance.

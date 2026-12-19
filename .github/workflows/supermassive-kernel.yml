@@ -342,15 +342,17 @@ jobs:
           fi
           if ! sudo timeout 45 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
             -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 \
-            install -y --no-install-recommends qemu-system-x86 cpio; then
-            echo "install rescue: retrying qemu on the fallback mirror"
+            --download-only install -y --no-install-recommends qemu-system-x86 cpio; then
+            echo "download rescue: retrying qemu on the fallback mirror"
             sudo sed -i 's|mirrors\.edge\.kernel\.org|archive.ubuntu.com|g' \
               /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
               /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
             sudo timeout 70 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
               -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 \
-              install -y --no-install-recommends qemu-system-x86 cpio
+              --download-only install -y --no-install-recommends qemu-system-x86 cpio
           fi
+          # Never terminate dpkg during unpack or configuration.
+          sudo apt-get --no-download install -y --no-install-recommends qemu-system-x86 cpio
 
       - name: Download the lane payload (binary + entropy-seed helper)
         uses: actions/download-artifact@v8
@@ -680,15 +682,17 @@ jobs:
           fi
           if ! sudo timeout 45 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
             -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 \
-            install -y --no-install-recommends qemu-system-x86 cpio; then
-            echo "install rescue: retrying qemu on the fallback mirror"
+            --download-only install -y --no-install-recommends qemu-system-x86 cpio; then
+            echo "download rescue: retrying qemu on the fallback mirror"
             sudo sed -i 's|mirrors\.edge\.kernel\.org|archive.ubuntu.com|g' \
               /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
               /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
             sudo timeout 70 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
               -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 \
-              install -y --no-install-recommends qemu-system-x86 cpio
+              --download-only install -y --no-install-recommends qemu-system-x86 cpio
           fi
+          # Never terminate dpkg during unpack or configuration.
+          sudo apt-get --no-download install -y --no-install-recommends qemu-system-x86 cpio
 
       - name: Download the lane payload (the v3 release shape)
         uses: actions/download-artifact@v8
