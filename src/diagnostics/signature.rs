@@ -220,14 +220,8 @@ pub(crate) const DEPTH_ANCHOR: [u8; 32] = [
 /// last year the copyright grows.
 pub(crate) const COPYRIGHT_YEAR: &str = "2025-2026";
 
-/// The License line's human form (night-ux-orion-2, the Masterclass
-/// -V format: `License: <LICENSE_LINE>`). The single telling of the
-/// dual-license disclosure — the same claim the Cargo.toml
-/// `LicenseRef-Commercial` expression encodes for machines (the bare
-/// word "Commercial" is not a valid SPDX term, so the registry field
-/// carries the LicenseRef spelling; this constant carries the clean
-/// one the owner's format renders).
-pub(crate) const LICENSE_LINE: &str = "AGPL-3.0-only OR Commercial";
+/// The license expression displayed by the version report matches Cargo.toml.
+pub(crate) const LICENSE_LINE: &str = "AGPL-3.0-only OR LicenseRef-Commercial";
 
 /// The `sig` identity block's contact line (night-ux-orion-2, the
 /// Masterclass sig format: `contact <CONTACT>`). The single telling of
