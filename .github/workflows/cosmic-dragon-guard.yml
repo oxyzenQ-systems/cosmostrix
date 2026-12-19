@@ -72,7 +72,7 @@ jobs:
   gatekeepers:
     name: Cosmic Dragon Guard - Gate-keepers (lint / format / license)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -90,16 +90,26 @@ jobs:
           printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf.new >/dev/null
           grep -v '^nameserver' /etc/resolv.conf | sudo tee -a /etc/resolv.conf.new >/dev/null || true
           sudo mv /etc/resolv.conf.new /etc/resolv.conf
-          sudo sed -i 's|azure\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g' \
-            /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
-            /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
-          sudo timeout 120 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
-            -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 update -qq
-          sudo sed -i 's|azure\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g' \
-            /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
-            /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
-          sudo timeout 120 apt-get -o Acquire::Retries=8 -o Acquire::ForceIPv4=true \
-            -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 install -y -qq shellcheck
+          # Bound each attempt and switch CDN when the runner mirror stalls.
+          set_apt_mirror() {
+            local mirror="$1"
+            sudo sed -i -E "s|azure\.archive\.ubuntu\.com|$mirror|g; s|[a-z0-9-]+\.ec2\.archive\.ubuntu\.com|$mirror|g; s|mirrors\.edge\.kernel\.org|$mirror|g" \
+              /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
+              /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
+          }
+          apt_options=(-o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12)
+          set_apt_mirror mirrors.edge.kernel.org
+          if ! sudo timeout 45 apt-get "${apt_options[@]}" update -qq; then
+            echo "Mirror update stalled; retrying on archive.ubuntu.com"
+            set_apt_mirror archive.ubuntu.com
+            sudo timeout 70 apt-get "${apt_options[@]}" update -qq
+          fi
+          if ! sudo timeout 45 apt-get "${apt_options[@]}" install -y -qq shellcheck; then
+            echo "Package installation stalled; retrying on archive.ubuntu.com"
+            set_apt_mirror archive.ubuntu.com
+            sudo timeout 70 apt-get "${apt_options[@]}" update -qq
+            sudo timeout 70 apt-get "${apt_options[@]}" install -y -qq shellcheck
+          fi
           # Unpinned on purpose (owner policy 2026-08-30): CI-installed
           # deps resolve their latest upstream release at run time - zero
           # hardcoded dep versions in .github/*, minimal maintenance.
