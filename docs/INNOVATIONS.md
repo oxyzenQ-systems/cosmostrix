@@ -727,8 +727,8 @@ mis-pin), and the CI runs a standing two-host proof on every push:
 pinned release shape (`pro-linux-amd64-v3-musl`: static musl,
 x86-64-v3, LTO fat, codegen-units 1) from the lockfile with NO shared
 cache, the same `SOURCE_DATE_EPOCH` (the commit timestamp), and the
-release lane's exact RUSTFLAGS composition (`-C target-cpu=x86-64-v3`
-plus `--remap-path-prefix` redaction of `${HOME}/.cargo` and `${PWD}`
+release lane's exact RUSTFLAGS composition (`-D warnings`,
+`-C target-cpu=x86-64-v3` plus `--remap-path-prefix` redaction of `${HOME}/.cargo` and `${PWD}`
 plus `-Cforce-frame-pointers=yes`); `reproducible_verify` downloads
 both artifacts and requires byte identity (`cmp`). Local re-verify on
 one host (two cold builds, byte-identical): `bash

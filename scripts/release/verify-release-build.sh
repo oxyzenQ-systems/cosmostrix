@@ -75,8 +75,8 @@ build_id_for_profile() {
 
 rustflags_for_profile() {
 	case "$1" in
-	pro-linux-amd64-v3-musl) printf -- '-C target-cpu=x86-64-v3' ;;
-	pro-linux-amd64-v4-musl) printf -- '-C target-cpu=x86-64-v4' ;;
+	pro-linux-amd64-v3-musl) printf -- '-D warnings -C target-cpu=x86-64-v3' ;;
+	pro-linux-amd64-v4-musl) printf -- '-D warnings -C target-cpu=x86-64-v4' ;;
 	*) fail "Unsupported profile '$1'" ;;
 	esac
 }

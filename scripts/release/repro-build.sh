@@ -62,7 +62,7 @@ EPOCH="$(git log -1 --format=%ct)"
 export SOURCE_DATE_EPOCH="${EPOCH}"
 export COSMOSTRIX_BUILD="linux-x86_64-v3-musl"
 export COSMOSTRIX_PROFILE="pro-linux-amd64-v3-musl"
-export RUSTFLAGS="-C target-cpu=x86-64-v3 --remap-path-prefix=${HOME}/.cargo=redacted --remap-path-prefix=${PWD}=redacted -Cforce-frame-pointers=yes"
+export RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 --remap-path-prefix=${HOME}/.cargo=redacted --remap-path-prefix=${PWD}=redacted -Cforce-frame-pointers=yes"
 export CARGO_INCREMENTAL=0
 
 echo "repro-build: commit $(git rev-parse --short=7 HEAD), SOURCE_DATE_EPOCH=${EPOCH}"

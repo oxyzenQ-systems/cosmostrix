@@ -331,10 +331,12 @@ jobs:
           COSMOSTRIX_PROFILE: ${{ matrix.profile }}
         run: |
           set -euo pipefail
-          # Hardened RUSTFLAGS: remap cargo + project paths out of the
-          # binary (supply-chain hygiene) and keep frame pointers for
-          # post-mortem debugging without performance cost.
-          export RUSTFLAGS="${{ matrix.rustflags }} --remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
+          # Hardened RUSTFLAGS: deny every warning (an env RUSTFLAGS
+          # replaces the -D warnings of .cargo/config.toml, so the
+          # release lane carries its own), remap cargo + project paths
+          # out of the binary (supply-chain hygiene) and keep frame
+          # pointers for post-mortem debugging without performance cost.
+          export RUSTFLAGS="-D warnings ${{ matrix.rustflags }} --remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
           # The epoch pin (night-frontier-Z1b): the published artifact
           # embeds the commit timestamp, so a third-party rebuild of
           # this exact commit byte-matches the shipped binary - the
@@ -353,7 +355,7 @@ jobs:
         env:
           COSMOSTRIX_BUILD: ${{ matrix.build }}
           COSMOSTRIX_PROFILE: ${{ matrix.profile }}
-          RUSTFLAGS: ${{ matrix.rustflags }}
+          RUSTFLAGS: -D warnings ${{ matrix.rustflags }}
         shell: pwsh
         run: |
           # The epoch pin (night-frontier-Z1b): see the Unix step -
@@ -674,9 +676,10 @@ jobs:
           export SOURCE_DATE_EPOCH="${EPOCH}"
           # The EXACT composition of the release.yml unix Build (release)
           # step for this platform (matrix.rustflags expanded verbatim):
-          # CPU pin + redacted path prefixes + force-frame-pointers.
-          # --locked pins the dependency graph to Cargo.lock.
-          export RUSTFLAGS="-C target-cpu=x86-64-v3 --remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
+          # -D warnings + CPU pin + redacted path prefixes +
+          # force-frame-pointers. --locked pins the dependency graph
+          # to Cargo.lock.
+          export RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 --remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
           cargo build --profile pro-linux-amd64-v3-musl --target x86_64-unknown-linux-musl --jobs "${CARGO_BUILD_JOBS:-2}" --locked
 
       - name: Compare the packaged artifact against the rebuild
@@ -815,10 +818,11 @@ jobs:
           export CC_aarch64_linux_android="${TOOLCHAIN}/bin/aarch64-linux-android21-clang"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="${CC_aarch64_linux_android}"
 
-          # Hardened RUSTFLAGS: remap cargo + project paths out of the
-          # binary (supply-chain hygiene) and keep frame pointers for
+          # Hardened RUSTFLAGS: deny every warning (see the unix matrix
+          # step), remap cargo + project paths out of the binary
+          # (supply-chain hygiene) and keep frame pointers for
           # post-mortem debugging without performance cost.
-          export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
+          export RUSTFLAGS="-D warnings --remap-path-prefix=$HOME/.cargo=redacted --remap-path-prefix=$PWD=redacted -C force-frame-pointers=yes"
           # The epoch pin (night-frontier-Z1b): see the unix matrix
           # step - the commit timestamp travels with the artifact.
           # Declare then export separately per the shellcheck law

@@ -39,6 +39,13 @@ jobs:
   kani-cloud-density:
     name: Kani - cloud density band
     runs-on: ubuntu-24.04
+    env:
+      # The compile under the kani driver is warning-gated too: cargo
+      # passes RUSTFLAGS into the driver's rustc invocation (the
+      # zyntralium reference's probe-proven vehicle; kani carries no
+      # --deny-warnings flag of its own). Registry dependencies stay
+      # capped by cargo's --cap-lints, so only first-party code can fail.
+      RUSTFLAGS: -D warnings
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +61,13 @@ jobs:
   kani-cloud-reseed-ladder:
     name: Kani - reseed ladder totality
     runs-on: ubuntu-24.04
+    env:
+      # The compile under the kani driver is warning-gated too: cargo
+      # passes RUSTFLAGS into the driver's rustc invocation (the
+      # zyntralium reference's probe-proven vehicle; kani carries no
+      # --deny-warnings flag of its own). Registry dependencies stay
+      # capped by cargo's --cap-lints, so only first-party code can fail.
+      RUSTFLAGS: -D warnings
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -89,6 +103,8 @@ jobs:
           cargo kani setup
 
       - name: The calibration tooth must REFUTE (the red path proven live)
+        env:
+          RUSTFLAGS: -D warnings
         run: |
           set -o pipefail
           if cargo kani --output-format terse --harness density_band_calibration_must_refute 2>&1 | tee kani_calibration.log; then
@@ -104,6 +120,13 @@ jobs:
   kani-chroma-blend:
     name: Kani - chroma blend hull
     runs-on: ubuntu-24.04
+    env:
+      # The compile under the kani driver is warning-gated too: cargo
+      # passes RUSTFLAGS into the driver's rustc invocation (the
+      # zyntralium reference's probe-proven vehicle; kani carries no
+      # --deny-warnings flag of its own). Registry dependencies stay
+      # capped by cargo's --cap-lints, so only first-party code can fail.
+      RUSTFLAGS: -D warnings
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
