@@ -192,7 +192,6 @@ and every other row are unchanged. The change rode the changelog
 commit of this batch (ed3b02c) by a packaging slip; this entry is its
 record.
 
-
 "Natural growth, No marketing, No hype" opens the Philosophy section.
 
 ### tests: night-master-infra-1 + night-masterclass-branding-1 - the nanosecond-precision claim verified live, the probe battery landed in-tree (2026-12-18)
