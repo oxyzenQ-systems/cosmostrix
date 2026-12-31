@@ -9,35 +9,94 @@ target/pgo-logs/
 *.profraw
 *.profdata
 
+# Build products that land outside target/: release archives, object
+# files, rustfmt backups, coverage reports
+dist/
+*.o
+*.rs.bk
+tarpaulin-report.html
+lcov.info
+coverage/
+
 # IDE
 .idea/
 .vscode/
+*.iml
+*.sublime-workspace
 
 # OS
 .DS_Store
 Thumbs.db
+.directory
+.fuse_hidden*
+
+# Editor swap files and lock files
+*.swp
+*.swo
+*~
+.#*
+#*#
 
 # Environment
 .env
 .env.*
 !.env.example
 
+# Secrets - never tracked, no exceptions (the owner's ignore law)
+.secret
+*.secret
+secrets/
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
 # Temporary files
 *.tmp
 *.bak
+*.orig
+*.rej
 *.log
-*~
 
 # Python bytecode (scripts/__pycache__)
 __pycache__/
 *.pyc
 *.pyo
 
+# Python tooling caches and local environments
+.ruff_cache
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+*.egg-info/
+.venv/
+venv/
+
+# JavaScript tooling
+node_modules/
+.eslintcache
+*.tsbuildinfo
+
+# Generic caches
+.cache/
+.direnv/
+
+# C and C++ build systems (native dependencies, -sys crates)
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
 # AI workdirs
 worklog.md
 codex/
 agent/
 other ai/
+upload/
+tool-results/
+download/
 
 # Local clones / system skill libraries — must never be tracked
 /cosmostrix/
