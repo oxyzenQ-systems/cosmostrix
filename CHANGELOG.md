@@ -90,6 +90,90 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### ux: night-cybermaster-1 - the help reference documents every public flag and splits under the cap (2026-12-31)
+
+--bench-replay was the one long flag of the 58 the CLI declares that
+the --help manual never named, although the manual documents
+--bench-frames, the knob that only matters with it; the row now sits
+beside --bench-frames with the facts from its own doc comment. The
+thirteen rows the manual renders as a two-column flag table sat at
+five different description columns; they share one computed column
+now, the reference's rule, so -h, -V and --check-update land on the
+same byte positions as the reference's Global options block (only
+the spaces between a flag and its description moved). The manual had
+outgrown the 800-line source cap: it is two static string halves
+(src/cli/help_text.rs, src/cli/help_text_tail.rs) joined once through
+a std LazyLock, and the rendered --help output is byte-identical
+before and after the split.
+
+### ci: night-cybermaster-1 - the maintenance lane carries the oQs-BW1 name (2026-12-31)
+
+The weekly dependency-and-address lane is the oQs-BW1 lane; its
+display name now reads "oQs Guard - oQs-BW1 Supply-Chain Sentinel",
+the reference's name for the same lane, in the workflow and in
+docs/oQs-BW1.md.
+
+### ux: night-cybermaster-1 - --check-update fails with the runtime exit class (2026-12-31)
+
+A network or GitHub-API failure of --check-update printed an extra
+"update check failed:" prefix and exited 2, the config-error class.
+It now prints the bare reason under "error:" and exits 1, the
+reference's shape: the invocation and the config were fine, the
+outside world failed. Scripts that matched on exit code 2 for a
+failed update check should match on 1. The root refusal block keeps
+its own security contract.
+
+### ux: night-cybermaster-1 - the -V depth line, the doctor title and the sig D5 detail match the reference (2026-12-31)
+
+The -V Depth-matrix line closes on the d5 commit-sig state word
+(commit-sig=verified or commit-sig=unsigned, never the evidence fpr),
+the tail the reference's -V line carries; the state was stamped at
+build time since night-netrunner-Z1 and only sig rendered it. The
+doctor report title carries the reference's middle dot
+("cosmostrix diagnostics report · doctor"); the two CI lanes that
+grep the literal follow. The sig D5 unsigned detail rides the em dash
+every other depth row rides. The three-state status word (pass /
+unavailable / refused) is unchanged.
+
+### docs: night-cybermaster-1 - docs/RULES.md carries the reference's law sections (2026-12-31)
+
+Nine laws the reference states and this project enforced, or did not
+enforce at all, are written down with this tree's facts and gate
+numbers: Source Tree Layout, CI Runtime Caps, Rust Toolchain Pin,
+Build Law, Documentation Disclaimer, Tell Once, Language Discipline,
+Manual Workflow and Release Honesty. check-rs-loc.sh now checks the
+src/ root layout first (only main.rs may sit there). The Source file
+size section names the reference's 600-line no-marker cap as the
+direction the cap follows once the tree fits under it.
+
+### docs: night-cybermaster-1 - the README Philosophy section takes the reference shape (2026-12-31)
+
+"Natural growth, No marketing, No hype" leads the Philosophy section
+as a bold statement right under the heading, followed by the
+not-a-toy-and-not-a-campaign paragraph; the section then runs What
+cosmostrix IS, What cosmostrix is not (with the never-be contract
+nested under it), and Branches as its own section. No claim was
+added, moved or removed.
+
+### branding: night-cybermaster-1 - the name-case gate sees a line-wrapped engine name (2026-12-31)
+
+The second branding law failed on the two-word Dragon engine names,
+but its scan was line-based, so a name broken by a markdown reflow
+passed unflagged; two living documents carried exactly that shape.
+A whole-text pass now catches the wrapped form, and the two sites,
+the README Branches row and the security audit's title read the
+oQs-ZADC wording.
+
+### ci: night-cybermaster-1 - the commit trailer gate collapses blank runs before the vendor-name match (2026-12-31)
+
+A vendor name written with a widened separator (two spaces or a tab
+between Z and CLI) slipped a name rule written for one separator
+character, because git's trailer parser keeps the value verbatim.
+Every blank run inside a trailer value collapses to one space before
+the name match, the sibling product name of the same vendor joins the
+denylist, and a fixture pins all four shapes (the matrix is 26
+passed, 0 failed).
+
 ### branding: night-cybermaster-1 - the architecture and engine name is oQs-ZADC, machine-enforced (2026-12-31)
 
 The three-engine Dragon branding moves under the owner's one name,
