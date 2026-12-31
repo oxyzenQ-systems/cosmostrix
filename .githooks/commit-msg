@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# PLATFORM: UNIX-only (Linux, macOS, BSD). Optimal for Unix-like
+#   systems only; not for Windows cmd.exe or PowerShell (use WSL or
+#   Git Bash on Windows).
+#
+# Git commit-msg hook shim (night-cybermaster-1).
+#
+# Deliberately a shim: the enforcement logic lives in
+# scripts/gates/check-commit-trailers.sh — git's own trailer parser
+# and a scan of every attribution-shaped line against an anchored
+# vendor denylist, with its own fixture matrix (--self-test) — so
+# this file stays trivial on purpose. git hands this hook the
+# message file path as its only argument; the gate reads it, and a
+# non-zero exit abandons the commit with the message preserved in
+# .git/COMMIT_EDITMSG for a fix. gate-keepers.sh self-installs the
+# wiring (core.hooksPath=.githooks) on its first wholesale run, and
+# CONTRIBUTING.md names the one-line bootstrap that wires it right
+# after a clone, after which every commit on the clone runs the
+# trailer gate.
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+exec bash "${REPO_ROOT}/scripts/gates/check-commit-trailers.sh" "$1"

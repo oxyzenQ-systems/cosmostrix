@@ -149,6 +149,20 @@ export PYTHONDONTWRITEBYTECODE=1
 #       of the named attack family is a finding the moment it reaches
 #       the lock, advisory or no advisory. The lock's structure can
 #       only change on purpose.
+#  26.  CAS census pin (night-netrunner-Z2 —
+#       scripts/gates/cas-census.py): the interleaving-theorem NO
+#       stands on a measured basis (zero CAS-family primitives, zero
+#       pointer-cast atomics, one cfg(loom) model); the gate re-reads
+#       the tree on every push and fails the day the basis moves.
+#  27.  Commit trailer gate (night-cybermaster-1 —
+#       scripts/gates/check-commit-trailers.sh): a tool vendor's
+#       attribution line never rides a commit. The fixture matrix
+#       runs first (a gate broken into pass-everything must not hide
+#       behind its own OK), then the commits: the tip alone, or every
+#       commit of the push when the CI lane exports
+#       TRAILER_GATE_RANGE — the wholesale arm behind the
+#       .githooks/commit-msg shim, the one that still sees a commit
+#       made with --no-verify or on an unwired clone.
 # Exit codes:
 #   0 = all checks passed
 #   1 = one or more checks failed
@@ -210,6 +224,24 @@ header() {
 	echo ""
 	echo "── $1 ──"
 }
+
+# The first wholesale run on a clone self-installs the commit-msg
+# hook (git config core.hooksPath=.githooks — repo-local, never
+# --global): git ships no hooks with a clone, so until this runs a
+# fresh clone commits through no trailer gate at all. Idempotent,
+# and harmless in CI where the checkout is disposable.
+header "commit-msg hook (self-install)"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+	hook_path="$(git config --local core.hooksPath || true)"
+	if [ "${hook_path}" != ".githooks" ]; then
+		git config --local core.hooksPath .githooks
+		info "core.hooksPath=.githooks — every commit now runs the trailer gate"
+	else
+		info "core.hooksPath already .githooks — the trailer gate is active"
+	fi
+else
+	warn "not inside a git work tree — hook self-install skipped"
+fi
 
 # ── 1. Shell scripts (strict triad: bash -n + shellcheck + shfmt -d) ───────
 # Resolve the .sh file list once and reuse across the three sub-checks.
@@ -895,6 +927,27 @@ if command -v python3 >/dev/null 2>&1 && command -v sha512sum >/dev/null 2>&1; t
 	fi
 else
 	skip "evidence hashes (python3 or sha512sum not installed — the freeze still runs in the CI wholesale seat)"
+fi
+
+# ── 27. Commit Trailer Gate (night-cybermaster-1) ─────────────────────────
+# The fixture matrix first: a trailer gate that had broken into
+# pass-everything would otherwise be invisible from its own OK. Then
+# the commits: the tip alone, or every commit of the push when the
+# CI lane exports TRAILER_GATE_RANGE — the wholesale arm behind the
+# commit-msg shim. Unset, the range argument is omitted rather than
+# defaulted to the word HEAD: the gate reads a range through
+# rev-list, and a bare HEAD lists the whole history (minutes per
+# local run) where the gate's own default reads the tip alone.
+header "Commit Trailer Gate (check-commit-trailers.sh)"
+if [ -f scripts/gates/check-commit-trailers.sh ]; then
+	if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check ${TRAILER_GATE_RANGE:+"${TRAILER_GATE_RANGE}"}' 2>&1; then
+		info "no vendor attribution trailer rides a commit (fixture matrix green, commits scanned)"
+		PASS=$((PASS + 1))
+	else
+		fail "a vendor attribution trailer rides a commit, or the fixture matrix broke — see the lines above"
+	fi
+else
+	skip "check-commit-trailers.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

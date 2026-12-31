@@ -80,6 +80,24 @@ on the PR itself. A CI gate enforces this on every pull request
 shows red until one of the two acceptance options is present. The
 owner's own PRs, bot PRs, and the `cla-exempt` label are exempt.
 
+A tool vendor's attribution line never rides a commit: no
+`Co-Authored-By:` from a third-party AI vendor (its agent name or
+its domain). The Owner's own `oQs-` agent family and human
+co-authors are fine. Wire the commit gates right after cloning — git
+never ships hooks with a clone, so until this line runs, a fresh
+clone commits through no gate at all:
+
+```sh
+git config --local core.hooksPath .githooks
+bash scripts/gates/check-commit-trailers.sh --self-test
+```
+
+The `commit-msg` hook then rejects a vendor trailer on every commit
+(`scripts/gates/check-commit-trailers.sh`; `--no-verify` is git's own
+contract and is not a way around it), and the gate-keepers lane
+re-scans every commit a push carries in CI, so a line that slipped
+through on an unwired clone still fails the push.
+
 **Before committing**: (1) Run `./scripts/build.sh check-all` — all checks must pass; (2) Run `cargo fmt --all` if formatting issues; (3) Verify no debug `eprintln!` / `println!` in production code paths (use `push_runtime_warning` for diagnostics during rain — see AB-10).
 
 **Pull request checklist**:

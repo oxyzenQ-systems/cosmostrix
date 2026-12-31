@@ -51,6 +51,21 @@
 #                       owner-kept words stay legal
 #                       (scripts/gates/check-hype-words.py,
 #                       night-dragon-maintenance-5)
+#  22.  Release-ledger shape - the CHANGELOG.md ledger is a
+#                       machine-checked shape (check-release-ledger.sh)
+#  23.  Unsafe census pin - the audited unsafe surface, pinned
+#                       line-by-line (unsafe-census.py)
+#  24.  Scope census pin - the never-be contract re-read on every push
+#                       (scope-census.py)
+#  25.  Lock census pin - Cargo.lock's crate-name surface, pinned
+#                       (lock-census.py)
+#  26.  CAS census pin - the interleaving-theorem NO's measured basis
+#                       (cas-census.py)
+#  27.  Commit trailer gate - a tool vendor's attribution line never
+#                       rides a commit: the fixture matrix first, then
+#                       every commit of this run's range
+#                       (scripts/gates/check-commit-trailers.sh,
+#                       night-cybermaster-1)
 #
 # Every tool listed above is installed below - a check that silently skips
 # because its tool is missing is a check that does not exist (incident:
@@ -78,6 +93,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # The full history: the commit trailer gate scans every
+          # commit a push carries, so the push's base has to be here.
+          fetch-depth: 0
 
       - name: Install gate-keeper dependencies
         env:
@@ -163,6 +181,31 @@ jobs:
           echo "shfmt resolved to latest upstream release: ${SHFMT_VERSION}"
           shfmt --version
 
+      # The commit range this run carries: base..head for a push or a
+      # pull request, the tip alone for a manual run, a new branch or
+      # a base the clone does not hold. Handed to gate section 27 so
+      # the trailer gate sees a vendor line buried under later commits.
+      - name: Commit range of this run
+        id: commit-range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          case "${EVENT_NAME}" in
+            push) before="${PUSH_BEFORE}"; after="${PUSH_AFTER}" ;;
+            pull_request) before="${PR_BASE}"; after="${PR_HEAD}" ;;
+            *) before=""; after="" ;;
+          esac
+          if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "range=HEAD" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Run gate-keepers.sh
         # GITHUB_TOKEN feeds gate-keepers.sh check 20 (the actions-pin
         # health, night-improve-8): the run's ephemeral Actions token
@@ -172,6 +215,7 @@ jobs:
         run: bash scripts/gate-keepers.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRAILER_GATE_RANGE: ${{ steps.commit-range.outputs.range }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
