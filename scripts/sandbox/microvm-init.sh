@@ -16,9 +16,10 @@
 # kernel that booted must BE the documented floor kernel (2.6.27-*,
 # the intrepid GA release; a wrong kernel riding the floor lane's
 # name fails HERE, before any payload spends its budget). The BEST
-# lane (the kernel-best job): the booted kernel is the report -
-# moving-latest by construction, so the identity row states what
-# booted and the payload's exit code is the verdict. The lane rides
+# lane (the kernel-best job): the booted kernel must sit inside the
+# frontier family the workflow anchored to (the glob rides the
+# kernel command line), and a wrong kernel fails HERE the same way;
+# the payload's exit code is the verdict after that. The lane rides
 # in as /opt/cosmostrix/.sandbox/lane (floor or best); a garbage
 # lane is an assembly bug - fail loudly, never guess.
 #
@@ -139,14 +140,17 @@ if [ "$LANE" = "best" ]; then
 	fi
 fi
 
-# The lane's kernel contract. Floor lane: the kernel that booted
-# must BE the documented floor kernel - 2.6.27-* (docs/
-# SYSTEM_REQUIREMENTS.md "Practical minimum: Linux 2.6.27"); a newer
-# kernel riding the floor lane's name (a resolver regression, a
-# cached wrong vmlinuz) fails HERE, loudly, before the payload.
-# Best lane: the release is REPORTED (moving-latest by construction
-# - the resolver picks the newest mainline stable), so the row
-# states what booted and never gates.
+# The lane's kernel contract, two seats of one witness. Floor lane:
+# the kernel that booted must BE the documented floor kernel -
+# 2.6.27-* (docs/SYSTEM_REQUIREMENTS.md "Practical minimum: Linux
+# 2.6.27"); a newer kernel riding the floor lane's name (a resolver
+# regression, a cached wrong vmlinuz) fails HERE, loudly, before the
+# payload. Best lane: the booted release must sit inside the frontier
+# family the workflow anchored to - the glob rides the kernel command
+# line (cosmostrix-kernel-glob=7.4.*, written by the kernel_best job
+# in supermassive-kernel.yml, the family's one home), so the guest
+# asserts uname -r against the family the resolver was asked for, and
+# a missing glob is an assembly bug, never a silent pass.
 if [ "$LANE" = "floor" ]; then
 	case "$(uname -r)" in
 	2.6.27-*)
@@ -156,8 +160,24 @@ if [ "$LANE" = "floor" ]; then
 		note "kernel floor (release $(uname -r) is NOT the 2.6.27 floor kernel - wrong kernel booted)" FAIL
 		;;
 	esac
-else
-	echo "SANDBOX-RESULT: kernel witness (release $(uname -r), moving-latest) - PASS"
+	KERNEL_WANT="$(tr ' ' '\n' </proc/cmdline | sed -n 's/^cosmostrix-kernel-glob=//p' | head -1)"
+	KERNEL_RELEASE="$(uname -r)"
+	# shellcheck disable=SC2254 # the family is a glob by contract (7.4.*), matched as a pattern on purpose
+	case "$KERNEL_RELEASE" in
+	$KERNEL_WANT)
+		echo "SANDBOX-RESULT: kernel witness (release ${KERNEL_RELEASE}, frontier family ${KERNEL_WANT}) - PASS"
+		;;
+	*)
+		if [ -z "${KERNEL_WANT}" ]; then
+			echo "SANDBOX-RESULT: kernel witness (release ${KERNEL_RELEASE}, no cosmostrix-kernel-glob on the command line - assembly bug) - FAIL"
+			echo "SANDBOX-VERDICT: FAIL (kernel witness: no frontier family on the command line - assembly bug)"
+		else
+			echo "SANDBOX-RESULT: kernel witness (release ${KERNEL_RELEASE} is OUTSIDE the frontier family ${KERNEL_WANT} - wrong kernel booted) - FAIL"
+			echo "SANDBOX-VERDICT: FAIL (kernel witness: booted ${KERNEL_RELEASE}, wanted ${KERNEL_WANT} - payload never ran)"
+		fi
+		guest_exit
+		;;
+	esac
 fi
 
 # The era kernel's entropy pool, credited before anything that

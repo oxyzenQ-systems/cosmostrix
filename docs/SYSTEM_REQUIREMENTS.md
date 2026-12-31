@@ -59,8 +59,9 @@ kernel-floor lane boots the REAL intrepid GA 2.6.27 kernel in a KVM
 micro-VM on every push and runs the static binary's full headless E2E
 battery inside it, as root - the "runs on any Linux kernel 2.6.27+"
 promise proven at the exact boundary kernel, live, per commit. The
-kernel-best lane proves the other envelope on the newest mainline
-stable kernel.
+kernel-best lane proves the other envelope on the newest release of
+the mainline 7.4 family (the frontier), with the booted release
+witnessed against the family inside the VM and in the job verdict.
 
 The floor lane's bring-up includes an entropy seed: the quiescent
 micro-VM has no interrupt entropy sources (no disk, no input

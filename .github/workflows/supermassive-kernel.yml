@@ -19,7 +19,8 @@
 # by archive policy) - in a KVM micro-VM on the runner, and runs the
 # full headless E2E battery inside it, as root, on exactly the oldest
 # kernel the project promises to run on. The kernel-best job is the
-# other envelope: the newest mainline stable kernel, best specs, the
+# other envelope: the newest release of the mainline 7.4 family (the
+# frontier, one line to bump), best specs, the
 # full pty harness inside the VM.
 #
 # What the floor lane proves that no other lane can:
@@ -609,14 +610,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   kernel_best:
-    # The best-specs leg on the newest mainline stable kernel: the
-    # full pty harness runs INSIDE the VM (real ptys, real signals,
-    # live input bytes), the headless battery re-runs for
+    # The frontier leg on the newest release of the mainline 7.4
+    # family (KERNEL_FAMILY in the fetch step, one line to bump):
+    # the full pty harness runs INSIDE the VM (real ptys, real
+    # signals, live input bytes), the headless battery re-runs for
     # comparability with the floor lane, and the unprivileged
     # direction (nobody, uid 65534) proves the no-root contract on
     # a real kernel. The envelope is the runner's own: all cores,
     # most of its RAM.
-    name: supermassive kernel best (latest mainline, KVM micro-VM, pty depth)
+    name: supermassive kernel frontier (mainline 7.4 family, KVM micro-VM, pty depth)
     runs-on: ubuntu-24.04
     needs: [build_best_musl]
     timeout-minutes: 5
@@ -705,14 +707,25 @@ jobs:
       - name: Restore the exec bit
         run: chmod 755 /tmp/mass-best/cosmostrix
 
-      # The moving-latest kernel: the newest stable tag in the
-      # Ubuntu mainline PPA (kernel.ubuntu.com/mainline), resolved
-      # from the LIVE index at run time. Release tags only - the
-      # v-digit regex cannot match an -rc directory - and the
-      # resolver fails LOUDLY with the discovery evidence if the
-      # index shape ever changes. A witness that can resolve "the
-      # newest" can never boot a stale "latest" - that is the point
-      # of resolving instead of pinning.
+      # The frontier kernel: the newest release of ONE mainline family
+      # (KERNEL_FAMILY below) in the Ubuntu mainline PPA
+      # (kernel.ubuntu.com/mainline), resolved from the LIVE index at
+      # run time. Release tags only - the family regex cannot match an
+      # -rc directory - and the resolver fails LOUDLY with the
+      # discovery evidence if the family is gone from the index. The
+      # family is pinned on purpose (the toolchain pin's dormant-mode
+      # law): a moving-latest "best" leg would jump to the next
+      # mainline release the day it is published, with no seat to
+      # say which family the lane actually ran. Here the family is
+      # one line to bump, and the witness proves it: the glob rides
+      # the kernel command line into the guest (microvm-init.sh
+      # asserts uname -r against it) and the Verdict step asserts the
+      # same release from the serial log.
+      #
+      # KERNEL_FAMILY: 7.4 is the mainline frontier (kernel.org,
+      # 2026-12-31: mainline 7.4 released 2026-12-20; no 7.5 or
+      # 7.5-rc exists). Bump the family the day the next mainline
+      # release goes final and the floor stays proven elsewhere.
       #
       # Walk-back law (the v7.2 incident): two upstream drifts can
       # break a naive resolver. (1) SHAPE DRIFT: the mainline build
@@ -721,16 +734,17 @@ jobs:
       # must ride the listing's own relative path, not a basename.
       # (2) PARTIAL PUBLISH: a freshly published directory can list
       # its debs while the files still 404 mid-upload. So the
-      # resolver walks the 8 newest stable tags, newest first, and
+      # resolver walks the family's release tags, newest first, and
       # only COMMITS to a tag whose relative deb path answers a HEAD
       # probe and then downloads clean; a tag that lists-but-404s is
       # skipped with a reason line and the walk continues. The
-      # witness stays moving-latest by construction: it boots the
-      # newest mainline stable kernel that is actually fetchable
-      # right now, and it says which one it booted.
-      - name: Fetch the newest mainline stable kernel
+      # witness stays inside the family by construction: it boots
+      # the newest fetchable release of the family and says which
+      # one it booted.
+      - name: Fetch the mainline 7.4 family kernel (the frontier leg)
         run: |
           set -euo pipefail
+          KERNEL_FAMILY="7.4"
           mkdir -p /tmp/kbest && cd /tmp/kbest
           BASE="https://kernel.ubuntu.com/mainline"
           # night-T-2 round 10: the ubuntu.com DNS flap bypassed entirely.
@@ -789,11 +803,11 @@ jobs:
             exit 1
           fi
           TAGS="$(printf '%s' "$LISTING" \
-            | grep -oE 'v[0-9]+\.[0-9]+(\.[0-9]+)?/' \
-            | sort -u -Vr | head -8 | sed 's|/$||' || true)"
+            | grep -oE "v${KERNEL_FAMILY//./\\.}(\.[0-9]+)?/" \
+            | sort -u -Vr | sed 's|/$||' || true)"
           if [ -z "$TAGS" ]; then
-            echo "FAIL: no stable vN.N(.N) entry in the mainline index - resolver evidence:"
-            printf '%s' "$LISTING" | grep -oE '"[^"]*"' | head -30 || true
+            echo "FAIL: no v${KERNEL_FAMILY}(.N) entry in the mainline index - the frontier family is gone from upstream - resolver evidence:"
+            printf '%s' "$LISTING" | grep -oE 'href="v[0-9][^"]*"' | sort -u -V | tail -12 || true
             echo "(full index: $BASE)"
             exit 1
           fi
@@ -838,7 +852,7 @@ jobs:
             if curl -fsSL --retry-all-errors --retry 2 --retry-delay 3 --connect-timeout 10 --max-time 120 "${RESOLVE_ARGS[@]}" -o "$(basename "$REL")" "$DIR/$REL"; then
               FOUND="$REL"
               BESTTAG="$TAG"
-              echo "resolved: $TAG (the newest mainline stable tag that serves its deb)"
+              echo "resolved: $TAG (the newest ${KERNEL_FAMILY}.N tag that serves its deb)"
               echo "resolved: $REL"
               break
             else
@@ -846,7 +860,7 @@ jobs:
             fi
           done <<< "$TAGS"
           if [ -z "$FOUND" ]; then
-            echo "FAIL: none of the 8 newest stable tags served a linux-image deb - resolver evidence (newest tag):"
+            echo "FAIL: none of the v${KERNEL_FAMILY}* tags served a linux-image deb - resolver evidence (newest tag):"
             printf '%s' "$FIRST_LISTING" | grep -oE '[a-z0-9/]*linux-image[a-z0-9./-]*\.deb' | head -20 || true
             echo "(full index: $BASE)"
             exit 1
@@ -860,6 +874,15 @@ jobs:
           fi
           cp "$VMLINUZ" /tmp/kbest/vmlinuz-best
           echo "kernel: $(du -h /tmp/kbest/vmlinuz-best | cut -f1) at /tmp/kbest/vmlinuz-best ($(basename "$VMLINUZ")) [$BESTTAG]"
+          # The witness pair: the guest asserts uname -r against the
+          # glob (microvm-init.sh, the best lane's kernel contract)
+          # and the Verdict step asserts the same release from the
+          # serial log - one source, two seats.
+          {
+            echo "KERNEL_FAMILY=${KERNEL_FAMILY}"
+            echo "KERNEL_WANT=${KERNEL_FAMILY}.*"
+            echo "KERNEL_TAG=${BESTTAG}"
+          } >> "$GITHUB_ENV"
 
       # The userland, held at the runner's own distro on purpose (the
       # lane's variable is the KERNEL, not the libc): an ubuntu:24.04
@@ -987,7 +1010,7 @@ jobs:
             -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
             -kernel vmlinuz-best \
             -initrd initrd.gz \
-            -append "console=ttyS0 panic=-1" \
+            -append "console=ttyS0 panic=-1 cosmostrix-kernel-glob=${KERNEL_WANT}" \
             -nographic -no-reboot 2>&1 | tee vm.log
           QEMU_RC=${PIPESTATUS[0]}
           set -e
@@ -1001,10 +1024,23 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/kbest
-          echo "-- kernel-best verdicts ($(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //') ) --"
+          echo "-- kernel-frontier verdicts ($(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //') ) --"
           grep -E '^SANDBOX-(RESULT|BATTERY|VERDICT)' vm.log || true
           grep -q '^SANDBOX-VERDICT: PASS' vm.log
-          echo "OK: the full pty + headless E2E battery ran green on the newest mainline kernel"
+          # The out-of-VM seat of the kernel witness: the release the
+          # guest reported must sit inside the frontier family the
+          # resolver anchored to, or a wrong kernel rode the lane's name.
+          BOOTED="$(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //')"
+          # shellcheck disable=SC2254 # the family is a glob by contract (7.4.*), matched as a pattern on purpose
+          case "$BOOTED" in
+          ${KERNEL_WANT}) ;;
+          *)
+            echo "FAIL: the guest booted ${BOOTED}, outside the frontier family ${KERNEL_WANT} (resolved ${KERNEL_TAG})"
+            exit 1
+            ;;
+          esac
+          grep -q "^SANDBOX-RESULT: kernel witness (release ${BOOTED}, frontier family ${KERNEL_WANT}) - PASS" vm.log
+          echo "OK: the full pty + headless E2E battery ran green on the mainline ${KERNEL_TAG} kernel (family ${KERNEL_WANT}, uname -r ${BOOTED})"
 
       - name: Watch summary (the best lane's own rows)
         if: always()
@@ -1012,7 +1048,7 @@ jobs:
           set -euo pipefail
           cd /tmp/kbest
           {
-            echo "## Supermassive watch - kernel best (mainline moving-latest)"
+            echo "## Supermassive watch - kernel frontier (mainline ${KERNEL_WANT:-unset} family, resolved ${KERNEL_TAG:-unset})"
             echo
             echo "- trigger: ${{ github.event_name }}"
             echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"

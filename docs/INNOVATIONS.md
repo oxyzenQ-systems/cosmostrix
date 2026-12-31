@@ -458,7 +458,7 @@ one write() per drawn frame (entry 35); the torture battery's leg 6
 proves the suspend/resume contract end to end (entry 37) and the pty
 battery's leg 7 enforces the color-16 HUD purity contract (KNOWN_ISSUES,
 3a); CI proves the documented Linux
-kernel floor and the latest mainline in KVM micro-VMs; and the gate
+kernel floor and the mainline 7.4 frontier family in KVM micro-VMs; and the gate
 suite enforces headers, language, emoji, hype vocabulary, and doc
 hygiene on every push.
 Truth: `test/` (mirroring `src/`), `scripts/supermassive/`,

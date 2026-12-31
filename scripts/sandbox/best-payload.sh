@@ -4,8 +4,8 @@
 # PLATFORM: Linux guest only (inside the kernel-best micro-VM).
 #
 # The kernel-best payload battery - the deepest E2E the estate owns,
-# executed inside the micro-VM on the newest mainline stable kernel
-# (the resolver's moving-latest pick) with the best envelope (all
+# executed inside the micro-VM on the newest release of the mainline
+# 7.4 family (the frontier leg's anchored pick) with the best envelope (all
 # runner cores, most of its RAM, host-passthrough CPU). The userland
 # is an ubuntu:24.04 export with python3, so this lane reuses the
 # EXISTING supermassive pty instruments (scripts/supermassive/
@@ -16,7 +16,7 @@
 # non-zero on any failure, so the legs here verdict on exit codes -
 # the same contract supermassive.yml's own steps use.
 #
-# The three directions this battery proves on the moving-latest
+# The three directions this battery proves on the frontier-family
 # kernel:
 #   1. The full headless surface (floor battery re-run): the info
 #      surfaces, --doctor, the --bench-frames headless render

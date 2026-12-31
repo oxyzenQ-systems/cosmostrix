@@ -758,7 +758,7 @@ Fingerprint: `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3`. The full walk
 
 ## Test Results
 
-Every harness below is one command and traces to a real script or workflow in this repo — nothing in the table is aspirational. The kernel lanes run in CI on every push: the supermassive kernel floor proves the documented Linux 2.6.27 minimum on a real intrepid-GA KVM micro-VM, and the companion lane proves the latest mainline kernel; the pty, soak, and torture legs gate every core push in the supermassive workflow.
+Every harness below is one command and traces to a real script or workflow in this repo — nothing in the table is aspirational. The kernel lanes run in CI on every push: the supermassive kernel floor proves the documented Linux 2.6.27 minimum on a real intrepid-GA KVM micro-VM, and the companion lane proves the mainline 7.4 frontier family, with the booted release witnessed against the family; the pty, soak, and torture legs gate every core push in the supermassive workflow.
 
 | Harness | What it proves | One command |
 |---------|----------------|-------------|
@@ -769,7 +769,7 @@ Every harness below is one command and traces to a real script or workflow in th
 | [Miri lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/miri.yml) | Undefined behavior absent from the six audited modules | `./scripts/build.sh miri --no-install` |
 | [Fuzz lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
 | [Supermassive torture](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive.yml) | The render contract holds under five hostile load shapes: resize-storm, input-flood, signal-storm, config-churn, restart-storm | `python3 scripts/supermassive/torture.py --binary target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix` |
-| [Kernel lanes](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive-kernel.yml) | The 2.6.27 kernel floor and the latest mainline, both live-proven in KVM micro-VMs | CI lane — `.github/workflows/supermassive-kernel.yml` |
+| [Kernel lanes](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive-kernel.yml) | The 2.6.27 kernel floor and the mainline 7.4 frontier family, both live-proven in KVM micro-VMs | CI lane — `.github/workflows/supermassive-kernel.yml` |
 | [Realtime resource contract](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/resource-contract.yml) | The compiled binary's cold-start, warmup, and high-operational resource envelope measured at 10 Hz and verified against pinned thresholds (peak RSS, RSS drift, CPU share, threads, fds) | `python3 scripts/bench/resource_contract.py --binary target/release/cosmostrix` |
 | [Gate suite](CONTRIBUTING.md) | Headers, language, emoji, hype-word, version-sync, and script-inventory conventions | `./scripts/gate-keepers.sh` |
 
