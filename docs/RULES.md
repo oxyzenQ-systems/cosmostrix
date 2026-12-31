@@ -4,9 +4,21 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
+## Source Tree Layout
+
+### src/ root single-file policy
+
+- `src/` root contains exactly ONE `.rs` file: `main.rs`. No new `.rs` file may be placed directly at the `src/` root — every module lives inside its subsystem directory as `dir/mod.rs`.
+- Why: navigability (a contributor opening `src/` sees one entry point plus grouped subsystems, not a flat pile of files) and uniform module wiring (`mod.rs` owns declarations and re-exports).
+- `src/main.rs` stays bootstrap/wiring only — parse, dispatch, exit (the soft size target sits in the next section).
+
+### Enforcement
+
+`scripts/gates/check-rs-loc.sh` checks the root layout FIRST (a stray root module fails before any line is counted), then walks the LOC cap — one walk, two invariants, riding everywhere the size gate already does (`scripts/gate-keepers.sh` section 8, the CI gatekeepers job).
+
 ## Source file size
 
-All Rust source files under `src/` must stay **under 800 gross lines** (hard limit, enforced by `scripts/gates/check-rs-loc.sh`). The **soft target for new files is 500 lines**. See `src/RULES_LOC.md` for the full policy (when to split, when NOT to split, generated-code exemption, migration path from the previous 1500-line cap).
+All Rust source files under `src/` must stay **under 800 gross lines** (hard limit, enforced by `scripts/gates/check-rs-loc.sh`). The **soft target for new files is 500 lines**. The reference estate law is a hard cap of 600 with no exemption marker; this tree still carries files above it, each split is a pure move under the cap above, and the cap follows the reference once the tree fits under it. See `src/RULES_LOC.md` for the full policy (when to split, when NOT to split, generated-code exemption, migration path from the previous 1500-line cap).
 
 **Scope**: `src/**/*.rs`, `build.rs`, `*.toml`, `.cargo/config.toml`, `rust-toolchain.toml`, `*.sh`, `scripts/**/*.sh`, `benchmark/*.sh`, `.github/workflows/*.yml`, `.github/FUNDING.yml`. **Excluded**: `*.md`, `docs/**/*.md`, `*.txt`, assets, images, videos, `Cargo.lock`, `target/`, `.git/`.
 
@@ -17,6 +29,32 @@ All shell and Python scripts under `scripts/` (any depth — subdirectories such
 ## Module organization
 
 Prefer splitting modules by responsibility over allowing large files. `main.rs` should remain bootstrap and wiring only (target 100–300 LOC long-term). `cli.rs` may be larger if it contains mostly Clap command definitions, but must stay under 800 LOC (hard limit). Module directories (e.g. `src/engine/cosmic_dragon_engine/cloud/`, `src/interactive/`) use `mod.rs` as the public entry point and split implementation into focused submodules (soft target 500 LOC per file). Tests are colocated with their module in dedicated `tests/` subdirectories.
+
+## CI Runtime Caps
+
+Every workflow job declares `timeout-minutes` — an uncapped job is a lane that hangs to the platform's default (hours) instead of failing loudly. The cap is a maximum. The floor is five minutes (a tighter cap kills honest work on runner jitter), the micro-split ceiling is fifteen (a lane that cannot deliver its verdict inside it is split — per-harness matrix jobs, phase jobs, per-target legs — never given a bigger cap), and only the publish, soak and maintenance lanes keep larger caps because a release build, an endurance soak or a dependency sweep is not a per-push test. No test lane rides a schedule. The law's motivation and its measured basis live in one home: [docs/workflow/ABOUT_CI.md](workflow/ABOUT_CI.md), "The ten-minute CI law".
+
+### Enforcement
+
+`scripts/gates/check-timeout-caps.py` (`scripts/gate-keepers.sh` section 28): every job in `.github/workflows/*.yml` declares a cap, the cap sits inside [floor, ceiling] outside the exempt set, and a `schedule:` trigger appears only in the exempt set. A missing, too-tight, over-ceiling or scheduled test lane fails the push with the file:job list.
+
+## Rust Toolchain Pin
+
+- `rust-toolchain.toml` pins a concrete `X.Y.Z` version — never a channel alias (`stable` drifts; a future release could silently break the build). This is the dormant-mode policy.
+- The pin must agree with `Cargo.toml` `rust-version` (the MSRV, major.minor), the `pgo-runner` manifest's `rust-version`, and every workflow `RUST_VERSION` env that installs a toolchain.
+- Bump everything in one command: `./scripts/dev/rust-version-to.sh <X.Y.Z>` (idempotent, refuses dirty trees, audits docs for stale references, verifies sync as its final gate).
+- The current pin is **Rust 1.101.0**.
+
+### Enforcement
+
+`scripts/gates/check-rust-version-sync.sh` (run by `build.sh check-all`) fails the gate on any disagreement between the pin sites, or on a channel alias.
+
+## Build Law — a warning is a failure
+
+- Every build denies rustc warnings (night-cafe-3, the owner's law: any build that outputs a warning IS a failed build). The deny rides every route the graph compiles through: `.cargo/config.toml`'s `[build] rustflags` (every plain `cargo build/test/run/bench` inherits it) and every `pro-*` alias composition (an alias's `build.rustflags` REPLACES the global block, so each alias carries the deny itself).
+- CI leads with `-D warnings`: the workflow-level `RUSTFLAGS` env in every compiling workflow (it overrides the config files entirely), the clippy lanes (`-- -D warnings`), the alias compositions, and the release matrix. A step that overrides `RUSTFLAGS` re-adds the deny — the override replaces the workflow env.
+- clippy lints are the same law on their own lane: every clippy invocation carries `-- -D warnings` (`build.sh` and CI agree).
+- A dependency crate that starts warning at a future toolchain bump fails the build loudly — that is the law working, not a regression: pin the crate or fix forward, never build on a warning.
 
 ## Validation
 
@@ -42,6 +80,35 @@ All core, config, and script files must carry an SPDX license identifier. See `s
 - `cargo fmt` must report no differences.
 - All tests must pass on every commit.
 - MSRV: Rust 1.101.0 (pinned in `rust-toolchain.toml`).
+
+## Documentation Disclaimer
+
+- Every living `.md` file carries the stale-data disclaimer at the bottom (the `<!-- COSMOSTRIX-DISCLAIMER -->` block).
+- `CHANGELOG.md` and the dated record trees (`docs/archive/`, `docs/audits/`, `docs/research/`) are excluded — frozen historical records, never rewritten.
+- Inject with `./scripts/gates/inject-disclaimer.sh`; verify with `./scripts/gates/inject-disclaimer.sh --check` (wired into `scripts/gate-keepers.sh`; the gatekeeper's `--fix` auto-injects).
+
+Rationale: maintainers (and AI agents) update source code but forget to sync every doc that references a number, path, or symbol. Chasing perfect sync has diminishing returns; the uniform disclaimer asks readers to cross-check the source instead — `src/**/*.rs` is the single source of truth.
+
+## Tell Once (no duplication)
+
+Every fact, rule, procedure, and topic lives in exactly ONE document — its home. Other documents link to the home; they never restate the content.
+
+- A section that restates another doc's content is a future drift point: one copy gets updated, the twin goes stale, and the reader cannot tell which is true. The disclaimer (above) covers honest decay; duplication manufactures it.
+- A summary is not duplication when it links to the home and adds no second copy of the details (a one-line pointer with a "why", not a paraphrased table).
+- Historical records are exempt: CHANGELOG entries and the dated record trees record what their day said — history is not a stale reference.
+- Enforcement is review discipline, backed by `scripts/gates/docs-audit.py` (broken references, stale source paths, stale count claims and duplicate/overlap candidates across the living corpus). When a duplicate is found, the newer copy loses; the home wins.
+
+## Language Discipline
+
+- The repository is English-only: comments, docs, script text, string literals, diagnostics and commit messages. Chat may be mixed-language; committed artifacts never are.
+- Non-Latin scripts (CJK, Cyrillic, Arabic, ...) appear ONLY as intentional Unicode coverage data — glyph fixtures, math notation, unicode-stress tests — and never as prose.
+- Scientific proper nouns keep their diacritics (attribution accuracy beats the ASCII rule: misspelling a person's name to satisfy a linter is worse than the diacritic).
+- Frozen historical records (the CHANGELOG, git history) are never rewritten — a non-English quote inside them stays as history.
+
+### Enforcement
+
+`scripts/gates/language_audit.py` (`scripts/gate-keepers.sh` section 13) scans every tracked text surface (`.rs`, `.py`, `.sh`, `.md`, `.toml`, `.yml`, `.txt`) and classifies functional glyph data, math notation and unicode-stress fixtures as kept; any other non-English hit fails the push. The emoji sweep (`scripts/gate-keepers.sh` section 15, `scripts/gates/emoji-audit.py`) is the sibling gate for emoji codepoints.
+
 
 ## Project Name Casing
 
@@ -142,6 +209,22 @@ History: pre-beta.2 the runtime warning prefix, bench status marks
 `build.sh` log badges, and one Python stress-test report all carried
 icons — inconsistent with the terminals-first contract. All converted
 in v80.0.0-beta.2.
+
+## Manual Workflow
+
+Use a test-first loop:
+
+1. Run the relevant test/check.
+2. Review the output.
+3. Fix the issue or continue only after understanding the result.
+
+Do not guess past failing checks.
+
+## Release Honesty
+
+- A shipped shape is one the release matrix builds and a kernel lane boots; a shape the matrix does not build is not a release claim.
+- Every performance figure travels with its measured setup and the terminal-bound caveat — the benchmark homes are [docs/BENCHMARKING.md](BENCHMARKING.md) and the README's Limitations section.
+- Do not overclaim beyond what the lock suites, the replay oracle and the kernel lanes prove on every push.
 
 ## Test discipline
 

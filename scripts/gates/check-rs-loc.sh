@@ -33,6 +33,9 @@
 # - Removing an exemption = delete the marker comment (no script edit).
 # - The justification is visible at the top of the exempt file.
 #
+# Also enforces the src/ root single-file policy first (only main.rs
+# at the root), the reference's source tree layout law.
+#
 # Usage: scripts/gates/check-rs-loc.sh [MAX_LINES]
 #   MAX_LINES: override the default limit (default: 800)
 #
@@ -48,6 +51,20 @@ EXEMPT_VIOLATIONS=0
 # Marker that a file uses to self-declare an LOC exemption.
 # Must be followed by a justification (one line, free-form text).
 EXEMPT_MARKER='// LOC_EXEMPT:'
+
+# The src/ root single-file policy (the reference's NIGHT-blade-15
+# law, docs/RULES.md "Source Tree Layout"): exactly one .rs file sits
+# at src/ root - main.rs, the bootstrap. Every other module lives
+# inside its subsystem directory as dir/mod.rs. Checked first, so a
+# stray root module fails before any line is counted (one walk, two
+# invariants).
+ROOT_STRAY="$(find src -maxdepth 1 -name '*.rs' 2>/dev/null | sort | grep -v -x 'src/main.rs' || true)"
+if [ -n "$ROOT_STRAY" ]; then
+	echo "FAIL: a module file sits at the src/ root - only main.rs may live there:"
+	printf '%s\n' "$ROOT_STRAY" | sed 's/^/    /'
+	echo "      move it into its subsystem directory as <dir>/mod.rs (docs/RULES.md, Source Tree Layout)"
+	exit 1
+fi
 
 echo "Rust source file line counts (max ${MAX_LINES}):"
 echo ""
