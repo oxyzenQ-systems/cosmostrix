@@ -90,6 +90,99 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### branding: night-cybermaster-1 - the architecture and engine name is oQs-ZADC, machine-enforced (2026-12-31)
+
+The three-engine Dragon branding moves under the owner's one name,
+oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity), with a lowercase
+surface word per part: the oQs-ZADC architecture, render engine,
+chroma engine, ambient engine and power engine. The law's one home is
+docs/BRANDING.md section 2.1; the four engine docs are the
+docs/OQS_ZADC_*.md family; the `-V` line reads `Engine: oQs-ZADC
+(Zenlysium Adaptive Dynamic Curiosity)`; the masked provenance
+manifest rotates to "oQs-ZADC - Official Build by ..." through the
+generator (the manifest seed rotated one step because the first
+candidate leaked a printable run). The lowercase functional contracts
+(module paths, CLI flags, config keys, scene and benchmark keys) and
+the dated record trees keep their spelling; check-name-case.py now
+fails on a retired Dragon engine name in any living surface.
+
+### branding: night-cybermaster-1 - the bot is oQs-BW1 and the CI lanes are oQs Guard (2026-12-31)
+
+AXP1-ZnQ is oQs-BW1 (oxyzenQ-systems Bot Work 1) in every living
+surface (docs/oQs-BW1.md, scripts/dev/oqsbw1_*.py, the catalog
+headers, the workflow identities), and every "Cosmic Dragon Guard"
+workflow is an "oQs Guard" lane (gate-keepers.yml and audit.yml are
+the renamed workflow files; the lane-merge-sweep trigger follows the
+CI lane's new name). The proof lanes take the product form
+(cosmostrix - Fuzz, - Loom, - Kani). The github-actions[bot]
+committer identity and the historical records are untouched.
+
+### ci: night-cybermaster-1 - every Rust build path denies warnings (2026-12-31)
+
+An env RUSTFLAGS replaces the -D warnings of .cargo/config.toml
+wholesale, and the release matrix (unix and Windows), the
+reproducible crosscheck, the Android build and the kani steps set one
+without it. Each composition now leads with -D warnings
+(scripts/release/repro-build.sh moves in lockstep with the publish
+lane; -D warnings is a lint level and changes no codegen, so the
+byte-identity contract holds).
+
+### ci: night-cybermaster-1 - every gate tool is pinned; the markdown gate rides markdownlint-cli2 (2026-12-31)
+
+The gate-keepers workflow installed its tools as whatever "latest"
+resolved to (shfmt through a run-time API lookup). Every tool is now
+pinned to the version the owner's local gate is verified with:
+shellcheck v0.10.0, shfmt v3.10.0, actionlint v1.7.7,
+markdownlint-cli2 0.18.1, yamllint 1.38.0, codespell 2.4.3, ruff
+0.17.8. Two scripts the pinned shfmt reformats are reflowed by shfmt
+itself; the two section headers of gate-keepers.sh that had been
+pasted over themselves (36 and 38 copies on one line) are single
+lines again.
+
+### ci: night-cybermaster-1 - the kernel frontier leg anchors to the mainline 7.4 family and witnesses the booted release (2026-12-31)
+
+kernel.org on 2026-12-31 lists mainline 7.4 (2026-12-20) with no 7.5
+or 7.5-rc, so the supermassive kernel lane's upper leg stays on the
+7.4 family: KERNEL_FAMILY is one line in the fetch step, the resolver
+walks only the family's release tags, the family glob rides the kernel
+command line into the guest (microvm-init.sh gates on uname -r and
+exits before the payload on a mismatch), and the Verdict step asserts
+the same release from the serial log. The first CI run of the leg
+booted 7.4.0-070400-generic and exposed a lost else keyword that put
+the witness on the floor lane; fixed and re-proven on the whole lane
+block.
+
+### build: night-cybermaster-1 - Rust 1.101.0 is the pinned toolchain and the MSRV (2026-12-31)
+
+The pin and the MSRV move from 1.98.1 to 1.101.0 (2026-12-24) through
+scripts/dev/rust-version-to.sh; the newer clippy turns ten
+needless_range_loop findings into errors under -D warnings, so those
+loops are rewritten as iterator loops with the same bounds and panic
+behaviour. The SYSTEM_REQUIREMENTS table's Edition row now reads 2024,
+the value Cargo.toml carries.
+
+### ci: night-cybermaster-1 - the commit trailer gate: a tool vendor's attribution line never rides a commit (2026-12-31)
+
+scripts/gates/check-commit-trailers.sh (ported from the zyntralium
+reference with the same fixture matrix, 25 cases) runs as the
+commit-msg hook (.githooks/, self-installed by gate-keepers.sh as
+core.hooksPath) and as gate-keepers section 27 over every commit a
+push carries (the CI lane computes the range and checks out the full
+history). The owner's oQs- agent family and human co-authors pass.
+No commit on main ever carried a vendor line.
+
+### repo: night-cybermaster-1 - the ignore wall covers secrets, caches and build junk (2026-12-31)
+
+The owner's ignore law's secret patterns (.secret, *.secret,
+secrets/, *.pem, *.key, id_rsa*, id_ed25519*) join the wall, with the
+Python, Node, CMake, Rust, editor and AI-workdir junk classes behind
+them; every rule that was there stays, the *.txt* wall and its four
+tracked re-includes included.
+
+### docs: night-cybermaster-1 - the README philosophy states the growth principle (2026-12-31)
+
+"Natural growth, No marketing, No hype" opens the Philosophy section.
+
 ### tests: night-master-infra-1 + night-masterclass-branding-1 - the nanosecond-precision claim verified live, the probe battery landed in-tree (2026-12-18)
 
 The standing verification ask - is the nanosecond precision real or a

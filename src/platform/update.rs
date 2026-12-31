@@ -201,16 +201,18 @@ fn curl_body(output: &std::process::Output) -> Result<String, String> {
 /// rows come from the shared report canon (`banner_line` /
 /// `field_line`), so this surface cannot drift from the restyled
 /// diagnostics reports; the Status verdict keeps the semantic tier —
-/// bold ok green for a healthy current install, bold warning yellow
-/// when an update is available — the exact verdict grammar the
-/// sibling's update check uses.
+/// bold ok green for a current install, bold warning yellow when an
+/// update is available, plain text when the install is newer than the
+/// latest release (a development build ahead of the tag is neither
+/// verdict) — the exact verdict grammar the sibling's update check
+/// uses.
 fn report_update_status(current_version: &str, body: &str) -> Result<(), String> {
     let latest_tag = extract_tag_name(body)
         .ok_or_else(|| "could not parse latest release tag from GitHub response".to_string())?;
     let status = match compare_versions(current_version, &latest_tag) {
         UpdateStatus::UpToDate => ok_bold("up to date"),
         UpdateStatus::UpdateAvailable => warn_bold("update available"),
-        UpdateStatus::CurrentIsNewer => ok_bold("current is newer than latest release"),
+        UpdateStatus::CurrentIsNewer => "current is newer than latest release".to_string(),
     };
 
     println_safe!(
