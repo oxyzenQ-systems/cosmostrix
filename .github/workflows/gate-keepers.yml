@@ -149,9 +149,10 @@ jobs:
 
 
       # The commit range this run carries: base..head for a push or a
-      # pull request, the tip alone for a manual run, a new branch or
-      # a base the clone does not hold. Handed to gate section 27 so
-      # the trailer gate sees a vendor line buried under later commits.
+      # pull request, the tip alone for a manual run, a tag/new branch
+      # or a base the clone does not hold. Empty range selects the
+      # trailer gate's tip-only default; passing bare HEAD makes
+      # rev-list scan the entire history and can consume the job budget.
       - name: Commit range of this run
         id: commit-range
         env:
@@ -170,7 +171,7 @@ jobs:
           if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
             echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
           else
-            echo "range=HEAD" >> "${GITHUB_OUTPUT}"
+            echo "range=" >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Run gate-keepers.sh
