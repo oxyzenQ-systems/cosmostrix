@@ -147,6 +147,8 @@ Run `cosmostrix --docs` for the full technical breakdown, or `cosmostrix --bench
 
 ## Philosophy — Not a Toy
 
+Natural growth, No marketing, No hype.
+
 cosmostrix is powered by three Dragon Engines — serious rendering, color, and ambient intelligence systems, not a hobbyist project or a toy. They stand in relation to ordinary Matrix rain renderers the way a purpose-built cinema camera stands to a toy kit: same medium, completely different discipline.
 
 Every design decision is governed by one question: *does this serve the cinematic aesthetic?* Features that compromise that aesthetic are rejected on principle.
