@@ -17,9 +17,9 @@ use super::help_text::HELP_TEXT;
 
 pub(crate) fn print_help() {
     if crate::config::color_enabled_stdout() {
-        print!("{}", crate::config::colorize_help(HELP_TEXT));
+        print!("{}", crate::config::colorize_help(&HELP_TEXT));
     } else {
-        print!("{}", HELP_TEXT);
+        print!("{}", HELP_TEXT.as_str());
     }
 }
 
