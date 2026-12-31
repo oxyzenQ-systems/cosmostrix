@@ -689,7 +689,10 @@ mod tests {
         // both pass here.
         let layers_pos = depth.find(" layers=").expect("layers token");
         let commit_sig_pos = depth.find(" commit-sig=").expect("commit-sig token");
-        assert!(layers_pos < commit_sig_pos, "commit-sig follows the layers token");
+        assert!(
+            layers_pos < commit_sig_pos,
+            "commit-sig follows the layers token"
+        );
         let commit_sig = &depth[commit_sig_pos + " commit-sig=".len()..];
         assert!(
             !commit_sig.is_empty() && !commit_sig.contains(' ') && !commit_sig.contains(':'),
