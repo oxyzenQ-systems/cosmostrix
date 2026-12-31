@@ -90,7 +90,7 @@ env:
   CARGO_TERM_COLOR: always
   # Single source of truth for Rust toolchain version.
   # Keep in sync with rust-toolchain.toml + Cargo.toml rust-version.
-  RUST_VERSION: "1.98.1"
+  RUST_VERSION: "1.101.0"
   # Strict build lane (the ci.yml law): every cargo invocation in this
   # workflow denies warnings, and scripts/ci/ci-strict-build.sh adds
   # the post-hoc warning scan on top. The alias-driven build carries a

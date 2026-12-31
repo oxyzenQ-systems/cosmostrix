@@ -29,7 +29,7 @@ cosmostrix is built to survive. The owner may go dormant for 5-10 years. When re
 
 ## 2. Build Environments
 
-**Pinned toolchain**: Rust 1.98.1 (`rust-toolchain.toml`), MSRV 1.98 (`Cargo.toml` `rust-version`), profile: minimal + rustfmt + clippy.
+**Pinned toolchain**: Rust 1.101.0 (`rust-toolchain.toml`), MSRV 1.101 (`Cargo.toml` `rust-version`), profile: minimal + rustfmt + clippy.
 
 **Upgrading Rust**: one command — `./scripts/dev/bump-rust-to.sh X.Y.Z` (owner-facing entry point; `scripts/dev/rust-version-to.sh` is the implementation). It updates the `rust-toolchain.toml` channel plus its version comments, the `Cargo.toml` and `pgo-runner/Cargo.toml` `rust-version` MSRV pair, and every `.github/workflows/*.yml` `RUST_VERSION` pin, then verifies sync via `scripts/gates/check-rust-version-sync.sh`. It also audits narrative docs (`docs/`, `README.md`, `CONTRIBUTING.md`) and warns about stale version references instead of auto-editing them — release dates and rationale need editorial review, so update those by hand. Afterwards: `rustup install X.Y.Z`, `./scripts/build.sh check-all`, `cargo test --all --locked`, then commit.
 
@@ -77,7 +77,7 @@ If `cargo deny check advisories` or GitHub Dependabot reports a vulnerability:
 If returning after 5-10 years of dormancy, follow this exact sequence. No steps may be skipped.
 
 1. **Clean clone**: `git clone https://github.com/oxyzenQ-systems/cosmostrix.git && cd cosmostrix`
-2. **Install toolchain**: `rustup install 1.98.1 && rustup default 1.98.1` (or whatever `rust-toolchain.toml` says)
+2. **Install toolchain**: `rustup install 1.101.0 && rustup default 1.101.0` (or whatever `rust-toolchain.toml` says)
 3. **Build**: `cargo build --release`
 4. **Test**: `cargo test --all --locked`
 5. **Gatekeeper**: `./scripts/build.sh check-all -q`

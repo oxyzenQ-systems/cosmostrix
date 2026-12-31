@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-# Default toolchain: pinned to 1.98.1 (with rustfmt + clippy).
+# Default toolchain: pinned to 1.101.0 (with rustfmt + clippy).
 #
 # Dormant mode: pinned to a specific version instead of "stable" so that
 # a future `stable` release cannot silently break the build. When updating
@@ -17,7 +17,7 @@
 # See docs/archive/audits/UNSAFE_SOUNDNESS_AUDIT.md for the audit methodology.
 
 [toolchain]
-channel = "1.98.1"
+channel = "1.101.0"
 # `minimal` is LTS-correct: ships only rustc + cargo + rust-std + the
 # explicitly-listed components (rustfmt + clippy). Skips rust-docs
 # (~150-250 MB HTML, available online at doc.rust-lang.org) and
@@ -25,7 +25,7 @@ channel = "1.98.1"
 # rustup component, so this is no longer a hard IDE requirement).
 #
 # For IDE features on dev workstations: `rustup component add rust-src rust-docs`
-# (or `rustup toolchain install 1.98.1 --profile default` for the full set).
+# (or `rustup toolchain install 1.101.0 --profile default` for the full set).
 # CI/release paths must NOT add these — they bloat the toolchain ~250 MB
 # with no build-time benefit.
 profile = "minimal"

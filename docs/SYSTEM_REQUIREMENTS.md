@@ -16,7 +16,7 @@ specifies the minimum supported system configuration.
 | **Kernel (Linux)** | 2.6.27 (2008) | 5.0+ | inotify_init1 used by `notify` crate for live config reload |
 | **Kernel (macOS)** | 10.12 Sierra (2016) | 12+ | FSEvents used by `notify` crate |
 | **Kernel (Windows)** | 10 (1809) | 11 | Ctrl+C handler via `ctrlc` crate |
-| **Rust toolchain** | 1.98.1 (2026-09) | latest stable | MSRV declared in `Cargo.toml` |
+| **Rust toolchain** | 1.101.0 (2026-12) | latest stable | MSRV declared in `Cargo.toml` |
 | **RAM** | 8 MiB free | 16+ MiB | Peak RSS ~4.2 MiB at 120x40 |
 | **CPU** | x86-64-v1 (SSE2) | x86-64-v3 (AVX2) | v3/v4 profiles auto-selected by `scripts/build.sh release` |
 | **Terminal** | ANSI 16-color | TrueColor (24-bit) | Auto-detected via `COLORTERM` / `TERM` |
@@ -223,24 +223,23 @@ normally. This is a one-time system setup — all Rust projects benefit.
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| `rustc` | 1.98.1 | Declared in `Cargo.toml` as `rust-version = "1.98"`; pinned in `rust-toolchain.toml` |
-| `cargo` | 1.98.1 | Matches rustc |
-| Edition | 2021 | Declared in `Cargo.toml` |
+| `rustc` | 1.101.0 | Declared in `Cargo.toml` as `rust-version = "1.101"`; pinned in `rust-toolchain.toml` |
+| `cargo` | 1.101.0 | Matches rustc |
+| Edition | 2024 | Declared in `Cargo.toml` |
 | `rustup` | Any | Recommended for toolchain management |
 
-Rust 1.98.1 was released on 2026-09-01. This is the MSRV — cosmostrix
+Rust 1.101.0 was released on 2026-12-24. This is the MSRV — cosmostrix
 compiles and passes all tests on this exact version. The CI pipeline
 enforces this via a dedicated MSRV job.
 
-**Why 1.98.1?** Pinned to a specific patch release instead of `stable`
+**Why 1.101.0?** Pinned to a specific patch release instead of `stable`
 to guarantee dormant-mode reproducibility — a future `stable` release
-cannot silently break the build. Bumped from 1.98.0 to 1.98.1 to pick
-up the latest patch release (2026-09-01). The 1.98.0 minor release
-(2026-08-20) added the `clippy::manual_slice_fill` lint (satisfied in
-the `tier2.rs` reset path) and continued LLVM/codegen refinements;
-1.98.1 carries those forward and adds patch-level stability fixes.
-The prior 1.97.x pins fixed an LLVM miscompilation present since Rust
-1.87 plus a segfault in 1.97.0; those fixes are preserved in 1.98.1.
+cannot silently break the build. 1.101.0 is the newest stable release
+at the time of the pin (bumped from 1.98.1). The 1.101 line stabilizes
+`#[optimize]`, `<[T]>::split_once`, `Vec::try_remove` and the
+`let_underscore_drop_guard` lint, and raises the minimum external LLVM
+to 22; the 1.97.x fixes for the LLVM miscompilation present since Rust
+1.87 and the 1.97.0 segfault are carried forward.
 
 ## CPU Architecture
 
@@ -331,7 +330,7 @@ uname -r  # should be >= 2.6.27
 ldd --version | head -1
 
 # Check Rust version
-rustc --version  # should be >= 1.98.1
+rustc --version  # should be >= 1.101.0
 
 # Check CPU features
 grep -o 'avx2\|avx512f' /proc/cpuinfo | sort -u

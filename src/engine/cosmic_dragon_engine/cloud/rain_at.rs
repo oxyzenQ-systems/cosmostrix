@@ -1601,12 +1601,16 @@ impl super::Cloud {
         if self.column_coherence_lut.len() != cols_us {
             self.column_coherence_lut.resize(cols_us, 0);
         }
-        for col in 0..cols_us {
-            self.column_coherence_lut[col] =
-                crate::chroma_dragon_engine::shaders::base::column_coherence_perturbation(
-                    column_coherence_phase,
-                    col as u16,
-                );
+        for (col, slot) in self
+            .column_coherence_lut
+            .iter_mut()
+            .enumerate()
+            .take(cols_us)
+        {
+            *slot = crate::chroma_dragon_engine::shaders::base::column_coherence_perturbation(
+                column_coherence_phase,
+                col as u16,
+            );
         }
 
         let ctx = DrawCtx {

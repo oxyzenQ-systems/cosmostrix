@@ -91,11 +91,16 @@ impl NeuralRain {
         let input_n = self.geom.nodes_per_layer.first().copied().unwrap_or(0);
         let mut best: Option<usize> = None;
         let mut best_d = f32::MAX;
-        for i in 0..input_n.min(self.nodes.len()) {
-            if !self.nodes[i].active {
+        for (i, node) in self
+            .nodes
+            .iter()
+            .enumerate()
+            .take(input_n.min(self.nodes.len()))
+        {
+            if !node.active {
                 continue;
             }
-            let d = (self.nodes[i].x as f32 - x).abs();
+            let d = (node.x as f32 - x).abs();
             if d < best_d {
                 best_d = d;
                 best = Some(i);

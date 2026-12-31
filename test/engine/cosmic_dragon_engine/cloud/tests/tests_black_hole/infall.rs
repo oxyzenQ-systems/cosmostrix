@@ -353,8 +353,7 @@ fn black_hole_infall_never_paints_the_empty_core() {
         );
         // The drawn footprint: every trail cell (past heads) sits at
         // or outside the core radius in screen distance.
-        for t in 0..m.trail_len as usize {
-            let (tc, tl) = m.trail[t];
+        for &(tc, tl) in &m.trail[..m.trail_len as usize] {
             let dx = (tc as f32 - cx) / 2.0;
             let dy = tl as f32 - cy;
             let dist = (dx * dx + dy * dy).sqrt();

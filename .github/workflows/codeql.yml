@@ -41,7 +41,7 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-  RUST_VERSION: "1.98.1"
+  RUST_VERSION: "1.101.0"
 
 jobs:
   detect-languages:

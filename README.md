@@ -319,7 +319,7 @@ cosmostrix is a CPU-only terminal renderer with deliberate scope. The list below
 
 ## Requirements
 
-- Rust 1.98.1 (the pinned toolchain via `rust-toolchain.toml`; the crate's MSRV is 1.98, declared in `Cargo.toml`) to build from source
+- Rust 1.101.0 (the pinned toolchain via `rust-toolchain.toml`; the crate's MSRV is 1.101, declared in `Cargo.toml`) to build from source
 - Linux kernel 2.6.27+ / macOS 10.12+ / Windows 10 1809+
 - A terminal supporting ANSI escape sequences, alternate screen, and raw mode
 - Best results with 256-color or truecolor terminals

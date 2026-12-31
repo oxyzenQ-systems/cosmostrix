@@ -389,8 +389,7 @@ fn black_hole_ring_draws_no_far_side_cells_inside_the_silhouette() {
         }
         legit_near.insert((col as u16, line as u16));
         if idx < snapshot.len() && snapshot[idx].active {
-            for t in 0..snapshot[idx].trail_len as usize {
-                let (tc, tl) = snapshot[idx].trail[t];
+            for &(tc, tl) in &snapshot[idx].trail[..snapshot[idx].trail_len as usize] {
                 if tc < cols && tl < lines {
                     legit_near.insert((tc, tl));
                 }

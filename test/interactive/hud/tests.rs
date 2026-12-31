@@ -969,9 +969,9 @@ fn hud_border_draws_l_shape_with_chroma_colors() {
             b: 200,
         }
     };
-    for i in 0..25 {
-        h.cached_lines[i].0 = test_color(i);
-        h.cached_lines[i].1 = format!(" row{}", i);
+    for (i, line) in h.cached_lines.iter_mut().enumerate().take(25) {
+        line.0 = test_color(i);
+        line.1 = format!(" row{}", i);
     }
     h.current_width = 10;
     h.prev_width = 10;
@@ -1106,9 +1106,9 @@ fn hud_border_edge_fade_is_linear_gradient() {
         g: 200,
         b: 200,
     };
-    for i in 0..25 {
-        h.cached_lines[i].0 = bright;
-        h.cached_lines[i].1 = format!(" row{}", i);
+    for (i, line) in h.cached_lines.iter_mut().enumerate().take(25) {
+        line.0 = bright;
+        line.1 = format!(" row{}", i);
     }
     h.current_width = 10;
     h.prev_width = 10;
@@ -1225,9 +1225,9 @@ fn hud_border_clears_stale_cells_when_width_shrinks() {
             b: 200,
         }
     };
-    for i in 0..25 {
-        h.cached_lines[i].0 = test_color(i);
-        h.cached_lines[i].1 = format!(" row{}", i);
+    for (i, line) in h.cached_lines.iter_mut().enumerate().take(25) {
+        line.0 = test_color(i);
+        line.1 = format!(" row{}", i);
     }
 
     // Frame 1: width = 14 (wide metrics, e.g. dcel shows a long value).
@@ -1302,13 +1302,13 @@ fn hud_border_grows_right_cleanly() {
     let mut h = HudState::new();
     h.toggle();
 
-    for i in 0..24 {
-        h.cached_lines[i].0 = Color::Rgb {
+    for (i, line) in h.cached_lines.iter_mut().enumerate().take(24) {
+        line.0 = Color::Rgb {
             r: 100,
             g: 100,
             b: 100,
         };
-        h.cached_lines[i].1 = format!(" row{}", i);
+        line.1 = format!(" row{}", i);
     }
 
     // Frame 1: width = 8.
