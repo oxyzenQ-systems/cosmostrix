@@ -1024,13 +1024,15 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/kbest
-          echo "-- kernel-frontier verdicts ($(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //') ) --"
+          # The serial console emits CRLF: strip the carriage return, or the
+          # release below carries one into the witness pattern and never matches.
+          BOOTED="$(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //' | tr -d '\r')"
+          echo "-- kernel-frontier verdicts (${BOOTED}) --"
           grep -E '^SANDBOX-(RESULT|BATTERY|VERDICT)' vm.log || true
           grep -q '^SANDBOX-VERDICT: PASS' vm.log
           # The out-of-VM seat of the kernel witness: the release the
           # guest reported must sit inside the frontier family the
           # resolver anchored to, or a wrong kernel rode the lane's name.
-          BOOTED="$(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //')"
           # shellcheck disable=SC2254 # the family is a glob by contract (7.4.*), matched as a pattern on purpose
           case "$BOOTED" in
           ${KERNEL_WANT}) ;;
@@ -1039,7 +1041,7 @@ jobs:
             exit 1
             ;;
           esac
-          grep -q "^SANDBOX-RESULT: kernel witness (release ${BOOTED}, frontier family ${KERNEL_WANT}) - PASS" vm.log
+          tr -d '\r' <vm.log | grep -q "^SANDBOX-RESULT: kernel witness (release ${BOOTED}, frontier family ${KERNEL_WANT}) - PASS"
           echo "OK: the full pty + headless E2E battery ran green on the mainline ${KERNEL_TAG} kernel (family ${KERNEL_WANT}, uname -r ${BOOTED})"
 
       - name: Watch summary (the best lane's own rows)
