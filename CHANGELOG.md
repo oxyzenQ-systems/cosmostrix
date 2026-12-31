@@ -90,6 +90,35 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### hygiene: night-oQs-1 - seventeen byte-identical rain-style helpers become two shared functions (2026-12-31)
+
+A mechanical clone scan of src/ (function bodies compared after
+whitespace and comment normalization) found the two largest duplicate
+groups in the tree: step_down_level copied byte for byte into eight
+rain-style families, and the per-cell draw routine copied into nine
+under nine names. Both now live once in monolith_helpers.rs and each
+former copy site imports the shared function under the name its call
+sites already read. Proof of a pure move: the replay digests of all
+26 scenes are byte-identical before and after, the full suite passes
+(3137 tests), and clippy is clean under -D warnings.
+
+### stability: night-oQs-1 - every stdout write rides the safe print macros; a gate keeps the class out (2026-12-31)
+
+cosmostrix --list-scenes | head -n 1 exited 101 with a panic trace:
+Rust ignores SIGPIPE, so a reader that exits early turns the next
+stdout write into EPIPE, and std's print! panics on a failed write.
+The println_safe! macro has existed for exactly this class since
+v100.0.0-nightly.1 and its doc comment names the law for every piped
+surface, but eight raw print! calls survived it (the theme, scene and
+charset lists, --show-scene, --dump-config, --help) because nothing
+enforced the law. A print_safe! macro (the no-newline twin) now
+carries those eight sites; the six outputs are byte-identical before
+and after, and eighty pipe-into-head runs across eight surfaces exit 0
+where the panic was. scripts/gates/check-stdout-print.sh enforces the
+law as gate-keepers section 29 (one grep pass over src/, no
+exemptions, fixture matrix first); the law is stated once in
+docs/RULES.md ("Pipe-safe stdout").
+
 ### ux: night-cybermaster-1 - the help reference documents every public flag and splits under the cap (2026-12-31)
 
 --bench-replay was the one long flag of the 58 the CLI declares that
