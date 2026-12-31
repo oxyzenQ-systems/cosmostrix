@@ -114,6 +114,22 @@ pub(crate) fn die_config(msg: impl AsRef<str>) -> ! {
     std::process::exit(2);
 }
 
+/// Print `msg` to stderr in red and exit 1 (runtime failure).
+///
+/// For a failure that happens AFTER a well-formed invocation reached
+/// the outside world: the update check's network or GitHub-API
+/// failure. The invocation was right and the config was fine, so the
+/// exit is neither the usage class (2, [`die_input`]) nor the config
+/// class (2, [`die_config`]) - it is the reference's runtime class,
+/// the same `error: <reason>` line and exit 1 the sibling's update
+/// check returns through its main. No usage line: nothing about the
+/// command needs fixing.
+#[cold]
+pub(crate) fn die_runtime(msg: impl AsRef<str>) -> ! {
+    print_branded_error(msg.as_ref());
+    std::process::exit(1);
+}
+
 /// True when a fatal message is a CONFIG-FILE failure, not a CLI value
 /// error. The classifier behind [`die_config_apply_error`].
 ///

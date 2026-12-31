@@ -127,7 +127,12 @@ fn dispatch_post_config(cmd: PostConfigCmd, args: &Args) -> std::io::Result<()> 
             // fatal-CLI contract) live in platform/root_guard.rs.
             root_guard::refuse_update_check_if_root();
             if let Err(e) = update::check_update(env!("CARGO_PKG_VERSION")) {
-                ux::die_config(format!("error: update check failed: {e}"));
+                // The reference's failure shape: the bare reason under
+                // `error:` and the runtime exit class (1) - the reason
+                // text already names the update check's own failure
+                // (network, GitHub API), and a network failure is not a
+                // config or usage error.
+                ux::die_runtime(format!("error: {e}"));
             }
             // night-cafe-3 (owner parity directive, 2026-11-13): the
             // report ends on its Source line — no usage pointer. The
