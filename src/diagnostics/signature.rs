@@ -463,8 +463,19 @@ pub(crate) fn provenance_view() -> ProvenanceView {
     // the line's leading shape stays byte-stable for the
     // fingerprint-token parsers (the signature tests split on the
     // layers= field; nothing pins the line tail).
+    //
+    // The tail closes on the d5 field, the reference's shape
+    // (zyntralium -V): one bare build-time stamp word after the
+    // coverage hint - the state build/gpg.rs stamped, never the
+    // evidence fpr, so a signed HEAD reads commit-sig=verified and
+    // an unsigned research HEAD reads commit-sig=unsigned. `sig`
+    // stays the surface that renders the depth whole.
+    let commit_sig_state = super::info::vcs_commit_sig()
+        .split(':')
+        .next()
+        .unwrap_or("unstamped");
     let depth_line = format!(
-        "Depth-matrix: fp={MANIFEST_FINGERPRINT:016x} status={status} anchor=b3:{} layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride cosmostrix sig)",
+        "Depth-matrix: fp={MANIFEST_FINGERPRINT:016x} status={status} anchor=b3:{} layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride cosmostrix sig) commit-sig={commit_sig_state}",
         hex32(&runtime_anchor)
     );
 
@@ -670,6 +681,19 @@ mod tests {
                 "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor"
             ),
             "layers token describes the masked + anchored scheme"
+        );
+        // The d5 field rides the line tail (the reference -V shape):
+        // one bare stamp word after the coverage hint, never the
+        // evidence fpr. The pin takes the FIELD shape, not one
+        // environment's value - a signed HEAD and an unsigned one
+        // both pass here.
+        let layers_pos = depth.find(" layers=").expect("layers token");
+        let commit_sig_pos = depth.find(" commit-sig=").expect("commit-sig token");
+        assert!(layers_pos < commit_sig_pos, "commit-sig follows the layers token");
+        let commit_sig = &depth[commit_sig_pos + " commit-sig=".len()..];
+        assert!(
+            !commit_sig.is_empty() && !commit_sig.contains(' ') && !commit_sig.contains(':'),
+            "the d5 field carries one bare state word: {commit_sig}"
         );
         // The anchor rides the -V line in full, b3:-prefixed.
         let anchor_token = depth
