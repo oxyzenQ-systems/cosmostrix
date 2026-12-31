@@ -181,6 +181,18 @@ tracked re-includes included.
 
 ### docs: night-cybermaster-1 - the README philosophy states the growth principle (2026-12-31)
 
+### ux: night-cybermaster-1 - the update check paints "newer than latest" plain (2026-12-31)
+
+--check-update reported an install newer than the latest release in
+the healthy green of an up-to-date install; a development build ahead
+of the tag is neither verdict, so the row is plain text now, the
+zyntralium reference's verdict grammar (green up to date, yellow
+update available, plain newer). The report's shape, the exit codes
+and every other row are unchanged. The change rode the changelog
+commit of this batch (ed3b02c) by a packaging slip; this entry is its
+record.
+
+
 "Natural growth, No marketing, No hype" opens the Philosophy section.
 
 ### tests: night-master-infra-1 + night-masterclass-branding-1 - the nanosecond-precision claim verified live, the probe battery landed in-tree (2026-12-18)
