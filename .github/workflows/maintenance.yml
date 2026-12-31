@@ -75,7 +75,7 @@
 # workflow_dispatch exception to the recursion rule) are documented
 # in that script's header.
 
-name: oQs Guard - Dependency Maintenance
+name: oQs Guard - oQs-BW1 Supply-Chain Sentinel
 
 'on':
   schedule:

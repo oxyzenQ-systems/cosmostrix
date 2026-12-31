@@ -130,7 +130,7 @@ needed).
 
 ## The wiring (the Sunday cadence and the first consumers)
 
-The maintenance lane (`oQs Guard - Dependency Maintenance`,
+The maintenance lane (`oQs Guard - oQs-BW1 Supply-Chain Sentinel`,
 cron `0 3 * * 0` - Sunday 03:00 UTC = 10:00 WIB, night-consistent-1)
 runs the refresher after the dependency sweep's clippy and before the
 ship phase - the owner's sequencing law: the address refresh rides
