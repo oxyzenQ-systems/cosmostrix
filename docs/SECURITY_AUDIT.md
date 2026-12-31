@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Security Audit — cosmostrix "Dragon Hunt Security Mode"
+# Security Audit — cosmostrix
 
 > **Internal trust audit added (2026-12-01)**: the malware, spyware,
 > and ransomware question now has its own end-to-end, re-runnable

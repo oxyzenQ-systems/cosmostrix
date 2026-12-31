@@ -165,7 +165,7 @@ oQs-ZADC's roar is not loud — it is precise.
 
 | Branch | Purpose | Status |
 |--------|---------|--------|
-| `main` | The cinematic three-engine renderer (Cosmic, Chroma, oQs-ZADC ambient engine) | Active |
+| `main` | The cinematic three-engine renderer (the oQs-ZADC render, chroma and ambient engines) | Active |
 
 ## What this renderer is not — and why that matters
 
@@ -173,9 +173,9 @@ Three misconceptions follow every terminal Matrix-rain renderer. Each
 one is honest to correct.
 
 **1. "Aesthetic renderer = shallow renderer."**
-The visual is the surface. Below it: three locked engines (Cosmic
-Dragon diff-based render, oQs-ZADC chroma OKLab Phase 9-E color
-pipeline, oQs-ZADC ambient scheduler), over 110K lines of Rust, 14
+The visual is the surface. Below it: three locked engines (the
+oQs-ZADC render engine, the oQs-ZADC chroma OKLab Phase 9-E color
+pipeline, the oQs-ZADC ambient scheduler), over 110K lines of Rust, 14
 rain styles — six of them original motion-math systems
 (Navier-Stokes FLIP/PIC, Physarum stigmergy, Lorenz RK4, boids
 spatial hash, FABRIK chain dynamics, Keplerian orbits) — and over

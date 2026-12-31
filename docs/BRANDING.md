@@ -81,7 +81,9 @@ Never renamed, never re-cased — verbatim by nature:
 The second law is machine-enforced beside the lowercase law:
 `scripts/gates/check-name-case.py` (gate-keepers section 18) fails on
 any space-separated Dragon engine name, in any casing, and on the bare
-"dragon engine(s)" phrase outside the record trees above.
+"dragon engine(s)" phrase outside the record trees above. A line break
+between the two words is a space too: a whole-text pass catches the
+wrapped form (night-cybermaster-1 found two residuals that way).
 
 ## 3. Logo
 

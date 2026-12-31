@@ -37,8 +37,10 @@ flag itself on.
 
 Second law (night-cybermaster-1, docs/BRANDING.md section 2.1): the
 retired engine names are gone from every living surface. The two-word
-Dragon names in any casing, space-separated, and the bare "dragon
-engine(s)" phrase fail outside the dated record trees (CHANGELOG.md,
+Dragon names in any casing, space-separated (a line break between
+the two words is a space too - a whole-text pass catches the wrapped
+form a line scan cannot), and the bare "dragon engine(s)" phrase
+fail outside the dated record trees (CHANGELOG.md,
 docs/archive/, docs/research/, docs/audits/, the benchmark/ ledgers and
 IP-EVIDENCE/), which quote the names as they were written. The
 hyphenated and underscored forms are the functional contracts section
@@ -62,6 +64,13 @@ BANNER_RE = re.compile(r"^\s*#\s*" + UPPER + r"(\s|$)")
 MAX_REPORTED = 50
 RETIRED_ENGINE_RE = re.compile(
     r"(?i)\b(?:cosmic|chroma|crystal|power) dragon\b|\bdragon engines?\b"
+)
+# The same two words broken across lines ("Cosmic\nDragon") are the same
+# name: markdown reflows prose, and a line-based scan let the wrapped
+# form through (night-cybermaster-1 found two that way). Whole-text
+# pass, reported at the line the first word sits on.
+RETIRED_ENGINE_WRAPPED_RE = re.compile(
+    r"(?i)\b(?:cosmic|chroma|crystal|power)[ \t]*\n[ \t]*dragon\b"
 )
 # The law's own homes may name what they ban (the hype-vocabulary
 # rule exempts docs/BRANDING.md the same way).
@@ -191,6 +200,17 @@ def main() -> int:
                 else:
                     failures.append(f"FAIL CASE   {path}:{lineno} '{token}' - {reason}")
                 pos = lowered.find(NAME, end)
+
+        if not in_history:
+            for hit in RETIRED_ENGINE_WRAPPED_RE.finditer(text):
+                retired += 1
+                lineno = text.count("\n", 0, hit.start()) + 1
+                words = " ".join(hit.group(0).split())
+                failures.append(
+                    f"FAIL RETIRED {path}:{lineno} '{words}' (line-wrapped) - a line "
+                    "break is still a space; the engine name is oQs-ZADC with a "
+                    "surface word (docs/BRANDING.md section 2.1)"
+                )
 
     print("cosmostrix name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:

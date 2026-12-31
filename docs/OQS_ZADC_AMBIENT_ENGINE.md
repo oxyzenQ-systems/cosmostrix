@@ -504,8 +504,8 @@ user goes idle after a manual override):
 2. When `ambient-snapback-secs` elapse, the scheduler re-applies the
    current phase via `apply_ambient_entry`.
 3. `ambient_diag_snapback()` increments.
-4. `drift_active` clears and the poll timer resets — the Crystal
-   Dragon's drift is eligible again on a later tick.
+4. `drift_active` clears and the poll timer resets — the oQs-ZADC
+   ambient engine's drift is eligible again on a later tick.
 
 Timing facts (verified 2026-09-02, live PTY run): the snapback fires at
 ANY configured `ambient-snapback-secs` — including values >= the poll
