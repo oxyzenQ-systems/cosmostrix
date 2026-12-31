@@ -66,10 +66,10 @@ use rand::{
 use crate::frame::Frame;
 
 use super::super::super::render::DrawCtx;
-use super::super::monolith::BrightnessLevel;
 use super::super::monolith::monolith_helpers::{
-    bold_for_level, clear_cell, clear_phosphor_metadata, color_for_level, pick_pool_char,
+    clear_cell, clear_phosphor_metadata, draw_level_cell as draw_lorenz_cell, pick_pool_char,
 };
+use super::super::monolith::{BrightnessLevel, step_down_level};
 
 /// Trail depth per mote (comet streak length in cells). Five cells
 /// gives a slightly longer arc than vortex's four — the chaotic
@@ -667,41 +667,4 @@ pub(crate) fn level_for_z(z: f32) -> BrightnessLevel {
     } else {
         BrightnessLevel::Ghost
     }
-}
-
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors vortex's `step_down_level`).
-fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
-    }
-}
-
-/// Render one lorenz cell (palette-aware color + bold, mono-safe).
-fn draw_lorenz_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

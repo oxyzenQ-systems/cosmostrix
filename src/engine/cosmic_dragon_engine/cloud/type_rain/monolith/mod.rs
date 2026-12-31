@@ -39,4 +39,6 @@ pub(crate) use monolith::{
     MonolithSpawnParams,
 };
 #[allow(unused_imports)]
-pub(crate) use monolith_helpers::{bold_for_level, color_for_level};
+pub(crate) use monolith_helpers::{
+    bold_for_level, color_for_level, draw_level_cell, step_down_level,
+};

@@ -11,11 +11,8 @@
 //! the Doppler-style lobe's brightness bump, and the shared cell
 //! renderer (palette-aware color + bold, mono-safe).
 
-use crate::frame::Frame;
-
-use super::super::super::render::DrawCtx;
 use super::super::monolith::BrightnessLevel;
-use super::super::monolith::monolith_helpers::{bold_for_level, color_for_level};
+pub(super) use super::super::monolith::monolith_helpers::draw_level_cell as draw_ball_cell;
 
 /// Radial brightness band for the annulus: `t` is the normalized radial
 /// position, 0.0 at the core edge (event horizon) and 1.0 at the outer
@@ -85,28 +82,4 @@ pub(crate) fn bump_level(level: BrightnessLevel, delta: i8) -> BrightnessLevel {
         3 => BrightnessLevel::Hot,
         _ => BrightnessLevel::Core,
     }
-}
-
-/// Render one ball cell (palette-aware color + bold, mono-safe).
-pub(crate) fn draw_ball_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

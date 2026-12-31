@@ -136,7 +136,7 @@ use rand::{
     rngs::StdRng,
 };
 
-use super::super::monolith::BrightnessLevel;
+pub(super) use super::super::monolith::{BrightnessLevel, step_down_level};
 use super::RollFrame;
 use super::ball_helpers::bump_level;
 use super::black_hole::CELL_ASPECT_DIVISOR;
@@ -678,20 +678,6 @@ pub(crate) fn soft_head_level(level: BrightnessLevel) -> BrightnessLevel {
     match level {
         BrightnessLevel::Core => BrightnessLevel::Hot,
         other => other,
-    }
-}
-
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors the vortex/lorenz trail ladder — the family's
-/// comet-dimming rule, one rung per trail cell).
-pub(crate) fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
     }
 }
 

@@ -28,9 +28,9 @@ use crate::frame::Frame;
 
 use super::super::super::render::DrawCtx;
 use super::super::monolith::monolith_helpers::{
-    bold_for_level, clear_cell, clear_phosphor_metadata, color_for_level, pick_pool_char,
+    clear_cell, clear_phosphor_metadata, draw_level_cell as draw_dna_cell, pick_pool_char,
 };
-use super::super::monolith::{BrightnessLevel, MonolithCleanup};
+use super::super::monolith::{BrightnessLevel, MonolithCleanup, step_down_level};
 
 use super::dna_helix::{DnaCell, DnaHelixRain};
 use super::helix::{ForkPhase, charge_level, fork_sigma, rung_depth_blend, rung_line_for_idx};
@@ -334,19 +334,6 @@ pub(crate) fn depth_level(level: BrightnessLevel, depth: f32) -> BrightnessLevel
     }
 }
 
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors the aeolian/solar `step_down_level`).
-fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
-    }
-}
-
 /// Step a brightness level up by one rung (the front-half rung
 /// glow), capped at the warm Hot ceiling (NIGHT-research-20: the
 /// glow never composes standing Core; a blinking rung — already
@@ -381,28 +368,4 @@ fn fabric_glyph(
         ch = pick_pool_char(ctx.char_pool, rand_chance, rng);
     }
     ch
-}
-
-/// Render one DNA cell (palette-aware color + bold, mono-safe).
-fn draw_dna_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

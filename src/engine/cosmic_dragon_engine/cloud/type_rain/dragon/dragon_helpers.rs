@@ -13,11 +13,8 @@ use rand::{
     rngs::StdRng,
 };
 
-use crate::frame::Frame;
-
-use super::super::super::render::DrawCtx;
 use super::super::monolith::BrightnessLevel;
-use super::super::monolith::monolith_helpers::{bold_for_level, color_for_level};
+pub(super) use super::super::monolith::monolith_helpers::draw_level_cell as draw_dragon_cell;
 use super::dragon::Dragon;
 
 /// Brightness zone by segment index along the body (head = the
@@ -79,28 +76,4 @@ pub(super) fn dragon_state_duration(
     rng: &mut StdRng,
 ) -> f32 {
     min + rand_chance.sample(rng) * (max - min)
-}
-
-/// Render one dragon cell (palette-aware color + bold, mono-safe).
-pub(super) fn draw_dragon_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

@@ -9,11 +9,8 @@
 //! (sense/decide/move/deposit + trail decay) stays there as one
 //! algorithm.
 
-use crate::frame::Frame;
-
-use super::super::super::render::DrawCtx;
 use super::super::monolith::BrightnessLevel;
-use super::super::monolith::monolith_helpers::{bold_for_level, color_for_level};
+pub(super) use super::super::monolith::monolith_helpers::draw_level_cell as draw_physarum_cell;
 
 /// Sample the trail field at a continuous (x, y) position with
 /// wraparound. Returns 0.0 if the field is empty or the position is
@@ -94,28 +91,4 @@ pub(crate) fn level_for_trail(trail_val: f32) -> BrightnessLevel {
 pub(super) fn sample_random(sim_age: f32) -> f32 {
     let s = (sim_age * 17.31).sin();
     (s + 1.0) * 0.5
-}
-
-/// Render one physarum cell (palette-aware color + bold, mono-safe).
-pub(super) fn draw_physarum_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

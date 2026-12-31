@@ -23,9 +23,9 @@ use crate::frame::Frame;
 
 use super::super::super::render::DrawCtx;
 use super::super::monolith::monolith_helpers::{
-    bold_for_level, clear_cell, clear_phosphor_metadata, color_for_level, pick_pool_char,
+    clear_cell, clear_phosphor_metadata, draw_level_cell as draw_murm_cell, pick_pool_char,
 };
-use super::super::monolith::{BrightnessLevel, MonolithCleanup};
+use super::super::monolith::{BrightnessLevel, MonolithCleanup, step_down_level};
 
 use super::murmuration::{MurmCell, MurmurationRain};
 
@@ -174,42 +174,4 @@ pub(crate) fn speed_level(speed: f32, panicked: bool) -> BrightnessLevel {
     } else {
         BrightnessLevel::Ghost
     }
-}
-
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors the family's `step_down_level`).
-fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
-    }
-}
-
-/// Render one murmuration cell (palette-aware color + bold,
-/// mono-safe).
-fn draw_murm_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

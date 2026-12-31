@@ -32,7 +32,7 @@ use super::super::super::render::DrawCtx;
 use super::super::monolith::monolith_helpers::{
     bold_for_level, clear_cell, clear_phosphor_metadata, color_for_level, pick_pool_char,
 };
-use super::super::monolith::{BrightnessLevel, MonolithCleanup};
+use super::super::monolith::{BrightnessLevel, MonolithCleanup, step_down_level};
 
 use super::loops;
 use super::solar_flare::{SolarCell, SolarFlareRain};
@@ -372,19 +372,6 @@ fn fabric_glyph(
         ch = pick_pool_char(ctx.char_pool, rand_chance, rng);
     }
     ch
-}
-
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors the aeolian/aurora `step_down_level`).
-fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
-    }
 }
 
 /// One solar cell's paint request — the value object carried by

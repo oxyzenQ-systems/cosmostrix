@@ -56,8 +56,11 @@ fn flux_speed_ladder_caps_at_hot() {
     // abusive jets, f32 extremes) ever composes the Core white
     // blend. The bands read exact: calm drift Ghost, mid swirls Mid,
     // fast jets Hot, strict thresholds.
-    use crate::cloud::flux::flux::{level_for_speed, step_down_level};
-    use crate::cloud::monolith::BrightnessLevel;
+    use crate::cloud::flux::flux::level_for_speed;
+    // night-oQs-1: the level ladder is the type_rain-wide shared
+    // helper now (monolith_helpers::step_down_level); flux's copy was
+    // one of eight byte-identical ones.
+    use crate::cloud::monolith::{BrightnessLevel, step_down_level};
     use crate::constants::{FLUX_BRIGHT_HOT, FLUX_BRIGHT_MID};
 
     let hot_rank = soft_rank(BrightnessLevel::Hot);

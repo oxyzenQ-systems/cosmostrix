@@ -43,9 +43,9 @@ use crate::constants::{
 
 use super::super::super::render::DrawCtx;
 use super::super::monolith::monolith_helpers::{
-    bold_for_level, clear_cell, clear_phosphor_metadata, color_for_level, pick_pool_char,
+    clear_cell, clear_phosphor_metadata, draw_level_cell as draw_aeolian_cell, pick_pool_char,
 };
-use super::super::monolith::{BrightnessLevel, MonolithCleanup};
+use super::super::monolith::{BrightnessLevel, MonolithCleanup, step_down_level};
 
 use super::drops::AeolianDrop;
 use super::strings::{AeolianStrings, is_knot, level_for_amplitude};
@@ -601,41 +601,4 @@ impl AeolianRain {
     pub(crate) fn drawn_cells_for_test(&self) -> &[AeolianCell] {
         &self.current_cells
     }
-}
-
-/// Step a brightness level down (toward Ghost) by `depth` ladder
-/// rungs (mirrors lorenz's `step_down_level`).
-fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
-    match level {
-        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
-        BrightnessLevel::Core => BrightnessLevel::Hot,
-        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
-        BrightnessLevel::Hot => BrightnessLevel::Mid,
-        BrightnessLevel::Mid => BrightnessLevel::Ghost,
-        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
-    }
-}
-
-/// Render one aeolian cell (palette-aware color + bold, mono-safe).
-fn draw_aeolian_cell(
-    ctx: &DrawCtx<'_>,
-    frame: &mut Frame,
-    col: u16,
-    line: u16,
-    ch: char,
-    palette_slot: u8,
-    level: BrightnessLevel,
-) {
-    if line >= ctx.lines || col >= ctx.cols {
-        return;
-    }
-    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
-    let bold = bold_for_level(ctx.bold_mode, level, line, col);
-    let cell = crate::cell::Cell {
-        ch,
-        fg,
-        bg: ctx.bg,
-        bold,
-    };
-    frame.set(col, line, cell);
 }

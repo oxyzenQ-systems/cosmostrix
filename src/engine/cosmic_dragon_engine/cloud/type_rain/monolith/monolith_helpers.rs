@@ -503,6 +503,54 @@ pub(crate) fn bold_for_level(mode: BoldMode, level: BrightnessLevel, line: u16, 
     }
 }
 
+/// Step a brightness level down (toward Ghost) by `depth` ladder rungs.
+///
+/// night-oQs-1: the eight rain-style families that step a level down
+/// (aeolian, black_hole ring, dna_helix, flux, lorenz, murmuration,
+/// solar_flare, vortex) each carried a byte-identical copy of this
+/// ladder; the one home is here, beside `color_for_level` and
+/// `bold_for_level`, which the same families already share.
+pub(crate) fn step_down_level(level: BrightnessLevel, depth: u8) -> BrightnessLevel {
+    match level {
+        BrightnessLevel::Core if depth >= 2 => BrightnessLevel::Mid,
+        BrightnessLevel::Core => BrightnessLevel::Hot,
+        BrightnessLevel::Hot if depth >= 2 => BrightnessLevel::Ghost,
+        BrightnessLevel::Hot => BrightnessLevel::Mid,
+        BrightnessLevel::Mid => BrightnessLevel::Ghost,
+        BrightnessLevel::Ghost | BrightnessLevel::Dim => BrightnessLevel::Ghost,
+    }
+}
+
+/// Render one rain-style cell: palette-aware color, bold, mono-safe.
+///
+/// night-oQs-1: nine families (aeolian, black_hole ball, dna_helix,
+/// dragon, flux, lorenz, murmuration, physarum, vortex) carried a
+/// byte-identical copy of this body under nine names
+/// (`draw_<family>_cell`); each now imports this one under its own
+/// name, so every call site reads as before.
+pub(crate) fn draw_level_cell(
+    ctx: &DrawCtx<'_>,
+    frame: &mut Frame,
+    col: u16,
+    line: u16,
+    ch: char,
+    palette_slot: u8,
+    level: BrightnessLevel,
+) {
+    if line >= ctx.lines || col >= ctx.cols {
+        return;
+    }
+    let fg = color_for_level(ctx, palette_slot, line, col, level, 1.0);
+    let bold = bold_for_level(ctx.bold_mode, level, line, col);
+    let cell = Cell {
+        ch,
+        fg,
+        bg: ctx.bg,
+        bold,
+    };
+    frame.set(col, line, cell);
+}
+
 /// `clear_cell` is `pub(in super::super)` (= `pub(in cloud::type_rain)`)
 /// rather than `pub(crate)`: the only consumers are the five non-monolith
 /// rain-style families (lorenz, vortex, dragon, physarum, flux) which
