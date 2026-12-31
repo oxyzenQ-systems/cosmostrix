@@ -109,7 +109,6 @@ Every fact, rule, procedure, and topic lives in exactly ONE document — its hom
 
 `scripts/gates/language_audit.py` (`scripts/gate-keepers.sh` section 13) scans every tracked text surface (`.rs`, `.py`, `.sh`, `.md`, `.toml`, `.yml`, `.txt`) and classifies functional glyph data, math notation and unicode-stress fixtures as kept; any other non-English hit fails the push. The emoji sweep (`scripts/gate-keepers.sh` section 15, `scripts/gates/emoji-audit.py`) is the sibling gate for emoji codepoints.
 
-
 ## Project Name Casing
 
 - The project name is lowercase `cosmostrix` in every context — prose,
