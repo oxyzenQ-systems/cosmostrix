@@ -8,7 +8,7 @@
 
 ## 1. Getting Started
 
-**Prerequisites**: Rust 1.101.0 (pinned in `rust-toolchain.toml` — `rustup` auto-installs it); Git; Linux/macOS recommended (Windows works but some scripts need Git Bash); `shellcheck` + `shfmt` (shell triad of the gatekeeper — install the latest shfmt from [mvdan/sh releases](https://github.com/mvdan/sh/releases); apt lags far behind upstream, and CI installs the latest upstream release at run time, so match it locally)
+**Prerequisites**: Rust 1.101.0 (pinned in `rust-toolchain.toml` — `rustup` auto-installs it); Git; Linux/macOS recommended (Windows works but some scripts need Git Bash); `shellcheck` + `shfmt` (shell triad of the gatekeeper — install shfmt v3.10.0 from [mvdan/sh releases](https://github.com/mvdan/sh/releases); apt lags far behind upstream, and CI pins every gate tool, shfmt v3.10.0 among them, so match the pins locally)
 
 **Clone + Build**:
 

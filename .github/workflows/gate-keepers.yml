@@ -97,89 +97,50 @@ jobs:
           # commit a push carries, so the push's base has to be here.
           fetch-depth: 0
 
-      - name: Install gate-keeper dependencies
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Every gate tool is pinned (the zyntralium reference's law): a
+      # verdict that depends on whatever "latest" resolves to on the
+      # runner is not a verdict, it is a coin flip - shfmt 3.10.0 and
+      # the next release disagree on two files of this tree. The pins
+      # are also the versions the owner's local gate is verified with,
+      # so a local run and a CI run read the same tree the same way.
+      - name: Install shellcheck (pinned v0.10.0)
         run: |
-          set -euo pipefail
-          # night-T-2 follow-up 18 (the zejtron law): heal the poisoned
-          # Azure resolver first - the mirror rescue below stays as the
-          # second line of defense.
-          printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf.new >/dev/null
-          grep -v '^nameserver' /etc/resolv.conf | sudo tee -a /etc/resolv.conf.new >/dev/null || true
-          sudo mv /etc/resolv.conf.new /etc/resolv.conf
-          # Bound each attempt and switch CDN when the runner mirror stalls.
-          set_apt_mirror() {
-            local mirror="$1"
-            sudo sed -i -E "s|azure\.archive\.ubuntu\.com|$mirror|g; s|[a-z0-9-]+\.ec2\.archive\.ubuntu\.com|$mirror|g; s|mirrors\.edge\.kernel\.org|$mirror|g" \
-              /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
-              /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
-          }
-          apt_options=(-o Acquire::Retries=8 -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12)
-          set_apt_mirror mirrors.edge.kernel.org
-          if ! sudo timeout 45 apt-get "${apt_options[@]}" update -qq; then
-            echo "Mirror update stalled; retrying on archive.ubuntu.com"
-            set_apt_mirror archive.ubuntu.com
-            sudo timeout 70 apt-get "${apt_options[@]}" update -qq
-          fi
-          if ! sudo timeout 45 apt-get "${apt_options[@]}" --download-only install -y -qq shellcheck; then
-            echo "Package installation stalled; retrying on archive.ubuntu.com"
-            set_apt_mirror archive.ubuntu.com
-            sudo timeout 70 apt-get "${apt_options[@]}" update -qq
-            sudo timeout 70 apt-get "${apt_options[@]}" --download-only install -y -qq shellcheck
-          fi
-          # Keep the dpkg transaction outside the download timeout.
-          sudo apt-get --no-download install -y -qq shellcheck
-          # Unpinned on purpose (owner policy 2026-08-30): CI-installed
-          # deps resolve their latest upstream release at run time - zero
-          # hardcoded dep versions in .github/*, minimal maintenance.
-          # See docs/workflow/ABOUT_CI.md (Dependency version policy).
-          python3 -m pip install --user --quiet yamllint codespell ruff
-          sudo npm install -g --silent markdownlint-cli
-          go install github.com/rhysd/actionlint/cmd/actionlint@latest
-          echo "${HOME}/go/bin" >> "${GITHUB_PATH}"
-          # shfmt - canonical .sh formatter (gate-keepers.sh check 1c).
-          # Installed at the latest upstream release, resolved dynamically
-          # from the GitHub releases API (owner policy: no hardcoded dep
-          # versions). If a future shfmt release changes style rules, the
-          # gate-keepers diff shows it and one
-          # `./scripts/gate-keepers.sh --fix-all` refresh lands the new canonical formatting. Binary download
-          # instead of `go install` (no compile time) or apt (lags far
-          # behind upstream).
-          # NIGHT-dinner-1: both the version resolve and the binary
-          # download ride the curl retry contract — a GitHub-side 5xx
-          # on this step is the exact observed failure class (the
-          # owner's fleet: shfmt download answered 500, curl exit 22,
-          # the run died before a single gate executed). Without
-          # --retry-all-errors, curl's --retry refuses exit-22
-          # re-attempts; without -f a 5xx error page lands in the
-          # binary and dies later inside shfmt with a misleading
-          # error.
-          # NIGHT-dinner-1, second class (gate-keepers run 926): the
-          # resolve answers 403 — unauthenticated reads of
-          # api.github.com share the 60 req/hour per-IP pool on the
-          # hosted-runner egress, a busy pool fails the whole step,
-          # and a quota outlives the 300 s retry window, so the retry
-          # contract alone cannot clear it (seven curl exit-22 lines
-          # is that contract exhausting). The resolve therefore rides
-          # the run's ephemeral GH_TOKEN as a Bearer header, which
-          # lifts the cap to the authenticated 1,000 req/hour. The
-          # binary download stays unauthenticated on purpose: it
-          # redirects onto the release CDN, and an Authorization
-          # header forwarded across that redirect can taint the
-          # signed asset URL.
-          SHFMT_VERSION="$(curl -fsSL --retry 6 --retry-all-errors \
-            --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/mvdan/sh/releases/latest | jq -r '.tag_name')"
-          sudo curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 \
-            --retry-max-time 300 --connect-timeout 15 \
-            "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64" \
-            -o /usr/local/bin/shfmt
-          sudo chmod 755 /usr/local/bin/shfmt
-          echo "shfmt resolved to latest upstream release: ${SHFMT_VERSION}"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/shellcheck.tar.xz \
+            https://github.com/koalaman/shellcheck/releases/download/v0.10.0/shellcheck-v0.10.0.linux.x86_64.tar.xz
+          tar -xf /tmp/shellcheck.tar.xz -C /tmp
+          sudo install -m755 /tmp/shellcheck-v0.10.0/shellcheck /usr/local/bin/shellcheck
+          shellcheck --version | head -2
+
+      - name: Install shfmt (pinned v3.10.0)
+        run: |
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/shfmt \
+            https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64
+          sudo install -m755 /tmp/shfmt /usr/local/bin/shfmt
           shfmt --version
+
+      - name: Install yamllint, codespell, ruff (pinned)
+        run: |
+          python3 -m pip install --user yamllint==1.38.0 codespell==2.4.3 ruff==0.17.8
+          yamllint --version
+          codespell --version
+          ruff --version
+
+      - name: Install actionlint (pinned v1.7.7)
+        run: |
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/actionlint.tgz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          sudo install -m755 /tmp/actionlint /usr/local/bin/actionlint
+          actionlint -version | head -1
+
+      - name: Install markdownlint-cli2 (pinned v0.18.1)
+        run: |
+          npm install -g markdownlint-cli2@0.18.1
+          markdownlint-cli2 --version
+
 
       # The commit range this run carries: base..head for a push or a
       # pull request, the tip alone for a manual run, a new branch or

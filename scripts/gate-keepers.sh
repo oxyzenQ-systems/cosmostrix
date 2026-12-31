@@ -30,7 +30,7 @@ export PYTHONDONTWRITEBYTECODE=1
 #   2.  yamllint on all .yml/.yaml files
 #   3.  actionlint on all .github/workflows/*.yml
 #   4.  TOML syntax validation (python3 tomllib)
-#   5.  markdownlint on all .md files
+#   5.  markdownlint-cli2 on all .md files outside docs/archive
 #   6.  codespell on all text files
 #   7.  SPDX license header check
 #   8.  LOC guard (800-line hard cap on .rs files, per src/RULES_LOC.md)
@@ -393,20 +393,17 @@ fi
 
 # ── 5. Markdownlint ────────────────────────────────────────────────────────
 header "Markdownlint"
-if command -v markdownlint >/dev/null 2>&1 || command -v npx >/dev/null 2>&1; then
-	MD_LINT="markdownlint"
-	if ! command -v markdownlint >/dev/null 2>&1; then
-		MD_LINT="npx --yes markdownlint-cli"
-	fi
-	# shellcheck disable=SC2086 # MD_LINT may contain spaces (npx --yes ...)
-	if $MD_LINT --config .markdownlint.yaml '**/*.md' --ignore 'docs/archive/**' --ignore 'target/**' --ignore '.git/**' 2>&1; then
+if command -v markdownlint-cli2 >/dev/null 2>&1; then
+	# markdownlint-cli2 (the zyntralium reference's linter, pinned to
+	# 0.18.1 in the gate-keepers workflow): the '!' prefix is its own
+	# negation syntax for the directories the living tree excludes.
+	if markdownlint-cli2 --config .markdownlint.yaml '**/*.md' '!docs/archive/**' '!target/**' '!.git/**' 2>&1; then
 		info "markdownlint: all .md files pass"
 		PASS=$((PASS + 1))
 	else
 		if $FIX_MODE; then
 			warn "markdownlint: auto-fixing..."
-			# shellcheck disable=SC2086 # MD_LINT may contain spaces
-			$MD_LINT --fix --config .markdownlint.yaml '**/*.md' --ignore 'docs/archive/**' --ignore 'target/**' --ignore '.git/**' 2>&1 || true
+			markdownlint-cli2 --fix --config .markdownlint.yaml '**/*.md' '!docs/archive/**' '!target/**' '!.git/**' 2>&1 || true
 			info "markdownlint: fixed (review changes)"
 			PASS=$((PASS + 1))
 		else
@@ -414,7 +411,7 @@ if command -v markdownlint >/dev/null 2>&1 || command -v npx >/dev/null 2>&1; th
 		fi
 	fi
 else
-	skip "markdownlint not installed — skipping (npm install -g markdownlint-cli)"
+	skip "markdownlint-cli2 not installed — skipping (npm install -g markdownlint-cli2@0.18.1)"
 fi
 
 # ── 6. Codespell ──────────────────────────────────────────────────────────
