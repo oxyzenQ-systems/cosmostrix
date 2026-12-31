@@ -145,11 +145,13 @@ The renderer is structured as six cooperating subsystems:
 
 Run `cosmostrix --docs` for the full technical breakdown, or `cosmostrix --benchmark` for performance measurements on your own hardware.
 
-## Philosophy — Not a Toy
+## Philosophy
 
-Natural growth, No marketing, No hype.
+**Natural growth, No marketing, No hype.**
 
-cosmostrix is powered by three oQs-ZADC engines — serious rendering, color, and ambient intelligence systems, not a hobbyist project or a toy. They stand in relation to ordinary Matrix rain renderers the way a purpose-built cinema camera stands to a toy kit: same medium, completely different discipline.
+cosmostrix is not a toy and not a campaign. It grows the way a tool does: by being useful enough to keep, found by people who were looking for exactly this, and passed on by the people who run it daily. There are no campaigns, no growth tricks, no inflated claims.
+
+It is powered by three oQs-ZADC engines — serious rendering, color, and ambient intelligence systems, not a hobbyist project. They stand in relation to ordinary Matrix rain renderers the way a purpose-built cinema camera stands to a toy kit: same medium, completely different discipline.
 
 Every design decision is governed by one question: *does this serve the cinematic aesthetic?* Features that compromise that aesthetic are rejected on principle.
 
@@ -161,13 +163,16 @@ Every design decision is governed by one question: *does this serve the cinemati
 
 oQs-ZADC's roar is not loud — it is precise.
 
-### Branches
+### What cosmostrix IS
 
-| Branch | Purpose | Status |
-|--------|---------|--------|
-| `main` | The cinematic three-engine renderer (the oQs-ZADC render, chroma and ambient engines) | Active |
+- **A single CLI binary** — no daemon, no service, no accounts; one process, one machine, one terminal
+- **Diff-based rendering** — the oQs-ZADC render engine writes only the cells that change between frames
+- **Perceptual color** — the oQs-ZADC chroma engine interpolates palettes in OKLab space
+- **Deterministic ambient intelligence** — heuristics locked by invariant suites; no model inference, no bundled weights
+- **CPU-only and terminal-native** — every glyph is a real Unicode codepoint in a real terminal cell, selectable and copy-pasteable
+- **Locked engines** — every engine is held by invariant tests on every commit
 
-## What this renderer is not — and why that matters
+### What cosmostrix is not — and why that matters
 
 Three misconceptions follow every terminal Matrix-rain renderer. Each
 one is honest to correct.
@@ -204,7 +209,7 @@ aesthetic. If you want a screensaver, any Matrix-rain tool will do.
 If you want a diff-based renderer with locked engines and original
 motion math, that is what you are reading.
 
-### The never-be contract
+#### The never-be contract
 
 Scope is a design decision, and it is written down so it cannot be
 eroded one polite feature request at a time. cosmostrix will never
@@ -231,6 +236,12 @@ embedded network stacks, audio backends, windowing toolkits,
 dynamic-library loaders, ML runtimes. A pull request that crosses the
 contract fails the gate until the owner consciously re-lands the pin.
 The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
+
+## Branches
+
+| Branch | Purpose | Status |
+|--------|---------|--------|
+| `main` | The cinematic three-engine renderer (the oQs-ZADC render, chroma and ambient engines) | Active |
 
 ## Features
 
