@@ -160,6 +160,7 @@ if [ "$LANE" = "floor" ]; then
 		note "kernel floor (release $(uname -r) is NOT the 2.6.27 floor kernel - wrong kernel booted)" FAIL
 		;;
 	esac
+else
 	KERNEL_WANT="$(tr ' ' '\n' </proc/cmdline | sed -n 's/^cosmostrix-kernel-glob=//p' | head -1)"
 	KERNEL_RELEASE="$(uname -r)"
 	# shellcheck disable=SC2254 # the family is a glob by contract (7.4.*), matched as a pattern on purpose
