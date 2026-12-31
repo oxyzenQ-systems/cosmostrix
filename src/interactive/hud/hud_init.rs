@@ -251,7 +251,7 @@ impl super::HudState {
         }
         // v80.0.0-beta.1 HUD chroma border (owner mandate 2026-09-02):
         // L-shape border on the right + bottom of the HUD area, using
-        // the same chroma dragon palette integration as the message
+        // the same oQs-ZADC chroma palette integration as the message
         // border (cloud/message_draw.rs BC-01..05). Same simple function
         // as the message border, different position: the message border
         // is a full rectangle around the centered message box; the HUD
@@ -263,7 +263,7 @@ impl super::HudState {
     }
 
     /// v80.0.0-beta.1 HUD chroma border (owner mandate 2026-09-02):
-    /// Draw an L-shape chroma dragon border on the right + bottom of
+    /// Draw an L-shape oQs-ZADC chroma border on the right + bottom of
     /// the HUD area. Same palette integration as the message border
     /// (`cloud/message_draw.rs` BC-01..05), different position: the
     /// message border is a full rectangle around the centered message

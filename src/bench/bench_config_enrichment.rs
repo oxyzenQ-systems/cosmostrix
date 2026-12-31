@@ -11,10 +11,10 @@ use crate::app::CloudConfig;
 /// `run_premium_benchmark_silent` emit identical values without duplicating
 /// the derivation logic.
 ///
-/// (chroma dragon audit): `color_pipeline` and `chroma_in_benchmark` disclose
+/// (oQs-ZADC chroma audit): `color_pipeline` and `chroma_in_benchmark` disclose
 /// (a) which color pipeline the run is using (`chroma_dragon` or `legacy_rgb`)
 /// and (b) the chroma engine status during benchmarking. Owner question:
-/// "when benchmarking mode 'cosmostrix --benchmark' is the chroma dragon
+/// "when benchmarking mode 'cosmostrix --benchmark' is the oQs-ZADC chroma
 /// enable/disable?" Answer: chroma is ENABLED in benchmark mode -- crystal_dragon
 /// palette drift is forced OFF (see `cloud.crystal_dragon = false` in
 /// bench.rs entry points), the chroma engine itself still runs every cell. The `chroma_in_benchmark`
@@ -138,7 +138,7 @@ pub(crate) fn compute_config_enrichment(cfg: &CloudConfig) -> ConfigEnrichment {
     // The report must reflect the actual cloud state, not the user's --crystal-dragon
     // flag — otherwise the disclosure violates the honesty contract.
 
-    // (chroma dragon audit): detect the active color pipeline from the
+    // (oQs-ZADC chroma audit): detect the active color pipeline from the
     // color mode. The chroma engine itself is NOT disabled in benchmark mode
     // — only palette drift is disabled (palette rebuilds inject timing
     // spikes that corrupt p99/max). Climate drift still runs because it is

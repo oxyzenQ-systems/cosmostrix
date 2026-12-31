@@ -96,7 +96,7 @@ pub(crate) const SCENES: &[SceneInfo] = &[
     // sky the dragon flies through; `zen` charset keeps the body
     // clean and Asian-feel. Speed 18 = majestic flight cadence.
     // Density no longer affects dragon count — owner directive
-    // fixes the count at 3 dragons to match the three dragon engines
+    // fixes the count at 3 dragons to match the three oQs-ZADC engines
     // in cosmostrix (cosmic_dragon_engine, crystal_dragon_engine,
     // chroma_dragon_engine). The 0.55 value is kept for spawn-timing
     // parity with the other style flagships. The head state machine
@@ -104,7 +104,7 @@ pub(crate) const SCENES: &[SceneInfo] = &[
     // owner's "sometimes circling, sometimes flying free anywhere" spec.
     SceneInfo {
         name: "cosmic_dragon",
-        description: "Cosmic Dragon — Chinese-mythology serpentine dragon; free flight with occasional circling, body trails the head in a living chain",
+        description: "oQs-ZADC render engine — Chinese-mythology serpentine dragon; free flight with occasional circling, body trails the head in a living chain",
         config: SceneConfig {
             color: Some("nebula"),
             charset: Some("zen"),
@@ -529,12 +529,12 @@ pub(crate) const SCENES: &[SceneInfo] = &[
     //  horizon=12 + skip-draw + persistent cells slashed dirty_ratio
     // from 18.33% to 0.39% and boosted avg_fps from 7,843 to 29,773 — a 280%
     // speedup with 99.6% fewer drawn cells. This scene is the visible reward
-    // for that achievement: a deep-space binary rain that, like the Cosmic Dragon,
+    // for that achievement: a deep-space binary rain that, like the oQs-ZADC render engine,
     // sees its own future. Palette `cosmos` + charset `binary` mirror the
     // cinematic base; speed 12 + density 0.65 give it room to breathe.
     SceneInfo {
         name: "cosmic-dragon",
-        description: "Cosmic Dragon — temporal-prediction milestone; deep-space binary rain that sees its own future",
+        description: "oQs-ZADC render engine — temporal-prediction milestone; deep-space binary rain that sees its own future",
         config: SceneConfig {
             color: Some("cosmos"),
             charset: Some("binary"),

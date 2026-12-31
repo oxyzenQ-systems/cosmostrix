@@ -3,33 +3,33 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The Three Dragon Engines of cosmostrix
+# The three oQs-ZADC engines of cosmostrix
 
 > v100.0.0-beta.1 — 2026-09-13, lock-protocol retirement noted
 > 2026-09-20 (retitled from the v50 original; the engine split and
 > architecture below are current — the lock-protocol era ended with
 > the 2026-09-20 retirement, see "Engine history")
 
-cosmostrix runs three independent dragon engines, each owning a distinct
+cosmostrix runs three independent oQs-ZADC engines, each owning a distinct
 rendering concern. They never share mutable state; they communicate only
 through the immutable `Cloud` snapshot each frame.
 
 ```
 Cloud (frame state)
 
-  COSMIC Dragon      CHROMA Dragon      CRYSTAL Dragon
+  oQs-ZADC render    oQs-ZADC chroma    oQs-ZADC ambient
   - simulation       - color            - palette
   - physics          - palette          - drift +
   - behavior         - OKLab            - ambient
 ```
 
-## 1. Cosmic Dragon — `src/engine/cosmic_dragon_engine/`
+## 1. oQs-ZADC render engine — `src/engine/cosmic_dragon_engine/`
 
 The simulation core. Owns droplet lifecycle, spawn physics, atmospheric
 evolution, cinematic behavior profiles, and the self-healer. Reads
-palette colors produced by Chroma Dragon; never writes palette state.
+palette colors produced by oQs-ZADC chroma engine; never writes palette state.
 
-Dragon Engine v2 additions: the self-healer is now predictive (EMA
+The oQs-ZADC ambient engine v2 additions: the self-healer is now predictive (EMA
 trend with alpha 0.3 fires PreemptiveThrottle when pressure rises
 >0.05/tick inside the warning zone — before the 30s reactive downgrade),
 ghost events are pressure-scaled (ghosts as a living system health
@@ -37,16 +37,16 @@ indicator: frequent at calm, none near the perf gate), and phosphor
 decay is adaptive (trails ~20% longer at idle, shorter under load —
 "the rain breathes with your CPU").
 
-## 2. Chroma Dragon — `src/engine/chroma_dragon_engine/`
+## 2. oQs-ZADC chroma engine — `src/engine/chroma_dragon_engine/`
 
 The coloring engine. Owns palette construction (OKLab gradients since
 v30), per-cell shader pipeline, climate post-FX (luminance/saturation/
 hue drift), L-smoothing, and the 300 ms top-to-bottom wave transition.
-Every color-change path (keypress, Crystal Dragon, scene runtime, live
+Every color-change path (keypress, oQs-ZADC ambient engine, scene runtime, live
 reload) delegates to `set_color_scheme()` -> `apply_new_palette()` which
 advances the circular buffer and activates the wave.
 
-## 3. Crystal Dragon — `src/engine/crystal_dragon_engine/`
+## 3. oQs-ZADC ambient engine — `src/engine/crystal_dragon_engine/`
 
 The ambient intelligence engine. Two subsystems working in harmony:
 
@@ -65,12 +65,12 @@ CPU% ──> point (1-99) ──> group ──> weighted theme selection
 
 The builtin themes: roughly even Cold / Medium / Hot groups + reserved.
 Low CPU -> Snow/Moon/Ocean (Cold). High CPU -> Sun/Fire/Red (Hot).
-Transitions delegate to Chroma Dragon for smooth 300 ms OKLab waves.
+Transitions delegate to oQs-ZADC chroma engine for smooth 300 ms OKLab waves.
 
 ### 3b. Ambient scheduler (time-of-day -> scene)
 
 Time-of-day scene switches via `ambient.HH-MM = <scene>` in config.toml.
-Fires at scheduled times, applies scene+palette. Crystal Dragon wins
+Fires at scheduled times, applies scene+palette. oQs-ZADC ambient engine wins
 (drift overrides the palette), but ambient snapback reverts after
 `ambient-snapback-secs` of idle — the two systems cooperate, and since
 v80.0.0-alpha.1 both timing knobs are tunable (keep snapback <
@@ -99,10 +99,10 @@ every commit — Chroma at
 `test/engine/chroma_dragon_engine/tests/` (the lock family:
 `lock.rs`, `lock_inv13_19.rs`, `lock_inv20_z4a.rs`,
 `lock_inv22_z5b.rs` — 22 invariants, recounted 2026-11-20) and
-the Cosmic Dragon renderer at
+the oQs-ZADC render engine renderer at
 `test/cosmic_dragon_incubator/tests/lock.rs` (17 invariants,
 recounted 2026-11-20); the
-Crystal Dragon scheduler is held by its per-subsystem test suites
+oQs-ZADC ambient scheduler is held by its per-subsystem test suites
 under `test/engine/crystal_dragon_engine/`. Each engine's `README.md`
 records its audited-peak state.
 

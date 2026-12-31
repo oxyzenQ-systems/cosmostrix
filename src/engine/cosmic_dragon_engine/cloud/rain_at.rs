@@ -1469,7 +1469,7 @@ impl super::Cloud {
             self.event_manager.render_pre_rain(&pre_ctx, frame);
         }
 
-        // Phase 3-G (Chroma Dragon Innovation G): build the per-frame
+        // Phase 3-G (oQs-ZADC chroma Innovation G): build the per-frame
         // atmospheric ctx from Cloud state. This precomputes all
         // frame-invariant factors (dim/boost/saturation/persistence/instability
         // integers + now_secs) once, then passes them through DrawCtx →

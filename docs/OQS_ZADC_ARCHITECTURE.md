@@ -3,18 +3,18 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Deep Cosmic Dragon Architecture
+# Deep oQs-ZADC architecture
 
-cosmostrix "The Cosmic Dragon" is built on a **defense-in-depth** philosophy.
+cosmostrix "The oQs-ZADC render engine" is built on a **defense-in-depth** philosophy.
 Every critical path has multiple recovery layers, so if one fails, the next
-catches it. This document maps the Cosmic Dragon's anatomy to the actual codebase
+catches it. This document maps the oQs-ZADC render engine's anatomy to the actual codebase
 layers and explains how the "deep" structure provides dependable core reliability.
 
-## The 7-Layer Cosmic Dragon
+## The 7-Layer oQs-ZADC render engine
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  Layer 7: Cosmic Dragon Incubator (src/cosmic_dragon_incubator/)                        │
+│  Layer 7: oQs-ZADC render incubator (src/cosmic_dragon_incubator/)                        │
 │  Experimental features, future v15+ subsystems                  │
 │  -> Never touches stable engine internals                         │
 ├─────────────────────────────────────────────────────────────────┤
@@ -51,7 +51,7 @@ layers and explains how the "deep" structure provides dependable core reliabilit
 
 ## Defense-in-Depth: Terminal Recovery
 
-The `--reset-terminal` feature is the exemplar of the Cosmic Dragon's defense-in-depth
+The `--reset-terminal` feature is the exemplar of the oQs-ZADC render engine's defense-in-depth
 philosophy. When `kill -9` (SIGKILL) hits cosmostrix, the process dies instantly
 — no cleanup runs. The terminal is left in a broken state:
 
@@ -101,7 +101,7 @@ The restore/reset sequences were expanded with 4 additional mode resets:
 
 ## Defense-in-Depth: Process Lifecycle
 
-The Cosmic Dragon survives every kill signal through a 3-layer process guard:
+The oQs-ZADC render engine survives every kill signal through a 3-layer process guard:
 
 ```
                     ┌──────────────────────────────┐
@@ -262,7 +262,7 @@ key not listed there is silently ignored (catch-all `_ => {}` in
 
 ## Module Organization
 
-The Cosmic Dragon's codebase is organized by responsibility:
+The oQs-ZADC render engine's codebase is organized by responsibility:
 
 | Layer | Modules |
 |-------|---------|
@@ -273,11 +273,11 @@ The Cosmic Dragon's codebase is organized by responsibility:
 | Config System | config/ (config_apply, configfile, config_hints, live_config), safepath/, validation/, testconf/ |
 | CLI + Helpers | cli/, output/, diagnostics/ |
 | Diagnostics | bench/, doctor/, output/report.rs |
-| Cosmic Dragon Incubator | cosmic_dragon_incubator/ |
+| oQs-ZADC render incubator | cosmic_dragon_incubator/ |
 
 **Total: ~100K+ LOC of Rust under `src/` — see `cargo test --all` for the current test count.**
 
-## The Cosmic Dragon's Promise
+## The oQs-ZADC render engine's Promise
 
 1. **No silent failures** — every error prints a message and exits with
    a meaningful code (0 = success, 1 = runtime error, 2 = config/input error)

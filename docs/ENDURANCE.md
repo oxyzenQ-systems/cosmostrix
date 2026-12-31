@@ -126,7 +126,7 @@ The recommended interval is 60 seconds (`INTERVAL=60`). For shorter test runs
 | Swap | Zero throughout run | Non-zero swap indicates memory pressure |
 | Crash / panic | None | Renderer must exit cleanly on duration expiry |
 | Clean exit | Exit code 0 | Confirms graceful shutdown path |
-| Crystal Dragon palette drift | None when `crystal-dragon` is off | Fixed colors must remain sticky |
+| oQs-ZADC ambient engine palette drift | None when `crystal-dragon` is off | Fixed colors must remain sticky |
 
 ### Color stability endurance
 
@@ -148,7 +148,7 @@ Use `--doctor` to confirm the drift state at any time:
 ```bash
 cosmostrix --doctor | rg "crystal_dragon"
 # crystal_dragon: false   <- default, no autonomous drift
-# crystal_dragon: true    <- opt-in, Crystal Dragon may change color
+# crystal_dragon: true    <- opt-in, oQs-ZADC ambient engine may change color
 ```
 
 ### Pass/fail logic

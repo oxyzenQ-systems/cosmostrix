@@ -3,7 +3,7 @@
 
 //! DrawCtx — read-only drawing context passed to Droplet::draw.
 //!
-//! Phase 2 (Chroma Dragon): the cell-color decision logic that lived here as
+//! Phase 2 (oQs-ZADC chroma engine): the cell-color decision logic that lived here as
 //! `DrawCtx::get_attr()` has been extracted to
 //! `chroma::shaders::base::resolve_cell_color()`. `DrawCtx::get_attr()` is
 //! now a thin wrapper that builds a `ShaderCtx` borrow view from its own
@@ -205,7 +205,7 @@ pub(crate) struct DrawCtx<'a> {
     /// construction to avoid per-cell iteration of the char pool.
     pub pool_is_binary: bool,
 
-    /// Phase 3-G (Chroma Dragon Innovation G): precomputed atmospheric
+    /// Phase 3-G (oQs-ZADC chroma Innovation G): precomputed atmospheric
     /// factors for this frame. `None` disables shader-level atmospheric
     /// (cells render with raw palette colors). When `Some`, the shader
     /// applies atmospheric to each cell's resolved color BEFORE returning.
@@ -213,7 +213,7 @@ pub(crate) struct DrawCtx<'a> {
     /// deleted; climate is shader-only now.)
     pub atmospheric: Option<crate::chroma_dragon_engine::post::climate::ClimateCtx>,
 
-    /// Phase 3-H (Chroma Dragon Innovation H): global hue drift.
+    /// Phase 3-H (oQs-ZADC chroma Innovation H): global hue drift.
     ///
     /// `Some(offset)` applies a slow global palette-stop offset to all
     /// Middle cells, derived from `ColorEcosystem.hue_drift`. Pre-Phase-3-H
@@ -228,7 +228,7 @@ pub(crate) struct DrawCtx<'a> {
     /// `None` disables (matches pre-Phase-3-H behavior).
     pub hue_drift_offset: Option<i32>,
 
-    /// Phase 4-A (Chroma Dragon Innovation C — Dragon Awakening): temporal
+    /// Phase 4-A (oQs-ZADC chroma Innovation C — Dragon Awakening): temporal
     /// column hue coherence LUT.
     ///
     /// `Some(lut)` enables a slow per-column hue drift: the shader reads
@@ -249,7 +249,7 @@ pub(crate) struct DrawCtx<'a> {
     /// for tests that assert the shader's no-op path).
     pub column_coherence_lut: Option<&'a [i32]>,
 
-    /// Phase 4-B (Chroma Dragon Innovation E — Dragon Awakening): subpixel
+    /// Phase 4-B (oQs-ZADC chroma Innovation E — Dragon Awakening): subpixel
     /// hue jitter amplitude.
     ///
     /// `Some(amp)` applies a per-cell RGB perturbation of `±amp` units
@@ -271,7 +271,7 @@ pub(crate) struct DrawCtx<'a> {
     /// for tests that assert the shader's no-op path).
     pub subpixel_jitter_amplitude: Option<u8>,
 
-    /// Phase 4-D (Chroma Dragon Innovation D — Dragon Awakening): head halo
+    /// Phase 4-D (oQs-ZADC chroma Innovation D — Dragon Awakening): head halo
     /// blend factor.
     ///
     /// `Some(factor)` blends the resolved Head cell color toward the scene
@@ -284,7 +284,7 @@ pub(crate) struct DrawCtx<'a> {
     /// tests that assert the shader's no-op path).
     pub head_halo_factor: Option<f32>,
 
-    /// Phase 5 (Chroma Dragon — perceptual L smoothing at palette
+    /// Phase 5 (oQs-ZADC chroma engine — perceptual L smoothing at palette
     /// transition wave).
     ///
     /// `Some(table)` is built once per frame in `rain.rs` when
@@ -311,7 +311,7 @@ impl DrawCtx<'_> {
             return false;
         }
         let idx = col as usize * self.lines as usize + line as usize;
-        // Cosmic Dragon egg #17: bounds-check + direct indexing.
+        // oQs-ZADC render egg #17: bounds-check + direct indexing.
         // BitSlice implements Index<usize> returning bool.
         idx < self.glitch_map.len() && self.glitch_map[idx]
     }
@@ -321,7 +321,7 @@ impl DrawCtx<'_> {
     /// which is safe — the LUT is rebuilt on every terminal resize.
     #[inline]
     pub(crate) fn edge_fade(&self, line: u16) -> f32 {
-        // Cosmic Dragon egg #13: direct indexing — edge_fade_lut is always sized to
+        // oQs-ZADC render egg #13: direct indexing — edge_fade_lut is always sized to
         // `lines` in spawn.rs, and callers pass line < lines (from droplet
         // iteration). The .get().copied().unwrap_or(1.0) was defensive but
         // adds Option alloc + unwrap_or branching.
@@ -357,7 +357,7 @@ impl DrawCtx<'_> {
         };
         // OPTIMIZED: use bitmask instead of modulo (CHAR_POOL_SIZE is power of 2)
         let idx = ((char_pool_idx as usize) + (line as usize)) & (CHAR_POOL_SIZE - 1);
-        // Cosmic Dragon egg #11 (revised): char_pool is always CHAR_POOL_SIZE (2048),
+        // oQs-ZADC render egg #11 (revised): char_pool is always CHAR_POOL_SIZE (2048),
         // but previous_char_pool may be smaller during transition. Use .get()
         // for safety when pool is smaller than CHAR_POOL_SIZE.
         if pool.len() >= CHAR_POOL_SIZE {

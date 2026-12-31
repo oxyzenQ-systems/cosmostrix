@@ -18,8 +18,8 @@
 #   - contains(r#"TAG="vX.Y.Z""#)       (README install tag)
 #   - "Engine (v[0-9])" / "Engine(v[0-9])"  (stale hardcoded engine version
 #     in user-facing strings — must use env!("CARGO_PKG_VERSION") instead)
-#   - "v[0-9]+ Cosmic Dragon" / "v[0-9]+ Dragon"  (hardcoded release-name
-#     version prefix in user-facing strings — the brand is "Cosmic Dragon"
+#   - "v[0-9]+ oQs-ZADC render engine" / "v[0-9]+ Dragon"  (hardcoded release-name
+#     version prefix in user-facing strings — the brand is "oQs-ZADC render engine"
 #     without a version prefix; the version comes from --version output)
 #
 # Correct pattern (allowed):
@@ -45,7 +45,7 @@ NC='\033[0m'
 # Each pattern matches the literal version-string form (not the env! form).
 #
 # Note: comments are stripped before matching, so historical references
-# in `// v15 Cosmic Dragon: ...` code comments are NOT flagged. Only
+# in `// v15 oQs-ZADC render engine: ...` code comments are NOT flagged. Only
 # patterns inside string literals (which reach the binary) are blocked.
 PATTERNS=(
 	'contains(r#"version = "[0-9]'
@@ -59,8 +59,8 @@ PATTERNS=(
 	# Allowed: format!("Engine (v{ver})", ver = env!("CARGO_PKG_VERSION"))
 	'Engine \(v[0-9]'
 	# Hardcoded release-name version prefix in user-facing strings.
-	# Catches: "v15 Cosmic Dragon", "v20 Dragon" — the brand is just
-	# "Cosmic Dragon" without a version prefix.
+	# Catches: "v15 oQs-ZADC render engine", "v20 Dragon" — the brand is just
+	# "oQs-ZADC render engine" without a version prefix.
 	'v[0-9]+ (Cosmic )?Dragon'
 )
 
@@ -69,7 +69,7 @@ FILES_CHECKED=0
 
 # Strip Rust line comments (// ...) and doc comments (//! ..., /// ...)
 # before matching. This ensures historical references in code comments
-# (e.g. `// v15 Cosmic Dragon: ...`) are NOT flagged — only patterns
+# (e.g. `// v15 oQs-ZADC render engine: ...`) are NOT flagged — only patterns
 # inside string literals (which actually reach the binary) are blocked.
 strip_rust_comments() {
 	local file="$1"

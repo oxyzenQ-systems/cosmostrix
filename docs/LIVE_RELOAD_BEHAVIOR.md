@@ -1324,7 +1324,7 @@ alone (a 10s cadence with the 30s default snapback does not drift every
 after exactly 10.0s. Owner's tuned harmony pair:
 `crystal-dragon-secs = 15s` + `ambient-snapback-secs = 10s` (now in
 `--help`, the config template, AMBIENT_SCHEDULER.md and
-CRYSTAL_DRAGON_ENGINE.md).
+OQS_ZADC_AMBIENT_ENGINE.md).
 
 ### Verification
 
@@ -1461,7 +1461,7 @@ wiring at six lines; the rationale lives in early_returns.rs.
 `set_palette`'s comment cited "rain.rs:923
 `!custom_palette_active && !ambient_palette_locked`" as the drift
 gate — a file that no longer exists after the engine split, and a
-gate the current code does not have. The Crystal Dragon drift
+gate the current code does not have. The oQs-ZADC ambient drift
 condition lives in `cloud/post_rain.rs` and deliberately does NOT
 check `custom_palette_active` (drift may replace a custom palette;
 ambient snapback reverts it). The comment now describes what the

@@ -109,7 +109,7 @@ impl Cloud {
         // 2026-09-14: this comment used to cite "rain.rs:923
         // `!custom_palette_active && !ambient_palette_locked`" — a file
         // and gate that no longer exist after the engine split). The
-        // Crystal Dragon drift condition lives in
+        // oQs-ZADC ambient drift condition lives in
         // `cloud/post_rain.rs` (`crystal_dragon && !drift_active &&
         // (!user_override_since_ambient || !ambient_schedule_active)`)
         // and deliberately does NOT check this flag: when the user
@@ -445,9 +445,9 @@ impl Cloud {
         self.semantic_invalidate = true;
     }
 
-    // ── Crystal Dragon Engine ──────────────────────────────────────────
+    // ── oQs-ZADC ambient engine ──────────────────────────────────────────
 
-    /// Tick the Crystal Dragon engine and maybe return a new color scheme.
+    /// Tick the oQs-ZADC ambient engine and maybe return a new color scheme.
     ///
     /// Polls the sensor (CPU or CLOCK) if the polling interval has elapsed,
     /// then probabilistically selects a new color theme from the temperature
@@ -480,7 +480,7 @@ impl Cloud {
     /// fired within ~100ms of the edit.
     ///
     /// The caller (rain.rs) applies the new scheme via `set_color_scheme`,
-    /// which triggers the 300 ms OKLab wave transition via Chroma Dragon.
+    /// which triggers the 300 ms OKLab wave transition via oQs-ZADC chroma engine.
     pub(crate) fn crystal_dragon_tick(&mut self, now: std::time::Instant) -> Option<ColorScheme> {
         use crate::crystal_dragon_engine::point_system::{calc_v1_select, calc_v2_select};
 
@@ -537,7 +537,7 @@ impl Cloud {
 
         let current_point = self.crystal_dragon_sensor.current_point();
 
-        // Dragon Engine v2: calc-v2 (pattern state machine with recency memory)
+        // oQs-ZADC ambient engine v2: calc-v2 (pattern state machine with recency memory)
         // is the default. It applies a recency penalty to recently-selected
         // themes, preventing A→B→A oscillation and producing more varied
         // drift. Falls back to calc-v1 if the control config selects it.

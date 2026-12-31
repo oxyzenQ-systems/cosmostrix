@@ -39,7 +39,7 @@
 //! render (scene, style, screen size, fps, density, charset,
 //! palette) are echoed on the header block, so a comparison is only
 //! meaningful between identical headers. Machine state that would
-//! break the contract is force-disabled here (Crystal Dragon ambient
+//! break the contract is force-disabled here (oQs-ZADC ambient
 //! polling reads the host CPU/clock).
 //!
 //! The overlay arming law (night-frontier-Z10): bench_mode stays SET
@@ -192,7 +192,7 @@ pub(crate) fn compute_replay(cfg: &CloudConfig) -> ReplayReport {
     cloud.enable_stuck_cell_sweep = false;
     // Silent arena — a replay log is a digest log, not a verbose dump.
     cloud.set_verbose(false);
-    // Crystal Dragon ambient polling reads host CPU/clock state — a
+    // oQs-ZADC ambient polling reads host CPU/clock state — a
     // machine-dependent palette would break the byte contract. Climate
     // drift (luminance/saturation/hue modulation inside the render
     // path) still runs: it is seeded from the fixed launch RNG.

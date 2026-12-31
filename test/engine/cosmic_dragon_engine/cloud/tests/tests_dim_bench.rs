@@ -88,7 +88,7 @@ fn reset_bench_allows_benchmark_dimensions() {
 // ── PERF-1-Supreme bench cosmetics gate lock tests ────────────────────────────────────
 //
 // Owner directive: benchmark mode measures the critical path only
-// (rain + 3 dragon engines). Cinematic cosmetics — CRT vignette and
+// (rain + 3 oQs-ZADC engines). Cinematic cosmetics — CRT vignette and
 // emergent storytelling moments — must never run during measurement
 // frames. These tests lock the two rain.rs gates so a future refactor
 // cannot silently reintroduce the cosmetic workload into bench runs.

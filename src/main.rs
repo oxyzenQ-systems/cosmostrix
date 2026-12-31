@@ -20,7 +20,7 @@
 //!   cursor optimization.
 //! - Droplet (`droplet.rs`): Individual stream physics — gravity acceleration,
 //!   velocity turbulence, head bloom, and phosphor afterglow.
-//! - Chroma Dragon (`chroma/`): The coloring engine — palette construction,
+//! - oQs-ZADC chroma engine (`chroma/`): The coloring engine — palette construction,
 //!   OKLab gradients, palette-relative brightness floor, and the shader pipeline
 //!   that decides what color each cell becomes. (Phase 1 relocated the
 //!   pre-existing `palette.rs` and `central_colors.rs` into `chroma/`.)
@@ -71,7 +71,7 @@ pub(crate) use cli::canonicalize::canonicalize_runtime_args;
 // `crate::ux::` call sites resolve unchanged.
 pub(crate) use cli::ux;
 
-// Group: Engine subsystem — three dragon engines under src/engine/
+// Group: Engine subsystem — three oQs-ZADC engines under src/engine/
 mod engine;
 pub use engine::chroma_dragon_engine::catalog;
 pub use engine::chroma_dragon_engine::palette;
@@ -100,18 +100,18 @@ mod central_control_rains;
 mod clock;
 pub(crate) use clock::posix_time;
 
-// Group: Cosmic Dragon rendering engine (cloud/frame/runtime/terminal)
+// Group: oQs-ZADC render engine rendering engine (cloud/frame/runtime/terminal)
 // — moved under src/engine/ (v60 Z-master-1X)
 pub(crate) use cloud::{brightness_factors, cinematic};
 
-// Group: Cosmic Dragon incubator (experimental / concluded work)
+// Group: oQs-ZADC render incubator (experimental / concluded work)
 mod cosmic_dragon_incubator;
 
 // Group: Config subsystem (config.rs, live_config.rs, config_hints)
 mod config;
 pub(crate) use config::*;
 
-// Group: Crystal Dragon ambient intelligence engine
+// Group: oQs-ZADC ambient intelligence engine
 // — moved under src/engine/ (v60 Z-master-1X)
 
 // Group: Diagnostics subsystem (diagnostics.rs → mod.rs, alloc_trace.rs, info.rs, humanize.rs)
@@ -336,7 +336,7 @@ fn main() -> std::io::Result<()> {
         args.scene = Some("monolith".to_string());
     }
 
-    // v50-beta.3: Power Dragon defaults to true (protection enabled) when
+    // v50-beta.3: oQs-ZADC power engine defaults to true (protection enabled) when
     // neither CLI nor config provides a value. config_apply sets
     // args.power_dragon = Some(...) when either source is explicit.
     if args.power_dragon.is_none() {

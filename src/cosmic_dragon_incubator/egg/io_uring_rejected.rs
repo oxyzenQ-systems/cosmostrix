@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Cosmic Dragon Egg: `write()` syscall overhead bench (io_uring rejected).
+//! oQs-ZADC render engine Egg: `write()` syscall overhead bench (io_uring rejected).
 //!
 //! This is a `cargo test`-only benchmark measuring the cost of the `write()`
 //! syscall that cosmostrix uses today, then computing what io_uring would
@@ -88,7 +88,7 @@ mod tests {
         let elapsed = start.elapsed();
         let per_call_ns = elapsed.as_nanos() as f64 / n as f64;
 
-        eprintln!("=== Cosmic Dragon Egg: write() syscall overhead ===");
+        eprintln!("=== oQs-ZADC render engine Egg: write() syscall overhead ===");
         eprintln!("  {} writes in {:.3?}", n, elapsed);
         eprintln!(
             "  per call: {:.0} ns = {:.3} µs",
@@ -132,7 +132,7 @@ mod tests {
         let io_uring_cost_ns = 100.0; // literature value for submission
         let savings_per_write_ns = write_cost_ns - io_uring_cost_ns;
 
-        eprintln!("=== Cosmic Dragon Egg: theoretical io_uring savings ===");
+        eprintln!("=== oQs-ZADC render engine Egg: theoretical io_uring savings ===");
         eprintln!("  write() cost: {:.0} ns/call", write_cost_ns);
         eprintln!("  io_uring submit cost: {:.0} ns/call", io_uring_cost_ns);
         eprintln!("  savings per write: {:.0} ns", savings_per_write_ns);

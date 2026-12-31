@@ -382,10 +382,10 @@ pub(crate) fn detect() -> TerminalCaps {
 /// that is truecolor-native by construction (see
 /// `hosts::TRUECOLOR_TERM_HINTS` for the table and its rationale).
 ///
-/// Purpose: recover the Chroma Dragon pipeline in sessions where the
+/// Purpose: recover the oQs-ZADC chroma engine pipeline in sessions where the
 /// `COLORTERM=truecolor` advertisement was stripped in transit (SSH
 /// without `SendEnv COLORTERM`, `sudo -s`, terminal versions that never
-/// set it). The owner directive is "chroma dragon first -> fallback
+/// set it). The owner directive is "oQs-ZADC chroma first -> fallback
 /// legacy rgb/srgb" — a truecolor-native terminal must not silently
 /// fall back to the legacy 16-color path just because the env var was
 /// lost on the way in.

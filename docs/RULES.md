@@ -137,7 +137,7 @@ artifacts stay excluded (frozen/generated); the two data exemptions
 above carry over unchanged.
 
 History: pre-beta.2 the runtime warning prefix, bench status marks
-(check BETTER / cross WORSE), the Chroma Dragon lock-inventory banner,
+(check BETTER / cross WORSE), the oQs-ZADC chroma lock-inventory banner,
 `build.sh` log badges, and one Python stress-test report all carried
 icons — inconsistent with the terminals-first contract. All converted
 in v80.0.0-beta.2.
@@ -166,11 +166,11 @@ assert!(include_str!("../Cargo.toml").contains(&format!("version = \"{}\"", CURR
 
 **Enforcement**: `scripts/gates/check-version-anti-patterns.sh` (run by `build.sh check-all`) scans `src/**/*.rs` for forbidden patterns and fails the build if detected: `contains("version = \"X.Y.Z\"")`, `contains("pkgver=X.Y.Z")`, `contains(r#"TAG="vX.Y.Z""#)`. If a future test genuinely needs the current package version, use `env!("CARGO_PKG_VERSION")` — never hardcode the literal string.
 
-## Cosmic Dragon Architecture
+## oQs-ZADC architecture
 
 ### Atmosphere Engine (REMOVED 2026-08-05)
 
-Fully eliminated at commit `07b44b5` (Dragon Hunt v2 Phase 6 Tier E item 31). All `src/atmosphere_*.rs` source files, `--atmosphere-mode` / `--atmosphere-regime` CLI options, `atmosphere-mode` / `atmosphere-regime` / `adaptive-custom.*` config keys, and `atmosphere-*` scene-custom presets have been removed. Historical reference: `docs/archive/specs/ATMOSPHERE_ENGINE.md` (design spec), `docs/archive/specs/CINEMATIC_BREATHING.md` (vocabulary spec), `docs/archive/audits/ATMOSPHERE_SUBSYSTEM_ARCHIVAL.md` (full elimination record). Subsystems still sharing the "atmosphere" name but NOT deleted (separate subsystems): `src/engine/chroma_dragon_engine/post/climate/mod.rs` (Chroma Dragon post-FX shader), the autonomous atmospheric evolution pass in `src/engine/cosmic_dragon_engine/cloud/ecosystem.rs` (cloud drift/gust events).
+Fully eliminated at commit `07b44b5` (Dragon Hunt v2 Phase 6 Tier E item 31). All `src/atmosphere_*.rs` source files, `--atmosphere-mode` / `--atmosphere-regime` CLI options, `atmosphere-mode` / `atmosphere-regime` / `adaptive-custom.*` config keys, and `atmosphere-*` scene-custom presets have been removed. Historical reference: `docs/archive/specs/ATMOSPHERE_ENGINE.md` (design spec), `docs/archive/specs/CINEMATIC_BREATHING.md` (vocabulary spec), `docs/archive/audits/ATMOSPHERE_SUBSYSTEM_ARCHIVAL.md` (full elimination record). Subsystems still sharing the "atmosphere" name but NOT deleted (separate subsystems): `src/engine/chroma_dragon_engine/post/climate/mod.rs` (oQs-ZADC chroma engine post-FX shader), the autonomous atmospheric evolution pass in `src/engine/cosmic_dragon_engine/cloud/ecosystem.rs` (cloud drift/gust events).
 
 ### Live Config Reload + Config Validation
 

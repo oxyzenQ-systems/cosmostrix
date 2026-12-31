@@ -150,16 +150,16 @@ The doctor (and `cosmostrix -v`) disclose the resolved color pipeline
 
 Color mode resolution chain (first match wins):
 
-1. `COLORTERM=truecolor` (or `24bit`) → 24-bit truecolor → chroma dragon.
+1. `COLORTERM=truecolor` (or `24bit`) → 24-bit truecolor → oQs-ZADC chroma.
 2. `TERM=dumb` → mono → legacy.
 3. `TERM` contains `-truecolor` or ends with `-direct` (e.g. `xterm-direct`)
-   → truecolor → chroma dragon.
+   → truecolor → oQs-ZADC chroma.
 4. `TERM` names a truecolor-native terminal — `alacritty`, `xterm-kitty`,
    `xterm-ghostty`, `wezterm`, `foot`, `contour` (case-insensitive substring;
-   NIGHT-research-1) → truecolor → chroma dragon. This covers SSH sessions
+   NIGHT-research-1) → truecolor → oQs-ZADC chroma. This covers SSH sessions
    and `sudo -s` where `COLORTERM` is stripped in transit: those terminals
    are truecolor by construction, so the chroma engine stays active
-   (owner directive: chroma dragon first → fallback legacy).
+   (owner directive: oQs-ZADC chroma first → fallback legacy).
 5. `TERM` contains `256color` → 256-color → legacy sRGB fallback.
 6. Anything else — plain `xterm`, `screen`, `st`, unknown or unset `TERM`,
    the raw Linux console — → 16-color → legacy fallback (conservative
@@ -242,7 +242,7 @@ match the local terminal. When the remote side cannot see `COLORTERM` (the
 default unless `SendEnv COLORTERM` / `AcceptEnv COLORTERM` is configured),
 cosmostrix still resolves truecolor from a truecolor-native remote `TERM`
 (`alacritty`, `xterm-kitty`, `xterm-ghostty`, `wezterm`, `foot`, `contour`
-— NIGHT-research-1), so the chroma dragon pipeline survives the hop. For
+— NIGHT-research-1), so the oQs-ZADC chroma pipeline survives the hop. For
 every other TERM, forward `COLORTERM` or pass `--color-mode 24` once. For
 headless environments, prefer:
 

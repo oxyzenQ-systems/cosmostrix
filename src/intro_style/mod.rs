@@ -327,7 +327,7 @@ pub(crate) fn lerp(a: f32, b: f32, t: f32) -> f32 {
 
 /// Linear interpolation between two RGB triples.
 ///
-/// Routes through the Chroma Dragon OKLab perceptual blend pipeline
+/// Routes through the oQs-ZADC chroma OKLab perceptual blend pipeline
 /// (`gradient::oklab_blend_rgb`) so the intro animation's color
 /// transitions are perceptually uniform — same as the rain palette
 /// gradients. This ensures the cinematic intro dissolves seamlessly
@@ -343,7 +343,7 @@ pub(crate) fn lerp(a: f32, b: f32, t: f32) -> f32 {
 /// opposing-hue transitions.
 ///
 /// Owner mandate: every color-processing site must route through the
-/// chroma dragon pipeline (primary), with legacy fallback for non-
+/// oQs-ZADC chroma pipeline (primary), with legacy fallback for non-
 /// TrueColor terminals. The intro animation is the first thing the user
 /// sees — its colors should be indistinguishable from the rain color
 /// that follows, so the cinematic intro dissolves seamlessly into the

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon — Tuning Constants
+//! # oQs-ZADC chroma engine — Tuning Constants
 //!
 //! Phase 4 (Dragon Awakening) activates shader innovations that were
 //! plumbed into `chroma::shaders::base::resolve_cell_color` during Phase 3
@@ -43,11 +43,11 @@
 //!
 //! ## Why a separate module?
 //!
-//! These constants are Chroma Dragon-specific — they tune the coloring
+//! These constants are oQs-ZADC chroma-specific — they tune the coloring
 //! engine, not the rendering engine or the cloud simulation. Keeping them
 //! in `src/constants.rs` pushed that file over the 800-LOC cap (1480 +
 //! 51 = 1531). Moving them here keeps each file under the cap and groups
-//! all chroma tuning in one auditable place. Future Chroma Dragon
+//! all chroma tuning in one auditable place. Future oQs-ZADC chroma engine
 //! innovations should add their tuning constants here too.
 
 /// Phase 4-A: angular frequency (rad/s) of the temporal column hue

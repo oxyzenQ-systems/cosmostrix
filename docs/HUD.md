@@ -60,8 +60,8 @@ each line means without reading the full reference below.
 | 10  | `clr:`      | string (Debug) | **Color scheme** — active scheme name via Debug format (e.g. `NeonGreen`, `FancyDiamond`), or the custom palette name. v80.0.0-beta.2: the name follows the palette on every activation path (startup `--colors-custom`, config `color = <custom>`, scene-custom `colors-custom`, ambient fire, live-reload rebuild) — the Cloud tracks it, not just the startup config. Confirms `c`/`C` cycle. |
 | 11  | `sped:`     | chars/sec (1dp) | **Speed** — chars-per-second. User adjusts via `Up`/`Down`. Confirms the actual sanitized value (matches `--speed`). |
 | 12  | `dsty:`     | multiplier (2dp) | **Density** — droplet density multiplier. User adjusts via `[`/`]`. Label is `dsty` (NOT `den`) per owner mandate. v80.0.0-beta.1: DYNAMIC when `prdr:` is on — shows the banded throttle target (dead zone below 5% pressure = the configured density; low 0.84-0.70 / medium 0.70-0.50 / high 0.50-0.10; the configured density is the ceiling). STATIC (fixed configured density) when `prdr:` is off. |
-| 13  | `prdr:`     | on/off         | **Power Dragon** — live power-management state (throttle + idle FPS reduction). Reflects config live-reload. |
-| 14  | `crdr:`     | on/off         | **Crystal Dragon** — live ambient palette-drift state. Reflects config live-reload. |
+| 13  | `prdr:`     | on/off         | **oQs-ZADC power engine** — live power-management state (throttle + idle FPS reduction). Reflects config live-reload. |
+| 14  | `crdr:`     | on/off         | **oQs-ZADC ambient engine** — live ambient palette-drift state. Reflects config live-reload. |
 | 15  | `ambt:`     | on/off         | **Ambient scheduler** — whether `config.toml` ambient time-window entries are active. |
 | 16  | `glth:`     | level          | **Glitch level** — none / subtle / default / intense (from `--glitch-level`). |
 | 17  | `ctun:`     | state          | **Color tuning** — `default` (all factors 1.0) or `custom` (any `--color-tune-*` factor differs). |
@@ -489,10 +489,10 @@ were the brightest at the TOP. The owner explicitly flagged the inversion:
 "rain tail is dim head is white" — the bright head must lead at the
 bottom, matching a real falling rain stream.
 
-### Chroma dragon border (v80.0.0-beta.1, owner mandate 2026-09-02)
+### oQs-ZADC chroma border (v80.0.0-beta.1, owner mandate 2026-09-02)
 
-The HUD draws an L-shape chroma dragon border on the right + bottom
-edges of the HUD area, using the same chroma dragon palette integration
+The HUD draws an L-shape oQs-ZADC chroma border on the right + bottom
+edges of the HUD area, using the same oQs-ZADC chroma palette integration
 as the message border (`-mb` / `--message-border`, see
 `cloud/message_draw.rs` BC-01..05). Same simple function as the message
 border, different position: the message border is a full rectangle

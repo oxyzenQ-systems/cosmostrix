@@ -164,7 +164,7 @@ pub(crate) fn run_self_healer(
             }
         }
         SelfHealAction::PreemptiveThrottle => {
-            // Dragon Engine v2: predictive throttle — pressure is rising
+            // oQs-ZADC ambient engine v2: predictive throttle — pressure is rising
             // rapidly but hasn't hit the reactive downgrade threshold yet.
             // Activate aggressive_throttle early to smooth the spike before
             // it causes frame drops. Same flag as DowngradeScene but lighter

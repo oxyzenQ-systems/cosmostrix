@@ -35,8 +35,8 @@ pub(super) const XTERMJS_HOSTS: &[&str] = &[
 /// can be lost in transit: SSH without `SendEnv COLORTERM`, `sudo -s`,
 /// terminal versions that never set it, or a misconfigured multiplexer.
 /// When `TERM` contains one of these names, cosmostrix resolves
-/// `ColorMode::TrueColor` directly so the Chroma Dragon engine stays
-/// active (owner directive: "all color -> chroma dragon first ->
+/// `ColorMode::TrueColor` directly so the oQs-ZADC chroma engine stays
+/// active (owner directive: "all color -> oQs-ZADC chroma first ->
 /// fallback legacy rgb/srgb" — the fallback is for terminals that CANNOT
 /// represent truecolor, not for sessions whose env advertisement was
 /// stripped on the way in).

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon — Post-processing Shaders
+//! # oQs-ZADC chroma engine — Post-processing Shaders
 //!
 //! Pure functions that operate on the resolved cell color AFTER the base
 //! shader (`chroma::shaders::base::resolve_cell_color`) has picked a

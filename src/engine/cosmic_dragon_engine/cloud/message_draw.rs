@@ -6,7 +6,7 @@
 //!
 //! Owns `Cloud::draw_message()` — the cinematic message overlay
 //! renderer with progressive text reveal, clockwise border gradient
-//! (BC-01..05 chroma dragon), the border-touch pulse halo, and Z-5
+//! (BC-01..05 oQs-ZADC chroma), the border-touch pulse halo, and Z-5
 //! zero-alloc scratch buffers.
 //!
 //! v80.0.0-beta.2 msg-fill-style: the text reveal is style-driven (see
@@ -43,7 +43,7 @@ use super::palette_blend::interpolate_palette_color;
 impl super::Cloud {
     pub(crate) fn draw_message(&mut self, frame: &mut Frame, now: Instant) {
         let bg = self.palette.bg;
-        // BC-01..05 (border chroma dragon): per-cell gradient sweeping the
+        // BC-01..05 (border oQs-ZADC chroma): per-cell gradient sweeping the
         // active palette's chroma colors clockwise around the message box.
         // `palette.colors` IS the chroma gradient output (OKLab polar
         // interpolation applied at build time). On 'c'/'C' the gradient pops
@@ -155,14 +155,14 @@ impl super::Cloud {
         // which produced discrete palette-stop blocks with visible "gaps"
         // between transitions (e.g. white→red jumped from a white block to
         // a red block with no in-between). The owner explicitly flagged:
-        // "border message color was already using chroma dragon but owner
+        // "border message color was already using oQs-ZADC chroma but owner
         // still sees gap color between transition like white+red should be
-        // smooth gradient like rain color using chroma dragon white+semi
+        // smooth gradient like rain color using oQs-ZADC chroma white+semi
         // red+red". The new implementation linearly interpolates between
         // palette[pos] and palette[pos+1] using the fractional remainder
         // `frac` (linear sRGB blend via `chroma::legacy::blend_toward_rgb`),
         // so adjacent border cells get smoothly-varying interpolated colors
-        // — matching the rain color's per-cell chroma dragon sweep.
+        // — matching the rain color's per-cell oQs-ZADC chroma sweep.
         //
         // On 'c'/'C' keypress the gradient pops to the new palette
         // instantly (UI overlay semantics, no wave); the interpolation is
@@ -182,13 +182,13 @@ impl super::Cloud {
             //
             // ## Design Invariants (LTS guarantees)
             // 1. Bottom corners (╰╯) ALWAYS use bright anchor → visual anchoring
-            // 2. Top corners (╭╮) follow natural gradient → chroma dragon flow
+            // 2. Top corners (╭╮) follow natural gradient → oQs-ZADC chroma flow
             // 3. Triangle wave ensures no sharp color gaps on left/right borders
             // 4. All t-values clamped to [0.0, 1.0] → safe interpolation
             //
             // ## Owner Requirements (preserved across versions)
             // - "Bottom corners white head must perfectly enter round corners"
-            // - "Top-left should be dark per chroma dragon gradient"
+            // - "Top-left should be dark per oQs-ZADC chroma gradient"
             // - No lone bright heads at top corners
             //
             // ## Performance Notes
@@ -475,7 +475,7 @@ impl super::Cloud {
                 }
             } else if is_visible_border {
                 // BC-02: border cell uses the per-cell gradient color
-                // (chroma dragon gradient sweeping clockwise around the box).
+                // (oQs-ZADC chroma gradient sweeping clockwise around the box).
                 // Falls back to content_fg (head color) if palette has no
                 // colors (Mono mode) or the gradient wasn't populated.
                 //

@@ -168,7 +168,7 @@ while watching the rain.
 config, live-reload — v80.0.0-alpha.1). The drift-cycle self-reset
 follows the configured cadence; verbose, `--doctor`, `--testconf`,
 the template config, and the post-exit final state all disclose the
-effective value. See `docs/CRYSTAL_DRAGON_ENGINE.md` §3
+effective value. See `docs/OQS_ZADC_AMBIENT_ENGINE.md` §3
 "`crystal-dragon-secs` — the harmony knob".
 
 **Status**: Implemented (v80.0.0-alpha.1; dwell floor amended by

@@ -26,7 +26,7 @@ intro disabled, no input, release shape):
     0 sleeps, 0 sched_yields       (the render thread must never nanosleep
                                     or burn yield loops between frames)
     0 reads on the tty input fd    (no input events in the leg; every in-window
-                                    read is the Power Dragon's /proc telemetry,
+                                    read is the oQs-ZADC power engine's /proc telemetry,
                                     counted informationally at its named cadence)
 
   auxiliary threads (named, not criminalized - the OS-mandatory
@@ -531,7 +531,7 @@ def ledger(events: list[dict], problems: list[str], args: argparse.Namespace) ->
     ok = ok and ok_s
 
     # 6. The input floor: zero reads on the tty input fd inside the
-    # window; every other read is the Power Dragon's /proc telemetry,
+    # window; every other read is the oQs-ZADC power engine's /proc telemetry,
     # counted informationally at its named cadence.
     input_reads = 0
     telemetry = 0

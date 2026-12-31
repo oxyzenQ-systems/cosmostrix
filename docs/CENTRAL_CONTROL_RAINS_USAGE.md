@@ -80,7 +80,7 @@ tweaked without rebuilding the binary.
 | Bold mode | `--bold <0\|1\|2>` | `bold = 1` | Bold glyph style (0=off, 1=random, 2=all) |
 | Shading mode | `--shading-mode <0\|1>` | `shading-mode = 1` | Shading (0=random, 1=cinematic) |
 | Color mode | `--color-mode <0\|16\|256\|24>` | (CLI only) | Force color depth (auto-detected by default) |
-| Crystal Dragon | `--crystal-dragon` | `crystal-dragon = true` | Ambient palette drift from system state (off by default) |
+| oQs-ZADC ambient engine | `--crystal-dragon` | `crystal-dragon = true` | Ambient palette drift from system state (off by default) |
 | Intro type | `--intro <logo\|cosmic\|none>` | `intro = "logo"` | Cinematic intro sequence |
 | Scene custom | (toml only) | `scene-custom.<name>.<field>` | Custom scene preset |
 | Colors custom | (toml only) | `colors-custom.<name>.<bg\|rain>` | Custom color palette |
@@ -287,8 +287,8 @@ emergent moments, gusts, atmosphere ticks.
 | `COLOR_CLIMATE_DRIFT_RATE` | f32 | 0.008 | Luminance climate drift speed. |
 | `COLOR_SATURATION_DRIFT_RATE` | f32 | 0.005 | Saturation climate drift speed. |
 | `COLOR_HUE_DRIFT_RATE` | f32 | 0.015 | Hue climate drift speed. |
-| `CRYSTAL_DRAGON_DRIFT_CHANCE` | f32 | 1.0 | Crystal Dragon drift chance per tick (1.0 = drift every tick; pacing comes from `CRYSTAL_DRAGON_MIN_DWELL_SECS`). |
-| `CRYSTAL_DRAGON_POLLING_SECS` | f32 | 60.0 | Crystal Dragon sensor polling interval. |
+| `CRYSTAL_DRAGON_DRIFT_CHANCE` | f32 | 1.0 | oQs-ZADC ambient drift chance per tick (1.0 = drift every tick; pacing comes from `CRYSTAL_DRAGON_MIN_DWELL_SECS`). |
+| `CRYSTAL_DRAGON_POLLING_SECS` | f32 | 60.0 | oQs-ZADC ambient engine sensor polling interval. |
 | `EMERGENT_MOMENT_CHANCE` | f32 | 0.08 | Chance per storytelling tick of an emergent moment. |
 | `EMERGENT_MOMENT_DURATION_SECS` | f32 | 8.0 | How long an emergent moment lasts. |
 | `EMERGENT_MAX_MOMENTS` | usize | 1 | Max simultaneous emergent moments. |

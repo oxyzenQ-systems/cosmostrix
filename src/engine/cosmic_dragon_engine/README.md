@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Cosmic Dragon Engine
+# oQs-ZADC render engine
 
-The Cosmic Dragon Diff-Based Rendering Engine — the simulation core of
+The oQs-ZADC render engine (diff-based) — the simulation core of
 cosmostrix. Audited at peak (commit `69af079`, 2026-08-19) and held at
 Long-Term Support quality by the CI invariant suites: any change to this
 directory must keep `cargo test` green, including the engine lock suites

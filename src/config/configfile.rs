@@ -54,13 +54,13 @@ pub(crate) const USER_CONFIG_KEYS: &[&str] = &[
     "shading-mode",
     "color-bg",
     "crystal-dragon",
-    // v80.0.0-alpha.1: Crystal Dragon poll interval (seconds). Float
+    // v80.0.0-alpha.1: oQs-ZADC ambient engine poll interval (seconds). Float
     // in [0.0, 86400.0], default 60.0. CLI --crystal-dragon-secs wins
     // over this key. The harmony twin of ambient-snapback-secs — tune
     // both so snapback < polling for a clean drift cycle (see
-    // docs/CRYSTAL_DRAGON_ENGINE.md and docs/AMBIENT_SCHEDULER.md).
+    // docs/OQS_ZADC_AMBIENT_ENGINE.md and docs/AMBIENT_SCHEDULER.md).
     "crystal-dragon-secs",
-    // v50: Power Dragon toggle. When false, disables aggressive_throttle
+    // v50: oQs-ZADC power toggle. When false, disables aggressive_throttle
     // and idle FPS reduction — rain stays at user-configured density/speed
     // regardless of CPU pressure. Default: true.
     "power-dragon",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon Lock — INV-22 (night-frontier-Z5b, the afterglow
+//! # oQs-ZADC chroma lock — INV-22 (night-frontier-Z5b, the afterglow
 //! temporal colorimetry law)
 //!
 //! Z4a (INV-20/21) pinned the SPATIAL colorimetry: the palette

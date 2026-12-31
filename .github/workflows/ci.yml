@@ -168,7 +168,7 @@ jobs:
       # toolchain, so the MSRV contract here is: the full test tree
       # (src/** + test/** mirror) compiles on the MSRV toolchain, plus
       # the engine invariant lock suites (~175 tests, the `lock_`
-      # prefix families across all three dragon engines) run as the
+      # prefix families across all three oQs-ZADC engines) run as the
       # runtime smoke. The complete suite runs exactly once, on the
       # stable build_test job.
       - name: Tests (MSRV compile + invariant lock-suite smoke)

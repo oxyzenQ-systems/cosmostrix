@@ -143,14 +143,14 @@ smoothstep blend window:
 
 > "use instant switch for the blend window"
 
-### Interaction with Crystal Dragon (harmony state machine — masterclass)
+### Interaction with oQs-ZADC ambient engine (harmony state machine — masterclass)
 
-When Crystal Dragon is enabled (`crystal-dragon = true` in config or
+When oQs-ZADC ambient engine is enabled (`crystal-dragon = true` in config or
 `--crystal-dragon` on CLI), it periodically drifts the color palette
 based on system state (CPU load / clock).
 
 **v50.0.0-beta.7 masterclass state machine**: when both ambient AND
-Crystal Dragon are enabled, the two systems cooperate with a
+oQs-ZADC ambient engine are enabled, the two systems cooperate with a
 **deterministic rhythm** via an internal state machine (no new config
 keys — only `ambient-snapback-secs` which already exists).
 
@@ -164,7 +164,7 @@ keys — only `ambient-snapback-secs` which already exists).
 - `drift_active == false` (no drift currently visible)
 - `user_override_since_ambient == false` **OR** `ambient_schedule_active == false`
 
-The last condition is the Z-master-1X fix (commit `c12580a`): `user_override_since_ambient` is forced to `true` at startup by `event_loop_setup.rs` (coredump fix, commit `2b0e28b`) and is only cleared by an ambient fire. When the ambient schedule is empty, no ambient fire ever happens, so the flag would otherwise stay `true` forever and permanently block crystal dragon drift. `ambient_schedule_active` is the authoritative signal — when false, the user-override check is skipped entirely.
+The last condition is the Z-master-1X fix (commit `c12580a`): `user_override_since_ambient` is forced to `true` at startup by `event_loop_setup.rs` (coredump fix, commit `2b0e28b`) and is only cleared by an ambient fire. When the ambient schedule is empty, no ambient fire ever happens, so the flag would otherwise stay `true` forever and permanently block oQs-ZADC ambient drift. `ambient_schedule_active` is the authoritative signal — when false, the user-override check is skipped entirely.
 
 When drift fires: sets `drift_active = true`, `drift_start = now`,
 changes the palette, sets `user_override_since_ambient = true`.

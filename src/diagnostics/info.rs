@@ -123,11 +123,12 @@ pub(crate) fn version_report() -> String {
     };
 
     let header = format!("cosmostrix: v{version}\n{description}");
-    // Engine line declares the architecture so users immediately see this
-    // is The Cosmic Dragon Diff-Based Rendering Engine, not a generic
+    // Engine line declares the architecture and engine name so users
+    // immediately see this is oQs-ZADC (the diff-based render engine, the
+    // chroma engine and the ambient engine under one name), not a generic
     // Matrix clone. Kept on its own line so it's easy to grep from scripts
     // (`cosmostrix -V | grep Engine`).
-    let engine_line = "Engine: The Cosmic Dragon Diff-Based Rendering Engine";
+    let engine_line = "Engine: oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)";
     let body = format!(
         "{engine_line}\n\
          {build_line}\n\
@@ -168,8 +169,8 @@ pub(crate) fn version_report() -> String {
 /// against its source (`central_control_rains/parallax.rs`, living_rain
 /// symbol names, engine folder paths), the stale chroma phase-history
 /// block was cut (the engine README owns that detail), and the missing
-/// Crystal Dragon section was added so the three-engine architecture
-/// matches `docs/THREE_DRAGON_ENGINES.md`. Numbers cite their source
+/// oQs-ZADC ambient engine section was added so the three-engine architecture
+/// matches `docs/OQS_ZADC_ENGINES.md`. Numbers cite their source
 /// location so future audits can re-verify mechanically.
 /// Version info is NOT included here (duplicate versioning): the
 /// user gets the version from `--version` / `-V`, the single source
@@ -178,16 +179,16 @@ pub(crate) fn version_report() -> String {
 pub(crate) fn docs_report() -> String {
     format!(
         "\
-COSMOSTRIX — The Cosmic Dragon Diff-Based Rendering Engine
+COSMOSTRIX — The oQs-ZADC render engine (diff-based)
 ==========================================================
 
 cosmostrix is not a Matrix clone. It is a novel diff-based terminal
 renderer that emits only the cells which change between frames,
-paired with three cooperating dragon engines: the Cosmic Dragon
-(simulation + diff render loop), the Chroma Dragon (every color
-decision), and the Crystal Dragon (ambient intelligence — palette
+paired with three cooperating oQs-ZADC engines: the oQs-ZADC render engine
+(simulation + diff render loop), the oQs-ZADC chroma engine (every color
+decision), and the oQs-ZADC ambient engine (ambient intelligence — palette
 drift + time-of-day scenes). Full detail lives in
-`docs/THREE_DRAGON_ENGINES.md` and `docs/RENDER_ENGINE.md`.
+`docs/OQS_ZADC_ENGINES.md` and `docs/RENDER_ENGINE.md`.
 
 1. Diff-based cell renderer  (src/engine/cosmic_dragon_engine/terminal/, frame.rs)
 -------------------------------------------------------------
@@ -253,10 +254,10 @@ decay (`GustState`). Gusts break the visual monotony of
 constant-velocity rain without per-column physics and are disabled
 in benchmark mode for reproducibility.
 
-5. Chroma Dragon coloring engine  (src/engine/chroma_dragon_engine/)
+5. oQs-ZADC chroma engine  (src/engine/chroma_dragon_engine/)
 -----------------------------------------------
 
-The coloring counterpart to the Cosmic Dragon: it owns every
+The coloring counterpart to the oQs-ZADC render engine: it owns every
 decision about *what color a cell becomes*.
 
   palette    Palette struct, build_palette(), gradient + blend helpers,
@@ -277,7 +278,7 @@ accuracy, ...). The phase history and the full invariant list live
 in `src/engine/chroma_dragon_engine/README.md` — not repeated here
 (NIGHT-docs-audit: single source of truth, no drifting copies).
 
-6. Crystal Dragon ambient engine  (src/engine/crystal_dragon_engine/)
+6. oQs-ZADC ambient engine  (src/engine/crystal_dragon_engine/)
 --------------------------------------------------
 
 The ambient intelligence engine, two subsystems in harmony:
@@ -323,7 +324,7 @@ DESIGN CONSTRAINTS
   - No unsafe in the renderer hot path.
   - Cross-platform: Linux, macOS, Windows, Android (Termux), FreeBSD.
 
-cosmostrix is powered by The Cosmic Dragon Diff-Based Rendering
+cosmostrix is powered by The oQs-ZADC diff-based render
 Engine — a serious diff-based renderer. It is designed
 for cinematic art, not for toys. By principle, it will never support
 emoji or wide characters (CJK fullwidth, zero-width combining marks),
@@ -453,8 +454,7 @@ mod tests {
         // YEARLESS identity — the year belongs in front (the Copyright
         // line's range), never behind the handle.
         assert!(
-            report
-                .contains("Signature: Cosmic Dragon — Official Build by rezky_nightky (oxyzenQ)\n"),
+            report.contains("Signature: oQs-ZADC — Official Build by rezky_nightky (oxyzenQ)\n"),
             "Signature line must materialize the yearless identity. Report:\n{report}"
         );
         assert!(
@@ -560,16 +560,16 @@ mod tests {
 
     #[test]
     fn version_report_declares_engine_line() {
-        // The Engine: line declares the Cosmic Dragon diff-based rendering
-        // architecture so users immediately see this is not a Matrix
+        // The Engine: line declares the oQs-ZADC architecture and engine
+        // name (with its expansion) so users immediately see this is not a Matrix
         // clone. It must appear on its own line, between the description
         // header and the Build: line, so it's easy to grep from scripts.
         // The Engine line must NOT hardcode a version number — the version
         // is already shown on the `cosmostrix: v{VERSION}` line above.
         let report = version_report();
         assert!(
-            report.contains("Engine: The Cosmic Dragon Diff-Based Rendering Engine"),
-            "version_report must declare the Cosmic Dragon engine line. Full report:\n{report}"
+            report.contains("Engine: oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)"),
+            "version_report must declare the oQs-ZADC engine line. Full report:\n{report}"
         );
         // Sanity: the Engine line appears before the Build line so users
         // see the architecture declaration first.
@@ -602,7 +602,7 @@ mod tests {
         let report = docs_report();
         let first_line = report.lines().next().unwrap_or("");
         assert!(
-            first_line.contains("The Cosmic Dragon Diff-Based Rendering Engine"),
+            first_line.contains("The oQs-ZADC render engine (diff-based)"),
             "docs_report first line must contain the engine name: {first_line}"
         );
         // The header must NOT contain a version number — no "(v25)",
@@ -642,18 +642,18 @@ mod tests {
     }
 
     /// NIGHT-docs-audit (2026-09-12): the --docs output must describe
-    /// all THREE dragon engines (the pre-audit text predates the Crystal
+    /// all THREE oQs-ZADC engines (the pre-audit text predates the Crystal
     /// Dragon and claimed a "five subsystems + Chroma" architecture).
     #[test]
     fn docs_report_mentions_all_three_dragon_engines() {
         let report = docs_report();
         assert!(
-            report.contains("Chroma Dragon coloring engine"),
-            "docs_report must describe the Chroma Dragon engine"
+            report.contains("oQs-ZADC chroma engine"),
+            "docs_report must describe the oQs-ZADC chroma engine"
         );
         assert!(
-            report.contains("Crystal Dragon ambient engine"),
-            "docs_report must describe the Crystal Dragon engine (added NIGHT-docs-audit 2026-09-12)"
+            report.contains("oQs-ZADC ambient engine"),
+            "docs_report must describe the oQs-ZADC ambient engine (added NIGHT-docs-audit 2026-09-12)"
         );
         assert!(
             report.contains("crystal_dragon_engine"),
@@ -765,7 +765,7 @@ mod tests {
         let report = docs_report();
         let normalized: String = report.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(
-            normalized.contains("cosmostrix is powered by The Cosmic Dragon Diff-Based Rendering"),
+            normalized.contains("cosmostrix is powered by The oQs-ZADC diff-based render"),
             "docs_report must open the philosophy with the engine name"
         );
         assert!(

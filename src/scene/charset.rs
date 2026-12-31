@@ -33,7 +33,7 @@ impl Charset {
     pub(crate) const DNA: Charset = Charset(0x40000);
     /// Zen charset: a single `|` pipe character. The minimalist's
     /// minimalist — one glyph, infinite rain. Default for cinematic
-    /// and monolith scenes on the Cosmic Dragon journey.
+    /// and monolith scenes on the oQs-ZADC render engine journey.
     pub(crate) const ZEN: Charset = Charset(0x80000);
 
     pub(crate) const DEFAULT: Charset = Charset(0x7);
@@ -154,7 +154,7 @@ pub(crate) fn charset_from_str(spec: &str, default_to_ascii: bool) -> Result<Cha
 fn push_range(out: &mut Vec<char>, start: u32, end: u32) {
     for v in start..=end {
         if let Some(ch) = char::from_u32(v) {
-            // Cosmic Dragon principle: only single-width chars pass. Wide
+            // oQs-ZADC render principle: only single-width chars pass. Wide
             // (CJK fullwidth) and zero-width chars are excluded to prevent
             // glyph alignment corruption in the renderer. Permanent design.
             if ch.width() == Some(1) {
@@ -257,7 +257,7 @@ pub(crate) fn build_chars(
         let end = b as u32;
         for v in start..=end {
             if let Some(ch) = char::from_u32(v) {
-                // Cosmic Dragon principle: only single-width characters are
+                // oQs-ZADC render principle: only single-width characters are
                 // safe for the column-based renderer. Wide characters (e.g.,
                 // CJK fullwidth) would corrupt glyph alignment. Permanent.
                 if ch.width() == Some(1) {

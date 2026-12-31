@@ -34,6 +34,16 @@ or all-caps as prose - fails with file:line:token. The checker is
 self-clean by construction: the all-caps form is built at runtime
 from the lowercase name, so this file carries no literal it would
 flag itself on.
+
+Second law (night-cybermaster-1, docs/BRANDING.md section 2.1): the
+retired engine names are gone from every living surface. The two-word
+Dragon names in any casing, space-separated, and the bare "dragon
+engine(s)" phrase fail outside the dated record trees (CHANGELOG.md,
+docs/archive/, docs/research/, docs/audits/, the benchmark/ ledgers and
+IP-EVIDENCE/), which quote the names as they were written. The
+hyphenated and underscored forms are the functional contracts section
+2.1 keeps verbatim (CLI flags, config keys, module paths, scene and
+benchmark keys) and never match: the pattern requires the space.
 """
 
 from __future__ import annotations
@@ -50,6 +60,20 @@ IDENTIFIER_CHARS = ("_", "-")
 BANNER_SUFFIXES = {".sh", ".py"}
 BANNER_RE = re.compile(r"^\s*#\s*" + UPPER + r"(\s|$)")
 MAX_REPORTED = 50
+RETIRED_ENGINE_RE = re.compile(
+    r"(?i)\b(?:cosmic|chroma|crystal|power) dragon\b|\bdragon engines?\b"
+)
+# The law's own homes may name what they ban (the hype-vocabulary
+# rule exempts docs/BRANDING.md the same way).
+LAW_HOMES = ("docs/BRANDING.md", "scripts/gates/check-name-case.py")
+HISTORY_TREES = (
+    "CHANGELOG.md",
+    "docs/archive/",
+    "docs/research/",
+    "docs/audits/",
+    "benchmark/",
+    "IP-EVIDENCE/",
+)
 
 
 def tracked_paths() -> list[str]:
@@ -113,6 +137,7 @@ def main() -> int:
     tokens = 0
     lowercase = 0
     family = 0
+    retired = 0
 
     for path in tracked_paths():
         files += 1
@@ -135,7 +160,19 @@ def main() -> int:
             text = target.read_bytes().decode("utf-8", errors="replace")
         except OSError:
             continue
+        in_history = (
+            path in HISTORY_TREES
+            or path.startswith(HISTORY_TREES[1:])
+            or path in LAW_HOMES
+        )
         for lineno, line in enumerate(text.splitlines(), 1):
+            if not in_history:
+                for hit in RETIRED_ENGINE_RE.finditer(line):
+                    retired += 1
+                    failures.append(
+                        f"FAIL RETIRED {path}:{lineno} '{hit.group(0)}' - the engine "
+                        "name is oQs-ZADC with a surface word (docs/BRANDING.md section 2.1)"
+                    )
             lowered = line.lower()
             pos = lowered.find(NAME)
             while pos != -1:
@@ -163,7 +200,7 @@ def main() -> int:
     print(
         f"Checked {files} tracked file(s) and path(s), {tokens} name token(s): "
         f"{lowercase} lowercase, {family} identifier/banner/display family, "
-        f"{len(failures)} violation(s)."
+        f"{retired} retired engine name(s), {len(failures)} violation(s)."
     )
     if failures:
         print("The rule (docs/BRANDING.md section 2): the name is lowercase in")

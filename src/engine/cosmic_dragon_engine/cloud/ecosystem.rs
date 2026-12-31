@@ -79,7 +79,7 @@ pub(crate) fn lerp_profile_params(a: ProfileParams, b: ProfileParams, t: f32) ->
     }
 }
 
-// ── Palette drift moved to Crystal Dragon Engine ──────────
+// ── Palette drift moved to oQs-ZADC ambient engine ──────────
 //
 // All palette drift logic lives in crystal_dragon_tick() in
 // runtime_controls.rs (src/engine/crystal_dragon_engine/). This file
@@ -173,7 +173,7 @@ impl ColorEcosystem {
     /// Climate-only tick: evolve luminance/saturation/hue climate drift.
     ///
     /// Palette scheme selection has been moved to the
-    /// Crystal Dragon Engine — see `crystal_dragon_tick()` in
+    /// oQs-ZADC ambient engine — see `crystal_dragon_tick()` in
     /// `runtime_controls.rs`. This method only handles climate modulation
     /// (luminance/saturation/hue) which is orthogonal to palette scheme.
     pub(crate) fn tick(&mut self, now: Instant, mt: &mut StdRng) {

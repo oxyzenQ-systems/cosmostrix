@@ -16,7 +16,7 @@ use super::state::AnomalyKind;
 impl super::Cloud {
     /// Apply active anomaly zone effects to the frame (post-processing).
     ///
-    /// Phase 6 (Chroma Dragon — palette-aware anomaly halos): the
+    /// Phase 6 (oQs-ZADC chroma engine — palette-aware anomaly halos): the
     /// LuminanceSurge and PulseWave branches now derive their halo
     /// target color from the active palette via
     /// `chroma::post::anomaly::anomaly_halo_target`, instead of

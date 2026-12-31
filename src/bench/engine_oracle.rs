@@ -83,7 +83,7 @@ pub(crate) const ENGINE_ORACLE_DIGEST: [u8; 32] = [
 /// Deterministic by construction: the fixed launch seed drives the
 /// RNG, [`Cloud::anchor_virtual_clock`] kills every wall-clock
 /// anchor, and the pinned configuration fixes everything else. The
-/// oracle forces the Crystal Dragon off (ambient polling reads host
+/// oracle forces the oQs-ZADC ambient off (ambient polling reads host
 /// state — a machine-dependent palette would break the contract).
 pub(crate) fn compute_engine_digest() -> [u8; 32] {
     let mut cloud = Cloud::new(

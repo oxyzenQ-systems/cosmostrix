@@ -149,7 +149,7 @@ pub(super) fn run_cosmic_intro(
             2 => {
                 // Phase 2: Burst. Spawn all particles in the first 200 ms of
                 // the phase so the burst feels instantaneous.
-                // v80.0.0-beta.1 chroma dragon integration (owner mandate
+                // v80.0.0-beta.1 oQs-ZADC chroma integration (owner mandate
                 // 2026-09-02): pass the intro palette's color stops so
                 // spawn_burst can sample each particle's color from the
                 // full chroma gradient (like the logo intro does), instead
@@ -293,14 +293,14 @@ pub(super) fn run_cosmic_intro(
 /// Each particle gets a random angle (0..2π), random speed within
 /// `[BURST_SPEED_MIN, BURST_SPEED_MAX)`, and a random spiral rate
 /// within `[SPIRAL_RATE_MIN, SPIRAL_RATE_MAX)`. Color is sampled from
-/// the intro palette's stops (chroma dragon integration, v80.0.0-beta.1)
+/// the intro palette's stops (oQs-ZADC chroma integration, v80.0.0-beta.1)
 /// when `palette_colors` is non-empty; falls back to
 /// [`COSMIC_COLORS_RGB`] with `logo_color` replacing the default purple
 /// when the palette is empty (Mono mode). Glyph from [`BURST_CHARS`].
 ///
-/// v80.0.0-beta.1 chroma dragon integration (owner mandate 2026-09-02):
+/// v80.0.0-beta.1 oQs-ZADC chroma integration (owner mandate 2026-09-02):
 /// the cosmic burst now samples each particle's color from the full
-/// intro palette gradient — the same chroma dragon integration the
+/// intro palette gradient — the same oQs-ZADC chroma integration the
 /// logo intro uses (`logo_stage_colors` samples `cloud.palette.colors`
 /// vertically in OKLab). This means `--intro-color <theme>` now
 /// repaints the cosmic burst's full color range, not just 1 of 3
@@ -323,7 +323,7 @@ fn spawn_burst(
         let spiral_rate = lerp(SPIRAL_RATE_MIN, SPIRAL_RATE_MAX, rng.next_f32())
             * if rng.next_f32() < 0.5 { -1.0 } else { 1.0 };
         let (vx, vy) = (angle.cos() * speed, angle.sin() * speed);
-        // v80.0.0-beta.1 chroma dragon integration: sample each
+        // v80.0.0-beta.1 oQs-ZADC chroma integration: sample each
         // particle's color from the intro palette's stops. Each
         // particle gets a random palette stop, giving the burst the
         // full chroma gradient range (matching the logo intro's
@@ -699,7 +699,7 @@ mod tests {
     fn spawn_burst_populates_pool() {
         let mut pool = ParticlePool::new();
         let mut rng = XorShift::new(123);
-        // v80.0.0-beta.1: pass a test palette so chroma dragon integration
+        // v80.0.0-beta.1: pass a test palette so oQs-ZADC chroma integration
         // is exercised (palette non-empty path). Use a small 3-stop palette.
         let test_palette = vec![
             Color::Rgb {

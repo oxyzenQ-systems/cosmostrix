@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon calc-v2: pattern state machine with memory.
+//! oQs-ZADC ambient engine calc-v2: pattern state machine with memory.
 //!
 //! calc-v1 (the default) uses pure probabilistic weighted selection —
 //! each drift event is independent, with no memory of past selections.
@@ -227,7 +227,7 @@ pub(crate) fn cdf_select(cdf: &[f32], themes: &[ColorScheme], mt: &mut StdRng) -
 
 /// Select a new color theme using calc-v1 (probabilistic weighted, no memory).
 ///
-/// calc-v2 (with recency memory) is the DEFAULT since Dragon Engine v2 —
+/// calc-v2 (with recency memory) is the DEFAULT since the oQs-ZADC ambient engine v2 —
 /// see `CrystalDragonCalcMethod::CalcV2` in `crystal_dragon_control`.
 /// calc-v1 remains available as the legacy option when the control config
 /// selects `CrystalDragonCalcMethod::Calc`.

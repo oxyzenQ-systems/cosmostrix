@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Cosmic Dragon Engine tests (Pattern C — dedicated tests/ subdir).
+//! oQs-ZADC render engine tests (Pattern C — dedicated tests/ subdir).
 //!
 //! Previously co-located as `cosmic_dragon/lock_tests.rs`, loaded via
 //! `#[path]` from `cosmic_dragon/mod.rs` (Pattern B). Moved to a

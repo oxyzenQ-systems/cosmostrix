@@ -170,7 +170,7 @@ pub(crate) fn encode_diff_emission(
         // Most dirty cells are unchanged (set to blank by tail pass);
         // this avoids copying ~24 bytes per Cell for early-exit.
         let cell0_ref = frame.cell_at_index_ref(idx0);
-        // Cosmic Dragon egg #2: direct indexing — dirty_flat was filtered to
+        // oQs-ZADC render egg #2: direct indexing — dirty_flat was filtered to
         // idx < height*width, so idx0 is guaranteed in bounds.
         if &last[idx0] == cell0_ref {
             i += 1;
@@ -212,7 +212,7 @@ pub(crate) fn encode_diff_emission(
             }
 
             let cell1_ref = frame.cell_at_index_ref(idx1);
-            // Cosmic Dragon egg #3: direct indexing — idx1 from dirty_flat (filtered).
+            // oQs-ZADC render egg #3: direct indexing — idx1 from dirty_flat (filtered).
             if &last[idx1] == cell1_ref {
                 break;
             }

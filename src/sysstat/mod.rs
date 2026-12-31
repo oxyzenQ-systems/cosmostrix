@@ -5,7 +5,7 @@
 //!
 //! Aggregates CPU, memory, env-level, and usage sampling helpers used by
 //! the benchmark subsystem (`bench::*`), the HUD CPU/RSS lines
-//! (`interactive::hud`, `sysstat::procstat`), and the Crystal Dragon
+//! (`interactive::hud`, `sysstat::procstat`), and the oQs-ZADC ambient engine
 //! adaptive engine (`crystal_dragon_engine::sensor`).
 //!
 //! All 4 submodules were relocated from src/ root as flat files (audit

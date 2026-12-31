@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon palette groups: 44 themes partitioned into temperature groups.
+//! oQs-ZADC ambient engine palette groups: 44 themes partitioned into temperature groups.
 //!
 //! Each of the 44 builtin `ColorScheme` variants is assigned to exactly one
 //! temperature group:
@@ -21,7 +21,7 @@ use crate::runtime::ColorScheme;
 
 // ── Temperature group enum ───────────────────────────────────────────────
 
-/// Temperature group for the Crystal Dragon point system.
+/// Temperature group for the oQs-ZADC ambient engine point system.
 ///
 /// Each group contains 14 color themes that share a color temperature
 /// aesthetic. The point system maps points 1–99 to these groups:

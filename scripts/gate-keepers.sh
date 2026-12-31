@@ -77,7 +77,11 @@ export PYTHONDONTWRITEBYTECODE=1
 #       archive included — and any other casing fails the push.
 #       (Supersedes the old section 6c naming check, which caught
 #       one casing, exempted the archive, and never looked at
-#       paths.)
+#       paths.) Since night-cybermaster-1 the same gate fails on a
+#       retired engine name in any living surface - the engine
+#       name is oQs-ZADC (docs/BRANDING.md section 2.1); the dated
+#       record trees and the hyphenated/underscored functional
+#       contracts are exempt.
 #  19.  (retired, night-simple-1) - the release-notes shape contract
 #       seat went with the custom generator it policed; the release
 #       page is the GitHub default (generate_release_notes) now.
@@ -730,7 +734,9 @@ fi
 # the legal families: lowercase, the identifier family
 # (COSMOSTRIX_* environment variables, the COSMOSTRIX-* markers),
 # the scripts/ banner titles, and the all-caps display banners the
-# binary prints. Supersedes the old section 6c one-casing check.
+# binary prints, and on a retired engine name outside the
+# dated record trees (section 18's second law, night-cybermaster-1).
+# Supersedes the old section 6c one-casing check.
 header "Name-Case Rule (check-name-case.py)"
 if [ -f scripts/gates/check-name-case.py ] && command -v python3 >/dev/null 2>&1; then
 	if python3 scripts/gates/check-name-case.py 2>&1; then

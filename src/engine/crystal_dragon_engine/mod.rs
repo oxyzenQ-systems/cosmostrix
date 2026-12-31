@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon Engine — ambient intelligence for palette drift and
+//! oQs-ZADC ambient engine — ambient intelligence for palette drift and
 //! time-of-day scene scheduling.
 //!
 //! ## Subsystems
@@ -11,13 +11,13 @@
 //! Maps system state (CPU usage or wall-clock time) to a point (1–99),
 //! classifies the point into a temperature group (Cold / Medium / Hot),
 //! and selects a color theme from that group via probabilistic weighted
-//! selection (calc-v1). The selected theme is handed to the Chroma Dragon
+//! selection (calc-v1). The selected theme is handed to the oQs-ZADC chroma engine
 //! engine for a smooth 300 ms OKLab wave transition.
 //!
 //! ### 2. Ambient scheduler (time-of-day → scene)
 //!
 //! Time-of-day scene switches via `ambient.HH-MM = <scene>` in config.toml.
-//! Fires at scheduled times, applies scene+palette, locks Crystal Dragon
+//! Fires at scheduled times, applies scene+palette, locks oQs-ZADC ambient engine
 //! drift while active. User overrides (`c`/`x` keys) clear the lock;
 //! auto-snapback restores it after idle.
 //!

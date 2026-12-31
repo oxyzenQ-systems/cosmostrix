@@ -138,7 +138,7 @@ impl CinematicEvent for GhostEvent {
         // can differ by ±1 per channel (e.g. 255 * 0.5 = 127.5 -> 127
         // legacy, 128 chroma). The difference is imperceptible on a dim
         // ghost overlay and is acceptable per owner rule "all color ->
-        // chroma dragon first -> fallback legacy rgb/srgb".
+        // oQs-ZADC chroma first -> fallback legacy rgb/srgb".
         let (r, g, b) = if ctx.color_pipeline.is_chroma() {
             let scaled =
                 crate::chroma_dragon_engine::palette::apply_brightness_rgb(br, bg, bb, opacity);

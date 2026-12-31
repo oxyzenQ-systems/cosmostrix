@@ -28,22 +28,22 @@ on every push.
 ## The engines, named
 
 Three cooperating engines split the work along clean boundaries:
-**the Cosmic Dragon** owns *what cells changed* (the diff-based render
-path, `src/engine/cosmic_dragon_engine/`), **the Chroma Dragon** owns
+**the oQs-ZADC render engine** owns *what cells changed* (the diff-based render
+path, `src/engine/cosmic_dragon_engine/`), **the oQs-ZADC chroma engine** owns
 *what color a cell becomes* (the OKLab pipeline,
 `src/engine/chroma_dragon_engine/`, locked at Phase 9-E), and **the
-Crystal Dragon** owns *what mood the rain should have* (ambient drift
+oQs-ZADC ambient engine** owns *what mood the rain should have* (ambient drift
 and time-of-day scheduling, `src/engine/crystal_dragon_engine/`).
 Around them sit the shared layers: the Central Control registries that
 own every tuning parameter (`src/central_control_rains/`,
 `src/central_control_power_dragon/`), the interactive runtime
 (`src/interactive/`), and the config and live-reload stack
 (`src/config/`). The cooperation model is told once in
-[THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md).
+[OQS_ZADC_ENGINES.md](OQS_ZADC_ENGINES.md).
 
 ## The innovations, in dependency order
 
-### 1. The diff-based render path (the Cosmic Dragon)
+### 1. The diff-based render path (the oQs-ZADC render engine)
 
 Problem killed: the redraw-everything loop hits the terminal's ANSI
 throughput ceiling, so anything cinematic is unaffordable at size.
@@ -51,12 +51,12 @@ Mechanism: a persistent frame buffer is compared against the last
 emitted frame, and only changed cells are written — with semantic
 generation invalidation so a clear is O(1) and a scene switch
 invalidates in one step. The measured I/O reduction numbers are told
-once in the README's Cosmic Dragon section.
+once in the README's oQs-ZADC render engine section.
 Truth: `src/engine/cosmic_dragon_engine/frame.rs` (the double-buffered
 frame), `src/engine/cosmic_dragon_engine/terminal/last_frame.rs` (the
 previous-frame cache), `src/engine/cosmic_dragon_engine/terminal/draw.rs`
 (the dirty-cell emit).
-Verifier: the Cosmic Dragon lock suite (dirty semantics, generation
+Verifier: the oQs-ZADC render lock suite (dirty semantics, generation
 invalidation, idle-frame tracking) —
 `cargo test cosmic_dragon_incubator::tests::lock -- --nocapture`.
 
@@ -73,7 +73,7 @@ carries the story).
 Truth: `src/engine/cosmic_dragon_engine/terminal/draw.rs`,
 `src/bolt/`; the batching cost model lives in
 `src/cosmic_dragon_incubator/egg/threshold_sweep.rs`.
-Verifier: lock invariants for the SGR color cache (Cosmic Dragon
+Verifier: lock invariants for the SGR color cache (oQs-ZADC render engine
 INV-14/15), plus the `escape_ctrl` fuzz target proving emission stays
 safe under adversarial input; the supermassive PTY byte-log assertions
 (`scripts/supermassive/pty_assert.py`) observe the emitted control
@@ -189,7 +189,7 @@ Truth: `src/engine/cosmic_dragon_engine/cloud/pause.rs`.
 Verifier: the paused-mode contract in [HUD.md](HUD.md); the
 NIGHT-hunter research records in [research/](research/).
 
-### 11. The Chroma Dragon OKLab pipeline (Phase 9-E)
+### 11. The oQs-ZADC chroma OKLab pipeline (Phase 9-E)
 
 Problem killed: raw RGB interpolation produces muddy midpoints on
 hue-crossing gradients and hard seams on palette switches. Mechanism:
@@ -200,7 +200,7 @@ column coherence, and palette transitions that sweep perceptual space
 instead of snapping.
 Truth: `src/engine/chroma_dragon_engine/palette/mod.rs` (the pipeline),
 `src/engine/chroma_dragon_engine/tuning.rs` (the tuning constants).
-Verifier: the Chroma Dragon lock suite (invariants INV-01 through
+Verifier: the oQs-ZADC chroma lock suite (invariants INV-01 through
 INV-22 across `test/engine/chroma_dragon_engine/tests/lock.rs`,
 `lock_inv13_19.rs`, `lock_inv20_z4a.rs`, and `lock_inv22_z5b.rs`) —
 `cargo test chroma_dragon_engine::tests::lock -- --nocapture`.
@@ -228,26 +228,26 @@ Truth: `src/engine/chroma_dragon_engine/tuning.rs`.
 Verifier: the `--color-tune` contract in the README CLI reference and
 [FAQ.md](FAQ.md).
 
-### 14. Crystal Dragon ambient drift
+### 14. oQs-ZADC ambient drift
 
 Problem killed: a fixed palette ignores the machine's mood. Mechanism:
 system sensors (CPU, clock) collapse to a point, point-based
 temperature grouping (Cold, Medium, Hot) selects a palette family,
 probabilistic weighting picks the theme, and a ~300 ms OKLab wave
-transition moves through the Chroma Dragon.
+transition moves through the oQs-ZADC chroma engine.
 Truth: `src/engine/crystal_dragon_engine/` (`sensor/`, `point_system/`,
 `palette_groups/`, `ambient/`), with the canonical header in
 `src/engine/crystal_dragon_engine/mod.rs`.
 Verifier: `test/engine/crystal_dragon_engine/ambient/tests.rs`; the
 complete source-as-truth reference is
-[CRYSTAL_DRAGON_ENGINE.md](CRYSTAL_DRAGON_ENGINE.md).
+[OQS_ZADC_AMBIENT_ENGINE.md](OQS_ZADC_AMBIENT_ENGINE.md).
 
 ### 15. The ambient scheduler (time-of-day scenes and snapback)
 
 Problem killed: scene mood should follow the clock, but a cron-like
 helper would be a daemon — banned by the one law. Mechanism:
 `ambient."HH-MM" = "scene"` config entries drive a dynamic idle/wake
-thread that spends zero CPU between phase boundaries; Crystal Dragon
+thread that spends zero CPU between phase boundaries; oQs-ZADC ambient engine
 drift overrides the ambient palette and the snapback reverts it, so
 the two systems take turns; both timing knobs are tunable online
 through one human-duration vocabulary.
@@ -259,7 +259,7 @@ timing recipes are told once in
 [AMBIENT_SCHEDULER.md](AMBIENT_SCHEDULER.md), and the DST wall-clock
 honesty is in the README Limitations.
 
-### 16. The Power Dragon (adaptive throttle and byte budgets)
+### 16. The oQs-ZADC power engine (adaptive throttle and byte budgets)
 
 Problem killed: a full-rate rain wastes CPU when idle and can exhaust
 weak web-hosted terminals. Mechanism: adaptive throttling reduces FPS
@@ -272,7 +272,7 @@ and FPS), `src/termdetect/` (host classification), `src/cli/app.rs`
 (the cap).
 Verifier: `test/central_control_power_dragon/power_manager/tests.rs`
 and `test/termdetect/`; the subsystem doc is
-[CENTRAL_CONTROL_POWER_DRAGON.md](CENTRAL_CONTROL_POWER_DRAGON.md).
+[OQS_ZADC_POWER_ENGINE.md](OQS_ZADC_POWER_ENGINE.md).
 
 ### 17. The self-healing stack (P1, P2, and the Endurance Health Score)
 
@@ -391,7 +391,7 @@ Verifier: the style research records in
 `NIGHT_RESEARCH_*.md`), with the color-cap rulings pinned by the
 Chroma lock suite.
 
-### 25. The Cosmic Dragon Incubator
+### 25. The oQs-ZADC render incubator
 
 Problem killed: render-path experiments argued by taste instead of
 cost. Mechanism: a cost-modeling module prices a change to the hot
@@ -634,7 +634,7 @@ inside the sequence is exact `k * period` arithmetic — zero real-clock
 residue. On top of that, `--bench-replay` renders the pinned sequence
 (compile-time seed, pinned 120x40 virtual screen — never the env, the
 terminal, or the host — and every host-dependent surface such as
-Crystal Dragon ambient polling force-disabled) and reports blake3
+oQs-ZADC ambient polling force-disabled) and reports blake3
 over EVERY frame via a canonical cell serializer (pinned color-tag
 ordinals, exhaustive match, `width`/`height`/frame-number headers),
 one `replay: frame=<k> hash=b3:` line per 25 frames plus one folded
@@ -796,7 +796,7 @@ no in-binary surface to contradict it. Mechanism
 (night-frontier-Z1, Proof Moat 1c): a pinned synthetic sequence — a
 60x20 monolith, TrueColor/Green, binary charset, 16 frames at the
 anchored 60 fps virtual clock, every wall-clock anchor rewritten by
-the entry-32 law and Crystal Dragon ambient polling forced off —
+the entry-32 law and oQs-ZADC ambient polling forced off —
 renders in-memory and folds (the entry-32 serializer) into one
 blake3 digest, compared against a compile-time pinned
 `[u8; 32]` vector. The depth ladder rises from an identity proof to
@@ -915,7 +915,7 @@ binary while every functional test stayed green, because nothing
 asserted the ABSENCE. Mechanism (night-frontier-Z2, Kernel Floor
 2b): the counting global allocator (TraceAlloc, wired in
 `src/main.rs` since the DeepSeek benchmark restructuring) is
-promoted from a measurement tool to a CONTRACT: the Cosmic Dragon
+promoted from a measurement tool to a CONTRACT: the oQs-ZADC render engine
 lock suite opens a pinned steady-state window (a 200-frame warmup on
 the anchored virtual clock — the entry-32 replay law — then 180
 ledger frames of the exact bench lean shape: `Cloud::rain_at` plus
@@ -1120,7 +1120,7 @@ eye, and nothing MEASURED the colorimetry of what actually ships — a
 future gradient change that introduced a hue-wrap spike, an overshoot
 artifact, or a chroma-collapse midpoint would have shipped while every
 existing test stayed green. Mechanism (night-frontier-Z4a, Lapis 4a):
-the Chroma Dragon lock suite now carries measured colorimetry on the
+the oQs-ZADC chroma lock suite now carries measured colorimetry on the
 REAL production surfaces — all 44 themes, the real catalog stops, the
 real production ramp. INV-20 pins the ΔE-OK perceptual budget: every
 interpolation path between consecutive stops is sampled at
@@ -1396,7 +1396,7 @@ convention — nothing stopped the next unsafe block from landing in the
 color engine, and nothing measured the OS-boundary surface the render
 core legitimately needs. Mechanism (night-frontier-Z5c), two enforced
 layers: `#![forbid(unsafe_code)]` on the five safe engine trees — the
-Chroma Dragon, the Crystal Dragon, and the Cosmic Dragon's render core
+oQs-ZADC chroma engine, the oQs-ZADC ambient engine, and the oQs-ZADC render engine's render core
 (`cloud/`, `frame.rs`, `runtime.rs`); `forbid` cannot be overridden by
 a nested allow, so unsafe there is a BUILD ERROR (a probe block was
 compile-rejected during the landing). And the unsafe-census gate
@@ -1434,7 +1434,7 @@ under ALTERNATING frame pacing (a synthetic 1/60 -> 1/45 -> 1/30 ->
 amplification matrices whose product RESONATES — exponential energy
 growth (~15% per 4-frame cycle), invisible to a constant-pacing
 bounded-run test, and plausibly reachable in production where the
-Power Dragon's throttle cycles and adaptive pacing oscillate the frame
+oQs-ZADC power engine's throttle cycles and adaptive pacing oscillate the frame
 delta. Mechanism (night-frontier-Z6, S4), three layers:
 `cloud/wave_field.rs` now carries an explicit `EnergyLedger` over the
 three-level leapfrog scheme's discrete Lyapunov functional — kinetic
@@ -1670,7 +1670,7 @@ allocator arena growth outside the counted calls, and any allocation
 that bypasses the global allocator hook all surface as page faults —
 a regression class every existing ledger is blind to, shipping while
 INV-18 stayed green. Mechanism (night-frontier-Z7, Kernel Floor 2c):
-the Cosmic Dragon lock suite grows a second ledger over the SAME
+the oQs-ZADC render lock suite grows a second ledger over the SAME
 pinned window — the INV-18 rig shared verbatim (one window shape,
 two axes) — and asserts the calling thread's page-fault counters read
 EXACTLY ZERO minor and major faults across the 180 lean frames. The
@@ -1818,7 +1818,7 @@ parity lane run the filter on every push.
 Problem killed: entry 46 FOUND a real resonance — under alternating
 frame pacing the wave solver's amplification matrices composed a
 ~15 percent growth per 4-frame cycle — and named the production
-reach: the Power Dragon's throttle cycles and adaptive pacing
+reach: the oQs-ZADC power engine's throttle cycles and adaptive pacing
 oscillate the frame delta. The solver got its Lyapunov functional;
 the CONTROLLERS did not. The measured drain backoff
 (S-master-HUNT-23), the predictive reader backoff (entry 39), and
@@ -1899,7 +1899,7 @@ FPS cap, 24/7) consumes 60.77 bits of it, and the named 2^66 margin
 is asserted; determinism cannot degrade into visible repetition over
 any service lifetime. Honest scope: the bands pin the LEAN
 bench-parity window (Green/Mono, binary charset, 120x40, 60 fps
-anchored, Crystal Dragon off) — the same scope every ledger in the
+anchored, oQs-ZADC ambient off) — the same scope every ledger in the
 suite pins; Monolith and Aeolian carry zero per-frame entropy floors
 by measurement (their motion math legitimately concentrates every
 change into one column at some anchored frames), so their average
@@ -1942,7 +1942,7 @@ floor, re-pinned inside this window), exactly one blocking wait (the
 pacing epoll_wait with a nonzero timeout), at most 1.5 zero-timeout
 probes per frame (the designed near-deadline/drain probe, bounded not
 free), ZERO sleeps and ZERO sched_yields, and ZERO reads on the tty
-input fd — every in-window read is the Power Dragon's /proc
+input fd — every in-window read is the oQs-ZADC power engine's /proc
 telemetry, counted informationally at its named cadence (measured
 8.01/s, ceiling 20/s). The wait-family census pins epoll_wait as THE
 mechanism: any ppoll/poll/select inside the window is a finding — the
@@ -2266,7 +2266,7 @@ must still SUCCEED beside it.
 
 ### 61. The quantizer optimality census (every sRGB u8 input, two laws, an independent f64 reference, night-frontier-Z10)
 
-Problem killed: the Chroma Dragon's quantizer shipped with lock
+Problem killed: the oQs-ZADC chroma engine's quantizer shipped with lock
 suites on its public contract but no instrument for OPTIMALITY - a
 cheaper quantizer that collapsed gradients or flipped colors past
 perceptual equality would pass every existing lock while degrading
@@ -2400,11 +2400,11 @@ and the records are kept so the same debate does not rerun:
 1. The README — the product and its honesty contracts.
 2. [README.md](README.md) (the docs index) — the registry of every doc.
 3. [RENDER_ENGINE.md](RENDER_ENGINE.md) and
-   [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md) —
+   [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md) —
    the render path.
-4. [THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md) — the
+4. [OQS_ZADC_ENGINES.md](OQS_ZADC_ENGINES.md) — the
    cooperation model.
-5. [CRYSTAL_DRAGON_ENGINE.md](CRYSTAL_DRAGON_ENGINE.md) and
+5. [OQS_ZADC_AMBIENT_ENGINE.md](OQS_ZADC_AMBIENT_ENGINE.md) and
    [AMBIENT_SCHEDULER.md](AMBIENT_SCHEDULER.md) — ambient intelligence.
 6. This page — the innovation map you just read.
 7. [RULES.md](RULES.md) and [../CONTRIBUTING.md](../CONTRIBUTING.md) —

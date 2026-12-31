@@ -104,7 +104,7 @@ const LOGO_ART: &str = concat!(
     "             'l:  =  .ihMwi*^",
 );
 
-// Brand color constant lives in the chroma dragon engine
+// Brand color constant lives in the oQs-ZADC chroma engine
 // (`intro_colors::LOGO_COLOR_RGB`); this module uses the runtime
 // `logo_color` parameter (brand energy-zen head by default,
 // `--intro-color` override).

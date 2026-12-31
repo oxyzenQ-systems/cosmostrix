@@ -32,7 +32,7 @@ pub(crate) struct EventCtx {
     /// Terminal dimensions.
     pub cols: u16,
     pub lines: u16,
-    /// Phase 3-I (Chroma Dragon Innovation I): palette-aware ghost base
+    /// Phase 3-I (oQs-ZADC chroma Innovation I): palette-aware ghost base
     /// color. Derived from the current palette's darkest stop via
     /// `chroma::post::ghost::ghost_base_color()`. Replaces the hardcoded
     /// `(18, 22, 18)` in `cloud::events::ghost` — ghosts now match the
@@ -150,7 +150,7 @@ impl GhostEventScheduler {
     }
 
     /// Number of active events. Test-only accessor used by the Ghost AI
-    /// pressure-scaling regression tests (Dragon Engine v2 depth-verify):
+    /// pressure-scaling regression tests (oQs-ZADC ambient engine v2 depth-verify):
     /// lets tests count spawns across many evaluate_triggers() calls
     /// without touching the private `events` field from outside.
     #[cfg(test)]
@@ -205,7 +205,7 @@ impl GhostEventScheduler {
         if !self.events_enabled {
             return;
         }
-        // Dragon Engine v2: ghost AI — hard gate still applies (no ghosts
+        // oQs-ZADC ambient engine v2: ghost AI — hard gate still applies (no ghosts
         // under extreme pressure or pause), but the spawn probability is
         // now pressure-scaled (see try_spawn_ghost). Ghosts become a
         // living system health indicator: many ghosts = relaxed system,
@@ -263,7 +263,7 @@ impl GhostEventScheduler {
 
     /// Try to spawn a ghost kanji character.
     ///
-    /// Dragon Engine v2: ghost AI — spawn probability is pressure-scaled.
+    /// oQs-ZADC ambient engine v2: ghost AI — spawn probability is pressure-scaled.
     /// At 0% pressure: full spawn chance (ghosts frequent = system relaxed).
     /// At EVENT_PERF_GATE pressure: 0% spawn chance (no ghosts = system busy).
     /// Linear interpolation between 0 and EVENT_PERF_GATE. Ghosts become a
@@ -279,7 +279,7 @@ impl GhostEventScheduler {
             return;
         }
         let uniform = rand::distr::Uniform::new(0.0f64, 1.0f64).expect("[0,1) valid");
-        // Dragon Engine v2: pressure-scaled spawn chance.
+        // oQs-ZADC ambient engine v2: pressure-scaled spawn chance.
         // At pressure=0.0 → full GHOST_SPAWN_CHANCE_PER_TICK.
         // At pressure=EVENT_PERF_GATE → 0.0 (no spawn).
         // Linear ramp: chance = base * (1 - pressure / gate).

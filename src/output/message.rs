@@ -38,7 +38,7 @@ pub(crate) fn sanitize_message_text(input: &str) -> String {
             Some(1) => out.push(ch),
             Some(0) | Some(2) => {
                 // Zero-width (combining marks, ZWJ) or wide (CJK, emoji) —
-                // both break the 1-char-1-cell invariant. Cosmic Dragon
+                // both break the 1-char-1-cell invariant. oQs-ZADC render engine
                 // principle: these are PERMANENTLY rejected, never supported.
                 // Replace with `?` so the user sees that a char was dropped.
                 skipped_wide += 1;
@@ -51,7 +51,7 @@ pub(crate) fn sanitize_message_text(input: &str) -> String {
             // Chars with width >= 3 are extremely rare (some terminal
             // implementations reserve them for special glyphs). Treat
             // them as wide — replace with '?' to preserve alignment.
-            // Same Cosmic Dragon principle: never render multi-cell chars.
+            // Same oQs-ZADC render principle: never render multi-cell chars.
             _ => {
                 skipped_wide += 1;
                 out.push('?');

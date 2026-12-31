@@ -150,19 +150,19 @@ impl super::Cloud {
         // The ecosystem ticks unconditionally for climate drift — this only
         // modulates rendering params, not the palette scheme.
         //
-        // Palette drift (scheme replacement) is handled by the Crystal Dragon
+        // Palette drift (scheme replacement) is handled by the oQs-ZADC ambient engine
         // Engine (see step 1b below), gated so explicit CLI/config/profile
         // color remains sticky.
         //
         // ambient/crystal-dragon masterclass (v50.0.0-beta.7):
-        // When both ambient AND crystal-dragon are enabled, Crystal Dragon
+        // When both ambient AND crystal-dragon are enabled, oQs-ZADC ambient engine
         // WINS — it can override the ambient palette at any time (sensor-
         // driven drift). But ambient can still revert via the snapback
         // mechanism (after ambient-snapback-secs of idle). This creates a
         // unique visual where colors change suddenly — the intended
         // consequence of two systems cooperating. Users who find this too
         // dynamic should turn off either ambient or crystal-dragon (not
-        // both are needed). See docs/AMBIENT_SCHEDULER.md "Crystal Dragon
+        // both are needed). See docs/AMBIENT_SCHEDULER.md "oQs-ZADC ambient engine
         // wins" section.
         //
         // Note: custom_palette_active is NOT a drift gate. When the user
@@ -173,7 +173,7 @@ impl super::Cloud {
         // they should not enable --crystal-dragon.
         self.color_ecosystem.tick(now, &mut self.mt);
 
-        // 1b. Crystal Dragon Engine drift
+        // 1b. oQs-ZADC ambient drift
         // v50.0.0-beta.7 masterclass state machine: drift fires only when
         // crystal_dragon is enabled AND no drift is already active AND no
         // user override is pending. When drift fires, it sets drift_active
@@ -192,7 +192,7 @@ impl super::Cloud {
         // `true` at startup (event_loop_setup.rs — coredump fix, commit 2b0e28b)
         // and is only cleared by an ambient fire. When the ambient schedule is
         // empty, no ambient fire ever happens, so the flag stays `true`
-        // forever and would permanently block crystal dragon drift despite
+        // forever and would permanently block oQs-ZADC ambient drift despite
         // `crystal_dragon = true` in config. `ambient_schedule_active` is
         // the authoritative signal — when false, skip the user-override
         // check entirely.
@@ -272,7 +272,7 @@ impl super::Cloud {
         // DensityPulse, TemporalDilation) are cinematic "emotionally
         // resonant" events that perturb spawn density, luminance and
         // speed — owner directive: bench measures the critical path
-        // only (rain + 3 dragon engines), so no moments may spawn and
+        // only (rain + 3 oQs-ZADC engines), so no moments may spawn and
         // no per-frame moment bookkeeping may run during measurement.
         // PERF-4: skip under --no-effects — emergent moments perturb
         // render params (density, luminance, speed) purely for

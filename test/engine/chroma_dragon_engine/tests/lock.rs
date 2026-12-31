@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon Engine Lock — Phase 9-D
+//! # oQs-ZADC chroma lock — Phase 9-D
 //!
-//! Comprehensive invariant suite that locks the Chroma Dragon coloring
+//! Comprehensive invariant suite that locks the oQs-ZADC chroma engine coloring
 //! engine at its Phase 9 peak. Every public contract the engine guarantees
 //! is asserted here, so any future change that silently regresses an
 //! invariant fails CI before it reaches `main`.
@@ -80,7 +80,7 @@ use crate::chroma_dragon_engine::tuning::{
 };
 use crate::runtime::{ColorMode, ColorScheme};
 
-/// The Chroma Dragon coloring engine version tag.
+/// The oQs-ZADC chroma engine version tag.
 ///
 /// Bumped whenever a Phase lands that changes the engine's public contract
 /// (new invariant, new shader stage, retuned constant that shifts visual
@@ -101,9 +101,9 @@ use crate::runtime::{ColorMode, ColorScheme};
 /// - `"9-A"` — Phase 9-A: hue-preserving OKLab gradient variant (opt-in)
 /// - `"9-B (locked)"` — Phase 9-B: engine locked. All invariants asserted.
 /// - `"9-C (locked)"` — Phase 9-C: Cartesian removed, polar is sole path.
-/// - `"9-D (locked)"` — Phase 9-D: chroma dragon audit ). Adds
+/// - `"9-D (locked)"` — Phase 9-D: oQs-ZADC chroma audit ). Adds
 ///   `ColorPipeline` enum + `chroma::legacy` module. INV-19 asserts
-///   pipeline disclosure so the user can verify "chroma dragon active"
+///   pipeline disclosure so the user can verify "oQs-ZADC chroma active"
 ///   vs "legacy fallback" via `-v`, `--doctor`, and `--benchmark`.
 /// - `"9-E (locked)"` — night-frontier-Z4a: measured colorimetry. INV-20
 ///   pins the ΔE-OK JND continuity of the interpolation paths (adaptive
@@ -191,7 +191,7 @@ fn rgb_sum(c: (u8, u8, u8)) -> u16 {
 fn lock_inv01_engine_version_sentinel() {
     assert_eq!(
         CHROMA_DRAGON_ENGINE_VERSION, "9-E (locked)",
-        "Chroma Dragon engine version drifted. If this was intentional, update the \
+        "oQs-ZADC chroma engine version drifted. If this was intentional, update the \
          CHROMA_DRAGON_ENGINE_VERSION history comment and the INV-1 sentinel together."
     );
 }

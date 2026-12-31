@@ -21,7 +21,7 @@ fn group_sizes_are_14_each() {
 #[test]
 fn total_builtin_themes_is_42() {
     // 3 groups × 14 themes = 42 builtin ColorScheme variants actively
-    // mapped to Crystal Dragon drift. Reserved (Rainbow, Spectrum20) are
+    // mapped to oQs-ZADC ambient drift. Reserved (Rainbow, Spectrum20) are
     // excluded from drift and selectable only via explicit --color.
     let total = group_themes(TemperatureGroup::Cold).len()
         + group_themes(TemperatureGroup::Medium).len()

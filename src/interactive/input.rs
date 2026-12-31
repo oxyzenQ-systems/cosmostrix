@@ -484,7 +484,7 @@ pub(super) fn handle_keybinding(
             // pressed a key and took ownership of the visual state —
             // the ambient scheduler's snapback timer re-arms instead
             // of immediately re-asserting a phase over the fresh
-            // scene, and Crystal Dragon drift is free to begin a new
+            // scene, and oQs-ZADC ambient drift is free to begin a new
             // cycle from the re-applied palette.
             cloud.user_override_since_ambient = true;
             cloud.ambient_palette_locked = false;
@@ -578,7 +578,7 @@ pub(super) fn handle_keybinding(
                 cloud.apply_scene_runtime(next, charset_preset, user_ranges, def_ascii);
             // scene change is a user override — flag both. The palette
             // lock is cleared because the new scene may bring its own color
-            // (and Crystal Dragon should be free to drift from there until the
+            // (and oQs-ZADC ambient engine should be free to drift from there until the
             // next ambient fire re-locks).
             cloud.user_override_since_ambient = true;
             cloud.ambient_palette_locked = false;
@@ -703,7 +703,7 @@ pub(super) fn try_auto_snapback(ctx: &mut LoopCtx) -> bool {
     }
     let now = Instant::now();
     // v50.0.0-beta.7 masterclass state machine: snapback counts from
-    // drift_start (when Crystal Dragon drift fired), NOT from last_user_input_at.
+    // drift_start (when oQs-ZADC ambient drift fired), NOT from last_user_input_at.
     // This gives drift exactly ambient-snapback-secs of visibility before
     // ambient reverts. When drift is NOT active (no drift has fired this
     // cycle), fall back to last_user_input_at for manual user overrides.

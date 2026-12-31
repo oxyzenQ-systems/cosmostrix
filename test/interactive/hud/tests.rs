@@ -535,7 +535,7 @@ fn refresh_colors_assigns_dim_to_top_and_head_to_bottom() {
 
 #[test]
 fn refresh_colors_picks_up_runtime_palette_change_immediately() {
-    // HD-01 regression: palette change at runtime (c/C, Crystal Dragon drift,
+    // HD-01 regression: palette change at runtime (c/C, oQs-ZADC ambient drift,
     // live-config) must reflect on the next refresh_colors call — no
     // rate limit. With the old 4-level design + 1 Hz update_metrics,
     // the second call would have been a no-op.
@@ -582,7 +582,7 @@ fn refresh_colors_picks_up_runtime_palette_change_immediately() {
 #[test]
 fn refresh_colors_gradient_uses_twenty_five_distinct_stops() {
     // HD-01: 25 HUD rows now use 25 distinct palette stops (one per row),
-    // sweeping the full chroma dragon gradient top→bottom.
+    // sweeping the full oQs-ZADC chroma gradient top→bottom.
     // Z-master-1X round 5: bumped from 22 → 24 stops (dcel + tcel added).
     // NIGHT-hunter-9: bumped from 24 → 25 stops (rain added above dcel).
     let mut h = HudState::new();

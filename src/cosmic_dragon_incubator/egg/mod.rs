@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Cosmic Dragon Egg — Experimental Benchmarks
+//! # oQs-ZADC render engine Egg — Experimental Benchmarks
 //!
 //! Standalone benchmarks that probe the cost of low-level operations
 //! (syscalls, allocator behavior, cache effects) to inform future
@@ -23,7 +23,7 @@
 //!
 //! ## Policy
 //!
-//! Cosmic Dragon-egg benchmarks are honest experiments: they measure, report
+//! oQs-ZADC render egg benchmarks are honest experiments: they measure, report
 //! findings, and inform decisions. They do NOT become production code paths.
 //! When an experiment concludes, its findings are documented in
 //! `docs/archive/cosmic_dragon/FINDINGS.md` and the benchmark itself stays here as a

@@ -623,7 +623,7 @@ impl super::Droplet {
                     // (validated in Cloud::spawn). The LUT is sized to
                     // lines*vignette_lut_cols at resize time. Debug_assert
                     // keeps the safety contract visible without paying the
-                    // Option unwrap cost in release (Cosmic Dragon egg pattern).
+                    // Option unwrap cost in release (oQs-ZADC render egg pattern).
                     let idx = (line as usize) * (ctx.vignette_lut_cols as usize)
                         + (self.bound_col as usize);
                     debug_assert!(

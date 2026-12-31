@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Border message chroma dragon gradient tests.
+//! Border message oQs-ZADC chroma gradient tests.
 //!
 //! v50 (2026-08-17): regression tests for the smooth border gradient fix.
 //! The owner reported visible "gaps" between palette stops in the
@@ -84,7 +84,7 @@ fn single_stop_palette_returns_that_stop_for_any_t() {
 fn integer_t_returns_exact_palette_stop_no_interpolation() {
     // At integer boundaries (t=0.0, t=1/n, t=2/n, ..., t=1.0), the helper
     // must return the exact palette stop — no interpolation. This preserves
-    // palette-identity stops so the chroma dragon's anchor stops are
+    // palette-identity stops so the oQs-ZADC chroma's anchor stops are
     // unchanged. A regression here would mean even integer stops are being
     // blended, which would shift the palette's identity hues.
     let palette = vec![

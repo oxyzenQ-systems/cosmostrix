@@ -616,7 +616,7 @@ pub struct Args {
     /// in-process by the replay tests and across processes by the CI
     /// replay-oracle step). `--bench-frames` and `--screen-size` stay
     /// honored as deterministic inputs to the sequence; everything
-    /// host-dependent (env screen, terminal size, Crystal Dragon
+    /// host-dependent (env screen, terminal size, oQs-ZADC ambient engine
     /// polling) is force-disabled so the digest pins the render
     /// contract, not the machine.
     #[arg(
@@ -626,7 +626,7 @@ pub struct Args {
     )]
     pub bench_replay: bool,
 
-    /// Crystal Dragon Engine: ambient intelligence for palette drift.
+    /// oQs-ZADC ambient engine: ambient intelligence for palette drift.
     ///
     /// Maps system state (CPU or clock) to a temperature group
     /// (Cold/Medium/Hot) and selects color themes probabilistically.
@@ -638,11 +638,11 @@ pub struct Args {
         value_name = "BOOL",
         num_args = 1,
         value_parser = parse_true_false,
-        help = "Enable Crystal Dragon ambient color drift (true|false, default: false)"
+        help = "Enable oQs-ZADC ambient color drift (true|false, default: false)"
     )]
     pub crystal_dragon: Option<bool>,
 
-    /// v80.0.0-alpha.1: Crystal Dragon drift cadence (seconds).
+    /// v80.0.0-alpha.1: oQs-ZADC ambient drift cadence (seconds).
     ///
     /// Tunable harmony knob for combining crystal-dragon with ambient
     /// snapback — the drift cycle and the snapback timer share one
@@ -660,11 +660,11 @@ pub struct Args {
         value_name = "SECS",
         num_args = 1,
         value_parser = crate::cli::cli_parse::parse_secs_f64,
-        help = "Crystal Dragon drift cadence (0.0-86400.0 seconds = 24h ceiling, default: 60; accepts 60, 60s, 1m, 1h30m, 0.5d) — tune harmony with ambient-snapback-secs"
+        help = "oQs-ZADC ambient drift cadence (0.0-86400.0 seconds = 24h ceiling, default: 60; accepts 60, 60s, 1m, 1h30m, 0.5d) — tune harmony with ambient-snapback-secs"
     )]
     pub crystal_dragon_secs: Option<f64>,
 
-    /// v50: Power Dragon toggle. CLI flag `--power-dragon <true|false>`.
+    /// v50: oQs-ZADC power toggle. CLI flag `--power-dragon <true|false>`.
     /// When false, disables aggressive_throttle + idle FPS reduction
     /// (rain stays at user density/speed regardless of CPU pressure;
     /// v80.0.0-beta.1 enforced on the render path — pressure feed gated
@@ -675,7 +675,7 @@ pub struct Args {
         value_name = "BOOL",
         num_args = 1,
         value_parser = parse_true_false,
-        help = "Power Dragon adaptive protection (true|false, default: true)"
+        help = "oQs-ZADC power adaptive protection (true|false, default: true)"
     )]
     pub power_dragon: Option<bool>,
 

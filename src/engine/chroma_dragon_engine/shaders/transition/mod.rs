@@ -3,10 +3,10 @@
 
 //! # Perceptual Lab Smoothing at Palette Transition Wave
 //!
-//! Chroma Dragon Phase 5 — kills the brightness step at the palette
+//! oQs-ZADC chroma phase 5 — kills the brightness step at the palette
 //! transition wave line (L channel smoothing).
 //!
-//! Chroma Dragon Phase 8 — extends smoothing to the OKLab a/b chroma
+//! oQs-ZADC chroma phase 8 — extends smoothing to the OKLab a/b chroma
 //! channels using polar (chroma magnitude + hue angle) interpolation,
 //! so hue rotates through the natural chroma ring instead of cutting
 //! through the desaturated gray center. This is the "hue-preserving

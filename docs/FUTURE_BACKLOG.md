@@ -133,7 +133,7 @@
 > SECURITY_AUDIT.md (the surface says `--check-update`), the retired
 > `pro-linux-v3` alias + gnu target path in HIST_BENCH.md's living
 > reproduce/release-rule sections (dated records stay verbatim), the
-> chroma lock count 19 → 22 in THREE_DRAGON_ENGINES.md
+> chroma lock count 19 → 22 in OQS_ZADC_ENGINES.md
 > (lock_inv20_z4a + lock_inv22_z5b joined the family; incubator 17
 > confirmed), the drifted dependency census in MAINTENANCE.md (12
 > runtime deps, 2 dev, 124 lock packages), MAINTENANCE.md's second
@@ -172,7 +172,7 @@
 > - `src/engine/chroma_dragon_engine/README.md` — the phase-history 9-C
 >   row now names both removed variants (Cartesian + sRGB-linear),
 >   matching commit `2e20f6cc` and the lock-suite narrative.
-> - `docs/THREE_DRAGON_ENGINES.md` — the lock-suite sentence pointed at
+> - `docs/OQS_ZADC_ENGINES.md` — the lock-suite sentence pointed at
 >   a wrong glob; it now names the two real lock suites (Chroma 19
 >   invariants, Cosmic renderer 17 invariants) and the Crystal
 >   per-subsystem test suites.
@@ -235,7 +235,7 @@ removal/retirement/move/example framing on the line, in the preceding
 | `docs/RELEASE_GUARD.md` | removed `rc-smoke.sh` / `release-benchmark-report.sh` | "previously ran ... removed" history notes |
 | `docs/RULES.md` | removed `gen-density-presets.py` | "was deleted" (density-map retirement) |
 | `docs/VISUAL_IDENTITY.md` | removed `PRESET_BATTLE_VERDICT.md` | "was deleted by the 2026-08 orphan-doc cleanup" |
-| `docs/THREE_DRAGON_ENGINES.md` | retired `KEY.md` / `RULES.md` / `dragon-history.sh` | "former ... was retired 2026-09-20" narration |
+| `docs/OQS_ZADC_ENGINES.md` | retired `KEY.md` / `RULES.md` / `dragon-history.sh` | "former ... was retired 2026-09-20" narration |
 | `benchmark/HIST_BENCH.md` | removed `bench-compare.sh` / `release-benchmark-report.sh` | "historical ... removed" measurement records |
 | `docs/LIVE_RELOAD_BEHAVIOR.md` | removed `live_pty_trace.log` (v51.2 ambient lab evidence) | "the trace log itself was later removed in a benchmark-artifact cleanup" framing (registered NIGHT-improve-2) |
 | `benchmark/bench-labs/v51_2_pdragon_ambient/README.md` | removed `live_pty_trace.log` | "(removed in a later benchmark-artifact cleanup)" bullet framing (registered NIGHT-improve-2) |

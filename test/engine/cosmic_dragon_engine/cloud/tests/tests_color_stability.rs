@@ -146,7 +146,7 @@ fn monolith_color_does_not_drift_without_opt_in() {
     );
 }
 
-// Test 4: Crystal Dragon drift is opt-in only
+// Test 4: oQs-ZADC ambient drift is opt-in only
 
 #[test]
 fn crystal_dragon_is_opt_in_only() {
@@ -160,7 +160,7 @@ fn crystal_dragon_is_opt_in_only() {
 
     // Now enable crystal_dragon
     cloud.crystal_dragon = true;
-    // Reset crystal dragon poll timer so the drift check fires immediately
+    // Reset oQs-ZADC ambient poll timer so the drift check fires immediately
     cloud.crystal_dragon_last_poll = None;
     // Seed the RNG to a known value that exercises the drift path
     cloud.mt = StdRng::seed_from_u64(0xDEAD_BEEF);
@@ -168,7 +168,7 @@ fn crystal_dragon_is_opt_in_only() {
     let mut frame = Frame::new(cloud.cols, cloud.lines, cloud.palette.bg);
     let frame_dt = Duration::from_micros(16_667);
 
-    // Simulate 40 minutes with crystal_dragon ON — the Crystal Dragon Engine
+    // Simulate 40 minutes with crystal_dragon ON — the oQs-ZADC ambient engine
     // polls periodically and applies drift with non-zero probability, so over
     // 40 simulated minutes we should see at least one palette transition.
     // This removes the flakiness that plagued this test on slow FreeBSD CI
@@ -188,7 +188,7 @@ fn crystal_dragon_is_opt_in_only() {
 
     assert!(
         drifted,
-        "With crystal_dragon=true, the Crystal Dragon Engine should eventually drift \
+        "With crystal_dragon=true, the oQs-ZADC ambient engine should eventually drift \
          to a related scheme (expected at least one drift in 40 simulated minutes)"
     );
 }
@@ -379,7 +379,7 @@ fn crystal_dragon_drift_allowed_with_custom_palette() {
 }
 
 // v30 strengthen (Bug #5): set_color_scheme re-applies color_tune.
-// Without this, the first crystal dragon drift would silently drop the
+// Without this, the first oQs-ZADC ambient drift would silently drop the
 // user's --color-tune settings. Test: set a non-identity tune, call
 // set_color_scheme, verify the palette still has the tune applied.
 
@@ -424,13 +424,13 @@ fn set_color_scheme_reapplies_color_tune() {
     );
 }
 
-/// Phase D Bug #7 fix: Crystal Dragon Engine min_dwell_secs prevents
+/// Phase D Bug #7 fix: oQs-ZADC ambient engine min_dwell_secs prevents
 /// rapid oscillation. Two consecutive polls within min_dwell_secs of a
 /// theme transition cannot both trigger a palette drift, even if the RNG
 /// would roll drift both times.
 ///
 /// NOTE: The old PALETTE_DRIFT_COOLDOWN_SECS / last_palette_drift mechanism
-/// was removed when palette drift moved to the Crystal Dragon Engine. The
+/// was removed when palette drift moved to the oQs-ZADC ambient engine. The
 /// equivalent cooldown is now min_dwell_secs in CrystalDragonControl.
 #[test]
 fn crystal_dragon_dwell_prevents_rapid_oscillation() {
@@ -438,7 +438,7 @@ fn crystal_dragon_dwell_prevents_rapid_oscillation() {
     cloud.crystal_dragon = true;
 
     let start = Instant::now();
-    // Force the crystal dragon poll timer to fire on the next rain_at call.
+    // Force the oQs-ZADC ambient poll timer to fire on the next rain_at call.
     cloud.crystal_dragon_last_poll = None;
     // Use a seed that is known to roll drift on the first poll.
     cloud.mt = StdRng::seed_from_u64(0xBEEF_CAFE);
@@ -446,7 +446,7 @@ fn crystal_dragon_dwell_prevents_rapid_oscillation() {
     let mut frame = Frame::new(cloud.cols, cloud.lines, cloud.palette.bg);
     let frame_dt = Duration::from_micros(16_667);
 
-    // Run 60 seconds of simulated time. The Crystal Dragon Engine's
+    // Run 60 seconds of simulated time. The oQs-ZADC ambient engine's
     // min_dwell_secs prevents rapid oscillation. Track scheme changes.
     let mut scheme_changes = 0u32;
     let mut prev_scheme = cloud.color_scheme;
@@ -459,7 +459,7 @@ fn crystal_dragon_dwell_prevents_rapid_oscillation() {
         }
     }
 
-    // The Crystal Dragon Engine's min_dwell_secs prevents rapid oscillation.
+    // The oQs-ZADC ambient engine's min_dwell_secs prevents rapid oscillation.
     // Over 60s, the number of scheme changes should be bounded (not
     // unbounded rapid oscillation). We allow up to 10 transitions as a
     // generous upper bound — the exact limit depends on min_dwell_secs
@@ -549,7 +549,7 @@ fn z_master_1x_round4_inherit_resets_drift_cycle_state() {
 }
 
 /// Z-master-1X round 4: inherit_ecosystem_state still carries the
-/// Crystal Dragon SENSOR state (crystal_dragon_sensor, _last_poll)
+/// oQs-ZADC ambient engine SENSOR state (crystal_dragon_sensor, _last_poll)
 /// across live reload. The sensor represents the engine's understanding
 /// of the system (CPU point, EMA, theme entered-at), not the per-cycle
 /// drift bookkeeping — so it should survive a config change. This test
@@ -630,13 +630,13 @@ fn reset_preserves_ecosystem_state() {
 }
 
 /// Strengthen #14: verify every ColorScheme variant can be used with
-/// the Crystal Dragon Engine without panic. This catches the case where
+/// the oQs-ZADC ambient engine without panic. This catches the case where
 /// a new variant is added to ColorScheme but forgotten in the Crystal
-/// Dragon Engine's temperature group mapping — which would cause a panic
+/// The oQs-ZADC ambient engine's temperature group mapping — which would cause a panic
 /// or incorrect drift behavior.
 ///
 /// The old `family_for` pipeline was removed when palette drift moved to
-/// the Crystal Dragon Engine (point-based temperature group system with
+/// the oQs-ZADC ambient engine (point-based temperature group system with
 /// calc-v1 probabilistic weighted selection). This test verifies the new
 /// engine handles every builtin scheme.
 #[test]
@@ -680,7 +680,7 @@ fn crystal_dragon_handles_every_builtin_scheme() {
     ];
     let start = Instant::now();
     // For each variant, enable crystal_dragon and run a few frames.
-    // The point is to verify the Crystal Dragon Engine can handle
+    // The point is to verify the oQs-ZADC ambient engine can handle
     // every variant without panic.
     for &scheme in &test_schemes {
         let mut cloud = Cloud::new(
@@ -705,7 +705,7 @@ fn crystal_dragon_handles_every_builtin_scheme() {
         }
     }
     // If we got here without panic, every variant is handled by the
-    // Crystal Dragon Engine's temperature group mapping.
+    // oQs-ZADC ambient engine's temperature group mapping.
 }
 
 // ── v80.0.0-beta.2 HUD honesty: custom palette name tracking ──

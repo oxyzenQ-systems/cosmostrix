@@ -3,29 +3,29 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Crystal Dragon Engine — Complete Documentation
+# oQs-ZADC ambient engine — Complete Documentation
 
 > **Source code = truth.** This document is the human-readable companion
 > to `src/engine/crystal_dragon_engine/`. When code and doc disagree, the code
 > wins. Every constant, function signature, and behavior described here
 > is mirrored 1:1 in the Rust source.
 
-## 1. What the Crystal Dragon Engine Is
+## 1. What the oQs-ZADC ambient engine Is
 
-The Crystal Dragon is **ambient intelligence for palette drift and
+The oQs-ZADC ambient engine is **ambient intelligence for palette drift and
 time-of-day scene scheduling**. It is one of cosmostrix's three
-cooperating dragon engines:
+cooperating oQs-ZADC engines:
 
 | Engine | Owns | Code Root |
 |--------|------|----------|
-| **Cosmic Dragon** (rendering) | "Did this cell change?" — diff-based render loop, dirty tracking, ANSI stream output | `src/engine/cosmic_dragon_engine/cloud/`, `src/engine/cosmic_dragon_engine/frame.rs`, `src/engine/cosmic_dragon_engine/terminal/`, `src/engine/cosmic_dragon_engine/runtime.rs` |
-| **Chroma Dragon** (coloring) | "What color should this cell be now?" — palette construction, OKLab gradient, post-FX, anomaly halos | `src/engine/chroma_dragon_engine/` |
-| **Crystal Dragon** (ambient) | "Should the palette drift, and to what?" — sensor sampling, temperature classification, weighted theme selection, time-of-day scene schedule | `src/engine/crystal_dragon_engine/` (this module) |
+| **oQs-ZADC render engine** (rendering) | "Did this cell change?" — diff-based render loop, dirty tracking, ANSI stream output | `src/engine/cosmic_dragon_engine/cloud/`, `src/engine/cosmic_dragon_engine/frame.rs`, `src/engine/cosmic_dragon_engine/terminal/`, `src/engine/cosmic_dragon_engine/runtime.rs` |
+| **oQs-ZADC chroma engine** (coloring) | "What color should this cell be now?" — palette construction, OKLab gradient, post-FX, anomaly halos | `src/engine/chroma_dragon_engine/` |
+| **oQs-ZADC ambient engine** (ambient) | "Should the palette drift, and to what?" — sensor sampling, temperature classification, weighted theme selection, time-of-day scene schedule | `src/engine/crystal_dragon_engine/` (this module) |
 
-The Crystal Dragon never paints pixels itself. It watches the system
+The oQs-ZADC ambient engine never paints pixels itself. It watches the system
 state (CPU% or wall-clock), decides when a palette drift is appropriate,
 selects the new theme via probabilistic weighted selection, and delegates
-the actual visual transition to the Chroma Dragon's 300 ms OKLab wave
+the actual visual transition to the oQs-ZADC chroma engine's 300 ms OKLab wave
 shader.
 
 ## 2. Subsystem Map (Source of Truth)
@@ -92,7 +92,7 @@ Live-reload applies edits immediately: the rebuilt CloudConfig reaches
 `inherit_ecosystem_state` no longer carries the old cloud's control
 (that would pin the pre-edit cadence — the exact bug class the knob
 exists to fix). Verbose (`-v`) prints the effective value + provenance
-in the Dragon Systems section, and the post-exit final runtime state
+in the oQs-ZADC engines section, and the post-exit final runtime state
 tracks it with a `(was X)` suffix when a mid-run edit changed it.
 
 The min-dwell anti-flicker floor is **min(60 s, cadence)**
@@ -137,7 +137,7 @@ pub(crate) enum CrystalDragonSensorMode {
 ```rust
 pub(crate) enum CrystalDragonCalcMethod {
     Calc,    // calc-v1: legacy no-memory weighted selection (constructed only in tests)
-    CalcV2,  // Pattern state machine with DriftHistory recency memory (implemented, the default since Dragon Engine v2)
+    CalcV2,  // Pattern state machine with DriftHistory recency memory (implemented, the default since the oQs-ZADC ambient engine v2)
 }
 ```
 
@@ -248,7 +248,7 @@ Warm yellows, oranges, fiery reds. Warm, energetic aesthetic.
 
 `Rainbow`, `Spectrum20`. These span the full color spectrum and don't
 fit a single temperature. They remain available via explicit
-`--color <name>` selection, but the Crystal Dragon will never drift
+`--color <name>` selection, but the oQs-ZADC ambient engine will never drift
 into them.
 
 ## 6. calc-v1 Selection Algorithm (Source: `point_system/mod.rs`)
@@ -299,8 +299,8 @@ random theme, skipping the current one.
 
 ## 7. Transition Bridge
 
-The Crystal Dragon does **not** implement its own visual transition.
-It delegates entirely to the Chroma Dragon's proven 300 ms OKLab wave
+The oQs-ZADC ambient engine does **not** implement its own visual transition.
+It delegates entirely to the oQs-ZADC chroma engine's proven 300 ms OKLab wave
 shader via `Cloud::set_color_scheme(new_scheme)`.
 
 `crystal_dragon_tick()` returns `Option<ColorScheme>` directly —
@@ -312,15 +312,15 @@ apply, which:
 2. Stores the new palette.
 3. Sets `transition_start = Some(Instant::now())`.
 4. Triggers the 300 ms top-to-bottom OKLab wave transition in the
-   Chroma Dragon shader pipeline.
+   oQs-ZADC chroma engine shader pipeline.
 
-This contract ensures all 6 color-change paths (Crystal Dragon drift,
+This contract ensures all 6 color-change paths (oQs-ZADC ambient drift,
 ambient scheduler, `c`/`C` keys, live-config reload, ambient snapback,
 and startup) use the same smooth transition.
 
 ## 8. Ambient Scheduler (Source: `ambient/mod.rs` + `ambient_scheduler/mod.rs`)
 
-The ambient scheduler is the second subsystem of the Crystal Dragon.
+The ambient scheduler is the second subsystem of the oQs-ZADC ambient engine.
 It drives **time-of-day scene switching** via `ambient.<HH-MM> = <scene>`
 keys in `config.toml`.
 
@@ -343,7 +343,7 @@ eliminating the precedence confusion of the legacy multi-field format.
 
 The previous archived `adaptive-custom` subsystem accepted entries
 like `ambient.15-00 = neon-purple, signal, speed=50, density=0.65`.
-The Crystal Dragon rejects this with a migration error. To preserve
+The oQs-ZADC ambient engine rejects this with a migration error. To preserve
 the entry, define a custom scene:
 
 ```toml
@@ -448,13 +448,13 @@ ambient_diag: startup=N rx=N reapply=N snapback=N cfg_rebuilds=N
 
 ## 10. Owner Decisions (Locked-in)
 
-These choices were made by the owner during the Crystal Dragon design
+These choices were made by the owner during the oQs-ZADC ambient engine design
 phase and are now invariants of the engine:
 
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
 | HUD indicator | **Silent-Elegant (Option A)** — no HUD indicator, no verbose drift-event logging | The engine should be felt, not seen. |
-| Calc method | **calc-v2** (pattern state machine with DriftHistory recency memory, default since Dragon Engine v2) | calc-v1 (legacy no-memory weighted selection) retained for A/B and constructed only in tests. |
+| Calc method | **calc-v2** (pattern state machine with DriftHistory recency memory, default since the oQs-ZADC ambient engine v2) | calc-v1 (legacy no-memory weighted selection) retained for A/B and constructed only in tests. |
 | Polling interval | **60 s default** (v80.0.0-alpha.1: user-tunable via `crystal-dragon-secs`, 0.0..=86400.0; min-dwell floor = min(60 s, cadence) since S-master-HUNT-3) | Slow enough to feel organic, fast enough to react to real load within a minute; the tunable exists for ambient harmony, not for its own sake — and it is REAL below 60 s (the floor yields). |
 | Sensor mode | **CPU primary, CLOCK fallback** | CPU is the meaningful signal; CLOCK is the graceful degradation when CPU sampling is unsupported. |
 | Phase switching | **Instant** (no smoothstep blend) | Owner explicitly asked for snappy boundaries, not 5-minute cross-fades. |
@@ -466,7 +466,7 @@ phase and are now invariants of the engine:
 
 When Crystal selects a new theme, `crystal_dragon_tick()` returns
 `Some(new_scheme)`. The caller invokes `Cloud::set_color_scheme(new_scheme)`,
-which triggers the Chroma Dragon's 300 ms OKLab wave transition. Crystal
+which triggers the oQs-ZADC chroma engine's 300 ms OKLab wave transition. Crystal
 never paints pixels.
 
 ### 11.2 Crystal <- User override (`c`/`C`/`x` keys)
@@ -478,7 +478,7 @@ When the user presses `c` (cycle color), `C` (reverse cycle), or `x`
 2. Clears `cloud.ambient_palette_locked`.
 3. Applies the user's selection immediately.
 
-The Crystal Dragon's next poll tick sees the user override flag and
+The oQs-ZADC ambient engine's next poll tick sees the user override flag and
 **does not drift** — the user is in control. The override persists until
 the user has been idle for `ambient-snapback-secs` (default 30s,
 `AUTO_SNAPBACK_DELAY_SECS` — the timer reference is the last user input
@@ -489,7 +489,7 @@ overrides never block drift (see the Z-master-1X note below).
 **Z-master-1X**: when the ambient schedule is empty, `user_override_since_ambient`
 stays `true` forever (no ambient fire to clear it), but the drift gate in
 `cloud/post_rain.rs` skips the override check when `ambient_schedule_active == false`.
-So manual user overrides do NOT block crystal dragon drift when ambient is off —
+So manual user overrides do NOT block oQs-ZADC ambient drift when ambient is off —
 the engine continues to drift on its configured poll cadence
 (`crystal-dragon-secs`, default 60s) regardless of the
 override flag. See `docs/AMBIENT_SCHEDULER.md` "Self-reset when ambient is OFF".
@@ -522,7 +522,7 @@ tuned online while watching the HUD.
 
 If the user has explicitly disabled ambient (empty schedule or
 `snapback_killed` flag), no snapback occurs — the user's last manual
-selection persists, and the Crystal Dragon's drift cycle self-resets
+selection persists, and the oQs-ZADC ambient engine's drift cycle self-resets
 after `crystal_dragon_control.polling_secs` (the effective
 `crystal-dragon-secs`, default 60s) so drift continues to fire on
 its poll cadence (Z-master-1X round 2, commit `40bad33`; window made
@@ -542,7 +542,7 @@ test subdir convention). Tests cover:
 | `ambient` | `ambient/tests.rs` | Config parsing, validation, scene-custom interaction, startup apply |
 | `ambient_scheduler` | `ambient_scheduler/tests.rs` | Dynamic idle/wake timing, reload behavior, edge cases |
 
-Run all Crystal Dragon tests:
+Run all oQs-ZADC ambient engine tests:
 
 ```bash
 cargo test crystal_dragon
@@ -570,8 +570,8 @@ source.
 ## 14. See Also
 
 - [`docs/AMBIENT_SCHEDULER.md`](AMBIENT_SCHEDULER.md) — Focused doc on the ambient scheduler subsystem.
-- [`docs/THREE_DRAGON_ENGINES.md`](THREE_DRAGON_ENGINES.md) — High-level overview of all three dragon engines and how they cooperate.
-- [`docs/CENTRAL_CONTROL_POWER_DRAGON.md`](CENTRAL_CONTROL_POWER_DRAGON.md) — Power management / thermal / self-healing subsystem (separate from Crystal Dragon).
+- [`docs/OQS_ZADC_ENGINES.md`](OQS_ZADC_ENGINES.md) — High-level overview of all three oQs-ZADC engines and how they cooperate.
+- [`docs/OQS_ZADC_POWER_ENGINE.md`](OQS_ZADC_POWER_ENGINE.md) — Power management / thermal / self-healing subsystem (separate from oQs-ZADC ambient engine).
 - [`src/engine/chroma_dragon_engine/mod.rs`](../src/engine/chroma_dragon_engine/mod.rs) — The coloring engine that Crystal delegates transitions to.
 - [`src/cosmic_dragon_incubator/mod.rs`](../src/cosmic_dragon_incubator/mod.rs) — The rendering engine (incubator namespace; actual rendering code lives in `src/engine/cosmic_dragon_engine/cloud/`, `src/engine/cosmic_dragon_engine/frame.rs`, `src/engine/cosmic_dragon_engine/terminal/`, `src/engine/cosmic_dragon_engine/runtime.rs`).
 

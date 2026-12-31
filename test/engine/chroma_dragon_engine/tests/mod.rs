@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Chroma Dragon tests (Pattern C — dedicated tests/ subdir).
+//! oQs-ZADC chroma engine tests (Pattern C — dedicated tests/ subdir).
 //!
 //! Previously co-located as `chroma/color_detection_tests.rs` and
 //! `chroma/lock_tests.rs`, loaded via `#[path]` from `chroma/mod.rs`

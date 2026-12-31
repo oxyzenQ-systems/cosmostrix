@@ -4,7 +4,7 @@
 //! HUD color helpers — extracted from `hud/mod.rs` to keep that file
 //! under the 800-LOC cap.
 //!
-//! Owns the chroma dragon gradient computation + hue-preserving
+//! Owns the oQs-ZADC chroma gradient computation + hue-preserving
 //! brightness boost for HUD row colors. Both functions are pure
 //! (stateless, no Cloud coupling) and were the cleanest extraction
 //! targets in the HUD subsystem.
@@ -15,11 +15,11 @@
 
 use crossterm::style::Color;
 
-// HD-01 (HUD chroma dragon integration): the previous 4-stop
+// HD-01 (HUD oQs-ZADC chroma integration): the previous 4-stop
 // `compute_rain_gradient` helper has been replaced by the per-row-stop
 // gradient below. The old design paired 2 HUD rows per palette stop
 // (dim/trail/mid/head × 2 = 8 rows); the new design gives each row its
-// own palette stop, sweeping the full chroma dragon gradient top→bottom.
+// own palette stop, sweeping the full oQs-ZADC chroma gradient top→bottom.
 // This matches the border message's per-cell chroma sweep philosophy,
 // applied per-LINE for text readability.
 // v50 (2026-08-15): bumped from 8 → 9 stops after adding the `cid:`
@@ -45,7 +45,7 @@ use crossterm::style::Color;
 // screensize from 23 to 24. The gradient divisor is now 24.0
 // (25 entries, indices 0-24).
 
-/// HD-01 (HUD chroma dragon integration): compute a 25-stop chroma gradient
+/// HD-01 (HUD oQs-ZADC chroma integration): compute a 25-stop chroma gradient
 /// sweeping the active palette's full color range across all 25 HUD rows.
 ///
 /// Each row `i ∈ [0..25]` samples `palette_colors` at interpolation
@@ -115,15 +115,15 @@ pub(crate) fn compute_chroma_gradient_25(palette_colors: &[Color]) -> [Color; 25
     // The previous discrete sampling produced visible bands when the palette
     // had fewer stops than the HUD has rows (e.g. a 3-stop palette + 22 HUD
     // rows → 6+ rows sharing the same color block). The owner explicitly
-    // flagged this category as inconsistent with the chroma dragon smoothness
+    // flagged this category as inconsistent with the oQs-ZADC chroma smoothness
     // mandate: "audit which color-processing sites are not yet using
-    // chroma dragon interpolation optimally ... can look inconsistent
+    // oQs-ZADC chroma interpolation optimally ... can look inconsistent
     // if not unified". Every visible color surface must route through
-    // the chroma dragon pipeline for consistency.
+    // the oQs-ZADC chroma pipeline for consistency.
     //
     // With interpolation, every HUD row gets a smoothly-varying color even
     // when the palette is small — matching the border message's smooth
-    // gradient behavior and the chroma dragon's per-cell sweep philosophy.
+    // gradient behavior and the oQs-ZADC chroma's per-cell sweep philosophy.
     // The `brighten_color` floor (TARGET_V=200) is still applied AFTER
     // interpolation to guarantee readability on a black background.
     //

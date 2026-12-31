@@ -116,13 +116,13 @@ pub(crate) fn print_doctor_report(args: &Args) {
         s.field("dirty_tracking", ri.dirty_tracking);
         s.field("io_strategy", ri.io_strategy);
         s.field("color_depth", ri.color_depth);
-        // (chroma dragon audit): disclose the active color pipeline
+        // (oQs-ZADC chroma audit): disclose the active color pipeline
         // alongside color_depth. The user runs `cosmostrix --doctor` to
         // verify the runtime environment -- without `color_pipeline` they
         // could see `color_depth: 24-bit truecolor` and still not know
-        // whether the chroma dragon engine was actually driving the
+        // whether the oQs-ZADC chroma engine was actually driving the
         // palette construction or whether the bypasses were doing raw RGB
-        // math. Owner directive: "all color -> chroma dragon first ->
+        // math. Owner directive: "all color -> oQs-ZADC chroma first ->
         // fallback legacy rgb/srgb".
         let pipeline = ColorPipeline::detect(effective);
         // night-dragon-maintenance-1, the zelynic verdict canon: the
@@ -242,7 +242,7 @@ pub(crate) fn print_doctor_report(args: &Args) {
         s.field(
             "crystal_dragon",
             if args.crystal_dragon.unwrap_or(false) {
-                "on (Crystal Dragon ambient color drift — point-based temperature group system)"
+                "on (oQs-ZADC ambient color drift — point-based temperature group system)"
             } else {
                 "off (default — palette is sticky for the entire session)"
             },
@@ -270,7 +270,7 @@ pub(crate) fn print_doctor_report(args: &Args) {
         s.field("build", cpu.build_variant);
     }
 
-    // CRYSTAL DRAGON ENGINE section — ambient intelligence diagnostics.
+    // oQs-ZADC AMBIENT ENGINE section — ambient intelligence diagnostics.
     //
     // Shows default config + fresh sensor probe. This is NOT the runtime
     // sensor (which is owned by the event loop); it is a diagnostic probe
@@ -278,7 +278,7 @@ pub(crate) fn print_doctor_report(args: &Args) {
     // from runtime at any given moment — the purpose is to verify that
     // the sensor subsystem works (CPU detection, fallback, etc.).
     {
-        let s = r.section("Crystal Dragon engine");
+        let s = r.section("oQs-ZADC ambient engine");
         let now = std::time::Instant::now();
         let control = crate::crystal_dragon_engine::CrystalDragonControl::default();
         let sensor = crate::crystal_dragon_engine::CrystalDragonSensor::new(now, control);
@@ -305,7 +305,7 @@ pub(crate) fn print_doctor_report(args: &Args) {
         // v80.0.0-alpha.1: renamed polling_secs -> polling_secs_default so
         // the label is honest (this probe always shows the DEFAULT 60.0 —
         // the runtime value may be user-tuned via --crystal-dragon-secs /
-        // the crystal-dragon-secs config key; see CRYSTAL_DRAGON_ENGINE.md).
+        // the crystal-dragon-secs config key; see OQS_ZADC_AMBIENT_ENGINE.md).
         s.field("polling_secs_default", &control.polling_secs.to_string());
         s.field("drift_chance", &control.drift_chance.to_string());
         s.field("source", "diagnostic probe (not runtime state)");
@@ -532,14 +532,14 @@ pub(crate) fn print_doctor_report(args: &Args) {
         // verdict). cosmostrix cannot detect the user's font (no escape
         // sequence for it), but it CAN detect the terminal emulator via
         // TERM_PROGRAM and recommend a font that pairs well with cosmostrix's
-        // chroma dragon gradients.
+        // oQs-ZADC chroma gradients.
         if !term_program.is_empty() {
             s.advice(&format!(
-                "TERM_PROGRAM={} detected; for the masterclass chroma dragon look, pair this terminal with JetBrains Mono, Iosevka, or Monaspace Krypton (see README 'Recommended Fonts')",
+                "TERM_PROGRAM={} detected; for the masterclass oQs-ZADC chroma look, pair this terminal with JetBrains Mono, Iosevka, or Monaspace Krypton (see README 'Recommended Fonts')",
                 term_program
             ));
         } else {
-            s.advice("TERM_PROGRAM unset; for the masterclass chroma dragon look, use JetBrains Mono, Iosevka, or Monaspace Krypton (see README 'Recommended Fonts')");
+            s.advice("TERM_PROGRAM unset; for the masterclass oQs-ZADC chroma look, use JetBrains Mono, Iosevka, or Monaspace Krypton (see README 'Recommended Fonts')");
         }
 
         // Re-check unicode usage for advice
@@ -565,7 +565,7 @@ pub(crate) fn print_doctor_report(args: &Args) {
             if uses_katakana {
                 // KATAKANA preset uses half-width katakana (U+FF66–U+FF9D),
                 // which are single-cell glyphs — NOT full-width CJK. The
-                // Cosmic Dragon principle forbids wide chars permanently.
+                // oQs-ZADC render principle forbids wide chars permanently.
                 s.advice("font suggestions (half-width katakana): Noto Sans CJK JP, Source Han Sans, IPAexGothic");
             } else {
                 s.advice("font suggestions: Noto Sans Mono, DejaVu Sans Mono");

@@ -24,7 +24,7 @@ fn self_healer_p1_does_not_downgrade_before_window() {
     let t0 = Instant::now();
     // 29 seconds of sustained high pressure — one second short of the
     // 30s downgrade window. Should NOT fire DowngradeScene.
-    // Dragon Engine v2: PreemptiveThrottle MAY fire (it's lighter than
+    // oQs-ZADC ambient engine v2: PreemptiveThrottle MAY fire (it's lighter than
     // DowngradeScene — just sets aggressive_throttle, no scene change).
     // The test only asserts no DOWNGRADE happens before the window.
     for i in 0..29 {
@@ -345,7 +345,7 @@ fn self_healer_respects_overridden_thresholds_in_observe() {
     assert!(h.is_downgraded());
 }
 
-// ── Dragon Engine v2 depth-verify: predictive EMA throttle ──────────────
+// ── oQs-ZADC ambient engine v2 depth-verify: predictive EMA throttle ──────────────
 //
 // The v2 merge (d55442d) shipped the EMA trend predictor + PreemptiveThrottle
 // action but ZERO tests for the predictive path (all 18 existing tests cover

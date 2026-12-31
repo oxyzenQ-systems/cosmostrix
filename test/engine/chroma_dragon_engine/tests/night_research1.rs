@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! NIGHT-research-1 (2026-09-05): Chroma Dragon pipeline coverage tests.
+//! NIGHT-research-1 (2026-09-05): oQs-ZADC chroma engine pipeline coverage tests.
 //!
-//! Owner question: "is the chroma dragon included when the user runs
+//! Owner question: "is the oQs-ZADC chroma included when the user runs
 //! `cosmostrix --benchmark`, and is there an auto fallback to legacy
-//! when the OS/terminal cannot use the chroma dragon (tty, non-terminal,
+//! when the OS/terminal cannot use the oQs-ZADC chroma (tty, non-terminal,
 //! unsupported terminal, new unknown terminal)?"
 //!
 //! Answers locked here as executable contracts:
@@ -13,7 +13,7 @@
 //! 1. CHROMA IN BENCHMARK: yes — benchmark mode never disables the chroma
 //!    engine (only `crystal_dragon` palette drift is forced off for p99
 //!    determinism). Every terminal that resolves `ColorMode::TrueColor`
-//!    renders every benchmark cell through the Chroma Dragon branches
+//!    renders every benchmark cell through the oQs-ZADC chroma engine branches
 //!    (`is_chroma()` call sites in droplet/draw.rs, rain_post.rs,
 //!    phosphor.rs, ...), and the report discloses
 //!    `color_pipeline: chroma_dragon` + `chroma_in_benchmark` in the
@@ -30,7 +30,7 @@
 //!    truecolor-NATIVE terminals (alacritty, xterm-kitty, xterm-ghostty,
 //!    wezterm, foot, contour) to Color16 -> legacy_rgb — silently losing
 //!    the OKLab gradient, climate post-FX, and halos. The owner
-//!    directive is "chroma dragon first -> fallback legacy rgb/srgb":
+//!    directive is "oQs-ZADC chroma first -> fallback legacy rgb/srgb":
 //!    a terminal that is truecolor by construction must keep the chroma
 //!    engine active. `termdetect::hosts::TRUECOLOR_TERM_HINTS` (matched
 //!    case-insensitively as a TERM substring) now upgrades exactly those
@@ -65,7 +65,7 @@ fn truecolor_native_term_names_resolve_truecolor_without_colorterm() {
         assert_eq!(
             detect_color_mode_from_terms("", term),
             ColorMode::TrueColor,
-            "TERM={term} with no COLORTERM must resolve TrueColor (chroma dragon first)"
+            "TERM={term} with no COLORTERM must resolve TrueColor (oQs-ZADC chroma first)"
         );
     }
 }
@@ -216,7 +216,7 @@ fn term_hints_truecolor_rejects_non_hint_terms() {
 
 #[test]
 fn chroma_first_end_to_end_pipeline_resolution() {
-    // End-to-end: a truecolor-native TERM keeps the Chroma Dragon
+    // End-to-end: a truecolor-native TERM keeps the oQs-ZADC chroma engine
     // engine; everything the owner listed as "cannot use chroma" falls
     // back to legacy. This is the one-line summary of the whole hunt.
     assert_eq!(

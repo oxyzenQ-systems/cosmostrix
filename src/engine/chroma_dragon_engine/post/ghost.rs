@@ -3,7 +3,7 @@
 
 //! # Palette-aware Ghost Color
 //!
-//! Chroma Dragon Innovation I — replaces the hardcoded `GHOST_BASE_COLOR`
+//! oQs-ZADC chroma Innovation I — replaces the hardcoded `GHOST_BASE_COLOR`
 //! in `cloud::events::ghost` with a color derived from the current palette's
 //! darkest stop.
 //!

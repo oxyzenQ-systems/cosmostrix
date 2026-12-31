@@ -141,8 +141,8 @@ pub fn default_to_ascii() -> bool {
 ///    `termdetect::hosts::TRUECOLOR_TERM_HINTS`) → TrueColor.
 ///    NIGHT-research-1: covers SSH/`sudo`/older-terminal sessions where
 ///    `COLORTERM` was stripped in transit; the owner directive is
-///    "chroma dragon first -> fallback legacy rgb/srgb", so a
-///    truecolor-by-construction terminal must keep the Chroma Dragon
+///    "oQs-ZADC chroma first -> fallback legacy rgb/srgb", so a
+///    truecolor-by-construction terminal must keep the oQs-ZADC chroma engine
 ///    engine active instead of silently degrading to legacy 16-color.
 /// 5. `TERM` contains `256color` → Color256
 /// 6. anything else (unknown/unset TERM, plain xterm, screen, st) →

@@ -21,7 +21,7 @@ pub enum ColorMode {
 
 /// Which color pipeline is active for the current run.
 ///
-/// The Chroma Dragon engine (`src/engine/chroma_dragon_engine/`) is the primary coloring
+/// The oQs-ZADC chroma engine (`src/engine/chroma_dragon_engine/`) is the primary coloring
 /// authority — it owns palette construction (OKLab gradient since v30),
 /// per-cell base shader (`resolve_cell_color`), atmospheric post-FX
 /// (`apply_climate`), palette-aware ghost color, and palette-aware
@@ -30,7 +30,7 @@ pub enum ColorMode {
 /// per-channel brightness/blend equations, but without OKLab palette
 /// construction, perceptual blending, or atmospheric drift.
 ///
-/// Detection rule (owner directive: "all color -> chroma dragon first
+/// Detection rule (owner directive: "all color -> oQs-ZADC chroma first
 /// -> fallback legacy rgb/srgb"):
 /// - `ColorMode::TrueColor` -> `ChromaDragon`
 /// - `ColorMode::{Color256, Color16, Mono}` -> `LegacyRgb`
@@ -49,7 +49,7 @@ pub enum ColorMode {
 /// can verify which path is running.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColorPipeline {
-    /// Chroma Dragon engine: OKLab gradient, perceptual blend,
+    /// oQs-ZADC chroma engine: OKLab gradient, perceptual blend,
     /// climate post-FX, head halo, L-smoothing, subpixel jitter.
     /// Active when `ColorMode == TrueColor`.
     ChromaDragon,
@@ -102,7 +102,7 @@ impl ColorPipeline {
         }
     }
 
-    /// True when the Chroma Dragon engine is the active pipeline.
+    /// True when the oQs-ZADC chroma engine is the active pipeline.
     /// Used by hot-path call sites to branch between the chroma
     /// helper and the legacy helper without a runtime string compare.
     #[must_use]

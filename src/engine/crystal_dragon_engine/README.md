@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Crystal Dragon Engine
+# oQs-ZADC ambient engine
 
-The Crystal Dragon Ambient Intelligence Engine — CPU-aware palette
+The oQs-ZADC ambient engine — CPU-aware palette
 drift and time-of-day ambient scheduling for cosmostrix. Audited at
 peak (commit `69af079`, 2026-08-19) and held at Long-Term Support
 quality by the per-subsystem test files: any change to this directory
@@ -126,7 +126,7 @@ The audit confirmed the engine is already at peak. Specifically:
 
 ## A/B Benchmark Verification
 
-The Crystal Dragon is exercised on a 60-second polling cycle, NOT per
+The oQs-ZADC ambient engine is exercised on a 60-second polling cycle, NOT per
 frame. Its contribution to the per-frame benchmark is zero (sensor
 polling happens off-frame). The A/B comparison confirmed no regression
 in the surrounding engine:
@@ -158,7 +158,7 @@ in the surrounding engine:
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
 | HUD indicator | **Silent-Elegant (Option A)** — no HUD indicator, no verbose drift-event logging | The engine should be felt, not seen. |
-| Calc method | **calc-v2** (weighted CDF + DriftHistory recency memory — default since the Dragon Engine v2 merge) | calc-v1 (no-memory CDF) stays as legacy fallback. |
+| Calc method | **calc-v2** (weighted CDF + DriftHistory recency memory — default since the oQs-ZADC ambient engine v2 merge) | calc-v1 (no-memory CDF) stays as legacy fallback. |
 | Polling interval | **60 s default** (v80.0.0-alpha.1: tunable via `crystal-dragon-secs`, 0.0..=86400.0 — the harmony knob for ambient snapback coordination) | Slow enough to feel organic, fast enough to react to real load within a minute. |
 | Sensor mode | **CPU primary, CLOCK fallback** | CPU is the meaningful signal; CLOCK is the graceful degradation when CPU sampling is unsupported. |
 | Phase switching | **Instant** (no smoothstep blend) | Owner explicitly asked for snappy boundaries, not 5-minute cross-fades. |

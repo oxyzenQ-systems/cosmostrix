@@ -521,7 +521,7 @@ fn apply_config_values(
         args.color_bg = bg;
         config_touched.insert("color_bg");
     }
-    // Crystal Dragon Engine config.
+    // oQs-ZADC ambient engine config.
     // v50-beta.3: CLI --crystal-dragon=true|false wins over config.
     // Previously config-only; now both paths set args.crystal_dragon: Option<bool>.
     if let Some(v) = config_value(matches, cfg, "crystal_dragon", "crystal-dragon")

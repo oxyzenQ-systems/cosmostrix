@@ -5,7 +5,7 @@
 //!
 //! Extracted from `bench.rs` to reduce file pressure before Phase 6
 //! visual work. Contains all benchmark output formatting helpers,
-//! metric meaning constants, COSMIC DRAGON ENGINE diagnostics formatting,
+//! metric meaning constants, oQs-ZADC RENDER ENGINE diagnostics formatting,
 //! and the premium benchmark report builder.
 //!
 //! Behavior is unchanged — all fields, labels, and values remain identical
@@ -50,7 +50,7 @@ pub(crate) use bench_report_data::{BenchReportData, CosmeticsReport};
 ///
 /// This is the cold-path formatting function. It constructs a `Report`
 /// with all required sections (SYSTEM, RENDERER, CONFIG, PERFORMANCE,
-/// THROUGHPUT, TIMING, COSMIC DRAGON ENGINE) and prints it to
+/// THROUGHPUT, TIMING, oQs-ZADC RENDER ENGINE) and prints it to
 /// stdout. The caller is responsible for cleaning up the live progress
 /// UI before calling this function.
 pub(crate) fn build_premium_report(data: &BenchReportData) {
@@ -155,9 +155,9 @@ pub(crate) fn build_premium_report(data: &BenchReportData) {
         s.field("glitch", &data.glitch_enabled.to_string());
         s.field("glitch_level", data.glitch_level);
         s.field("glitch_pct", &format!("{:.1}", data.glitch_pct));
-        // (chroma dragon audit): disclose the active color pipeline and
+        // (oQs-ZADC chroma audit): disclose the active color pipeline and
         // the chroma engine status during benchmark. The owner's question
-        // "is the chroma dragon enable/disable during --benchmark?" is
+        // "is the oQs-ZADC chroma enable/disable during --benchmark?" is
         // answered here in plain text. Chroma is ENABLED in benchmark mode
         // — only crystal_dragon `drift` is disabled (palette rebuilds inject
         // timing spikes that break p99/max determinism). Climate drift
@@ -198,10 +198,10 @@ pub(crate) fn build_premium_report(data: &BenchReportData) {
     // file under its 800-LOC guard.
     crate::envstat::render_section(&mut r, &data.env);
 
-    // ── Cosmic Dragon engine metrics ─────────────────────────────────────────
+    // ── oQs-ZADC render engine metrics ─────────────────────────────────────────
     // All engine-specific metrics grouped under this header.
     {
-        let s = r.section("Cosmic Dragon engine metrics");
+        let s = r.section("oQs-ZADC render engine metrics");
         // Engine description (audit 2026-08-23): the old one-liner
         // "(diff-based + phosphor)" under-described the engine — the owner
         // remembered it listing the actual techniques. Every term below is
@@ -210,7 +210,7 @@ pub(crate) fn build_premium_report(data: &BenchReportData) {
         // the caches, and the zero-alloc guarantee.
         s.field(
             "engine",
-            "The Cosmic Dragon Diff-Based Rendering Engine (generation dirty-tracking, dual-path differential/row-RLE, SGR cache, branchless bold, phosphor afterglow)",
+            "The oQs-ZADC render engine (diff-based) (generation dirty-tracking, dual-path differential/row-RLE, SGR cache, branchless bold, phosphor afterglow)",
         );
         s.field(
             "techniques",

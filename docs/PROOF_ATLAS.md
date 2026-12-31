@@ -33,7 +33,7 @@ inherits its number's truth from
 
 | # | The innovation | Proof artifact(s) | The verifier |
 |---|---|---|---|
-| 1 | The diff-based render path (the Cosmic Dragon) | [frame.rs](../src/engine/cosmic_dragon_engine/frame.rs), [draw.rs](../src/engine/cosmic_dragon_engine/terminal/draw.rs), [last_frame.rs](../src/engine/cosmic_dragon_engine/terminal/last_frame.rs) | `cargo test cosmic_dragon_incubator::tests::lock` |
+| 1 | The diff-based render path (the oQs-ZADC render engine) | [frame.rs](../src/engine/cosmic_dragon_engine/frame.rs), [draw.rs](../src/engine/cosmic_dragon_engine/terminal/draw.rs), [last_frame.rs](../src/engine/cosmic_dragon_engine/terminal/last_frame.rs) | `cargo test cosmic_dragon_incubator::tests::lock` |
 | 2 | The output path (row-RLE + pre-formatted SGR) | [draw.rs](../src/engine/cosmic_dragon_engine/terminal/draw.rs), [bolt/](../src/bolt/), the `escape_ctrl` fuzz target | Chroma lock INV-14/15 + the [fuzz lane](../.github/workflows/fuzz.yml) |
 | 3 | The three-layer parallax depth system | [droplet/draw.rs](../src/droplet/draw.rs), [central_control_rains/](../src/central_control_rains/) | the `test/central_control_rains/` seat |
 | 4 | Phosphor persistence (CRT afterglow) | [phosphor.rs](../src/engine/cosmic_dragon_engine/cloud/phosphor.rs), [phosphor_anomaly.rs](../src/engine/cosmic_dragon_engine/cloud/phosphor_anomaly.rs) | the `tests_phosphor*.rs` cloud seats |
@@ -43,12 +43,12 @@ inherits its number's truth from
 | 8 | Ghost-kanji cinematic events | [ghost_events.rs](../src/engine/cosmic_dragon_engine/cloud/ghost_events.rs) | [RENDER_ENGINE.md](RENDER_ENGINE.md) + the PTY lanes |
 | 9 | The entropy drift ecosystem | [ecosystem.rs](../src/engine/cosmic_dragon_engine/cloud/ecosystem.rs) | [RENDER_ENGINE.md](RENDER_ENGINE.md) + [ENDURANCE.md](ENDURANCE.md) |
 | 10 | Smooth pause (the exponential-decay easing family) | [pause.rs](../src/engine/cosmic_dragon_engine/cloud/pause.rs), [tests_pause_smooth_hunt8.rs](../test/engine/cosmic_dragon_engine/cloud/tests/tests_pause_smooth_hunt8.rs) | the pause/resume cloud seats |
-| 11 | The Chroma Dragon OKLab pipeline (Phase 9-E) | [palette/mod.rs](../src/engine/chroma_dragon_engine/palette/mod.rs), [lock.rs](../test/engine/chroma_dragon_engine/tests/lock.rs) | `cargo test chroma` (INV-01..INV-22) |
+| 11 | The oQs-ZADC chroma OKLab pipeline (Phase 9-E) | [palette/mod.rs](../src/engine/chroma_dragon_engine/palette/mod.rs), [lock.rs](../test/engine/chroma_dragon_engine/tests/lock.rs) | `cargo test chroma` (INV-01..INV-22) |
 | 12 | The central color theme registry | [catalog.rs](../src/engine/chroma_dragon_engine/catalog.rs), [themes.rs](../src/engine/chroma_dragon_engine/catalog/themes.rs) | Chroma lock full-catalog sweep (INV-02) |
 | 13 | Color tune (the per-channel multipliers) | [tuning.rs](../src/engine/chroma_dragon_engine/tuning.rs) | the `--color-tune` contract ([FAQ.md](FAQ.md)) |
-| 14 | Crystal Dragon ambient drift | [crystal_dragon_engine/](../src/engine/crystal_dragon_engine/), [ambient/tests.rs](../test/engine/crystal_dragon_engine/ambient/tests.rs) | `cargo test crystal` |
+| 14 | oQs-ZADC ambient drift | [crystal_dragon_engine/](../src/engine/crystal_dragon_engine/), [ambient/tests.rs](../test/engine/crystal_dragon_engine/ambient/tests.rs) | `cargo test crystal` |
 | 15 | The ambient scheduler (time-of-day scenes) | [ambient_scheduler/](../src/engine/crystal_dragon_engine/ambient_scheduler/), [tests.rs](../test/engine/crystal_dragon_engine/ambient_scheduler/tests.rs) | `cargo test ambient_scheduler` + [AMBIENT_SCHEDULER.md](AMBIENT_SCHEDULER.md) |
-| 16 | The Power Dragon (adaptive throttle, byte budgets) | [power_manager/](../src/central_control_power_dragon/power_manager/), [tests.rs](../test/central_control_power_dragon/power_manager/tests.rs) | `cargo test central_control_power_dragon` |
+| 16 | The oQs-ZADC power engine (adaptive throttle, byte budgets) | [power_manager/](../src/central_control_power_dragon/power_manager/), [tests.rs](../test/central_control_power_dragon/power_manager/tests.rs) | `cargo test central_control_power_dragon` |
 | 17 | The self-healing stack (P1, P2, Endurance Health Score) | [self_healer/](../src/central_control_power_dragon/self_healer/), [endurance_health.rs](../src/central_control_power_dragon/endurance_health.rs) | the self-healer + audit seats |
 | 18 | Live config reload (the hybrid watcher) | [watcher.rs](../src/config/live_config/watcher.rs), [live_config_poll/](../src/config/live_config_poll/) | `cargo test live_config live_config_poll` + [LIVE_RELOAD_BEHAVIOR.md](LIVE_RELOAD_BEHAVIOR.md) |
 | 19 | The CLI suggestion engine (did-you-mean) | [suggestion.rs](../src/cli/suggestion.rs), [clap_suggestion.rs](../test/tests/clap_suggestion.rs), [cli_suggestion_stresstest.sh](../scripts/depth/cli_suggestion_stresstest.sh) | `cargo test clap_suggestion` |
@@ -57,7 +57,7 @@ inherits its number's truth from
 | 22 | Terminal tier detection (the xterm.js OOM guard) | [termdetect/](../src/termdetect/), [TERMINAL_COMPATIBILITY.md](TERMINAL_COMPATIBILITY.md) | `cargo test termdetect` |
 | 23 | The zero-dependency benchmark stack | [bench/](../src/bench/), [bench-runner.py](../scripts/bench/bench-runner.py) | the `test/bench/` seat + [BENCHMARKING.md](BENCHMARKING.md) |
 | 24 | The fourteen rain styles (six motion-math systems) | [type_rain/](../src/engine/cosmic_dragon_engine/cloud/type_rain/) | the style research records + the Chroma color-cap pins |
-| 25 | The Cosmic Dragon Incubator | [cosmic_dragon_incubator/](../src/cosmic_dragon_incubator/), [lock.rs](../test/cosmic_dragon_incubator/tests/lock.rs) | `cargo test cosmic_dragon_incubator` |
+| 25 | The oQs-ZADC render incubator | [cosmic_dragon_incubator/](../src/cosmic_dragon_incubator/), [lock.rs](../test/cosmic_dragon_incubator/tests/lock.rs) | `cargo test cosmic_dragon_incubator` |
 | 26 | The live HUD | [hud/](../src/interactive/hud/), [HUD.md](HUD.md) | the `test/interactive/` seat |
 | 27 | The cinematic intro | [intro_style/](../src/intro_style/) | the `test/intro_style/` seat |
 | 28 | The safepath gate | [safepath/](../src/safepath/) | the `test/safepath/` seat |

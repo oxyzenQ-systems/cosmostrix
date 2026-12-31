@@ -15,7 +15,7 @@ Master index of all cosmostrix documentation. Use this as your map when returnin
 | Run a benchmark | [BENCHMARKING.md](BENCHMARKING.md) |
 | Tune the rain visuals | [CENTRAL_CONTROL_RAINS_USAGE.md](CENTRAL_CONTROL_RAINS_USAGE.md) |
 | Understand the render engine | [RENDER_ENGINE.md](RENDER_ENGINE.md) |
-| Understand the architecture | [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md) |
+| Understand the architecture | [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md) |
 | Build from source | [README.md § Installation](../README.md#installation) |
 | Release a new version | [workflow/ABOUT_CI.md](workflow/ABOUT_CI.md) |
 | Recover a broken terminal | `cosmostrix --reset-terminal` or [TERMINAL_KILL_CLEANUP.md](TERMINAL_KILL_CLEANUP.md) |
@@ -27,7 +27,7 @@ Master index of all cosmostrix documentation. Use this as your map when returnin
 | Doc | Covers |
 |-----|--------|
 | [RENDER_ENGINE.md](RENDER_ENGINE.md) | Diff-based rendering engine spec (`src/engine/cosmic_dragon_engine/`) |
-| [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md) | Full architecture deep-dive (`src/`) |
+| [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md) | Full architecture deep-dive (`src/`) |
 | [INNOVATIONS.md](INNOVATIONS.md) | **The innovation ledger** — every innovation as problem, mechanism, truth file, and verifier, in dependency order |
 | [PROOF_ATLAS.md](PROOF_ATLAS.md) | **The proof atlas** — one page routing every innovation entry to its proof artifact (test file, CI lane, bench-labs record, audit doc) with the verifier to run |
 | [PHILOSOPHY.md](PHILOSOPHY.md) | Why cosmostrix exists, design principles |
@@ -36,7 +36,7 @@ Master index of all cosmostrix documentation. Use this as your map when returnin
 | [CLI_SUGGESTION_SYSTEM.md](CLI_SUGGESTION_SYSTEM.md) | Did-you-mean suggestion engine (edit-distance policy, shared by every value surface) |
 | [FAQ.md](FAQ.md) | Q/A record: OKLab and custom palettes, custom-block completeness contract, live-reload rejections |
 
-**Three cooperating engines**: the **Cosmic Dragon** diff-based rendering engine (owns *what cells changed* — `src/engine/cosmic_dragon_engine/`), the **Chroma Dragon** coloring engine (owns *what color a cell becomes* — `src/engine/chroma_dragon_engine/`), and the **Crystal Dragon** ambient intelligence engine (owns *what mood the rain should have* — `src/engine/crystal_dragon_engine/`). See [THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md) for the cooperation model.
+**Three cooperating engines**: the **oQs-ZADC render engine** (diff-based) (owns *what cells changed* — `src/engine/cosmic_dragon_engine/`), the **oQs-ZADC chroma engine** (owns *what color a cell becomes* — `src/engine/chroma_dragon_engine/`), and the **oQs-ZADC ambient engine** (owns *what mood the rain should have* — `src/engine/crystal_dragon_engine/`). See [OQS_ZADC_ENGINES.md](OQS_ZADC_ENGINES.md) for the cooperation model.
 
 ## Benchmarking & Performance
 
@@ -48,7 +48,7 @@ Master index of all cosmostrix documentation. Use this as your map when returnin
 | [ENDURANCE.md](ENDURANCE.md) | Long-run endurance testing, memory leak detection |
 | [RELEASE_GUARD.md](RELEASE_GUARD.md) | Performance regression gates for releases |
 | [RAPL_ACCESS.md](RAPL_ACCESS.md) | Granting RAPL read access for ENERGY metrics |
-| [CENTRAL_CONTROL_POWER_DRAGON.md](CENTRAL_CONTROL_POWER_DRAGON.md) | Power Dragon subsystem (aggressive throttle, idle FPS reduction, thermal + self-heal gates) — off-switch: `power-dragon = false` |
+| [OQS_ZADC_POWER_ENGINE.md](OQS_ZADC_POWER_ENGINE.md) | oQs-ZADC power subsystem (aggressive throttle, idle FPS reduction, thermal + self-heal gates) — off-switch: `power-dragon = false` |
 | [../benchmark/bench-labs/BENCH_LABS.md](../benchmark/bench-labs/BENCH_LABS.md) | **The A/B lab record index** — the hand-maintained map of every bench-labs campaign (baseline/after JSON pairs + AB_REPORT verdicts) |
 | [../benchmark/research/COMPETITOR_COMPARISON.md](../benchmark/research/COMPETITOR_COMPARISON.md) | The naive-baseline comparison research (dated evidence; the removed `naive_matrix.py` baseline story is registered in [FUTURE_BACKLOG.md](FUTURE_BACKLOG.md)) |
 
@@ -60,28 +60,28 @@ Master index of all cosmostrix documentation. Use this as your map when returnin
 
 The atmosphere engine subsystem was eliminated at commit `07b44b5` (2026-08-05). Historical spec at [archive/specs/ATMOSPHERE_ENGINE.md](archive/specs/ATMOSPHERE_ENGINE.md); elimination record at [archive/audits/ATMOSPHERE_SUBSYSTEM_ARCHIVAL.md](archive/audits/ATMOSPHERE_SUBSYSTEM_ARCHIVAL.md). Subsystems still sharing the "atmosphere" name (`src/engine/chroma_dragon_engine/post/climate/mod.rs`, the autonomous atmospheric evolution pass in `src/engine/cosmic_dragon_engine/cloud/ecosystem.rs`) are separate and remain live.
 
-## Color & Theming (Chroma Dragon)
+## Color & Theming (oQs-ZADC chroma engine)
 
 | Doc | Covers |
 |-----|--------|
-| [THREE_DRAGON_ENGINES.md](THREE_DRAGON_ENGINES.md) | High-level overview of the three-engine cooperation model (`src/engine/`) |
+| [OQS_ZADC_ENGINES.md](OQS_ZADC_ENGINES.md) | High-level overview of the three-engine cooperation model (`src/engine/`) |
 | [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md) | The visual identity system — depth layers, palette narrative, identity decisions |
-| [../README.md § Chroma Dragon](../README.md#the-chroma-dragon-coloring-engine) | High-level overview, Phase 9-E lock (`src/engine/chroma_dragon_engine/`) |
+| [../README.md § oQs-ZADC chroma engine](../README.md#the-chroma-dragon-coloring-engine) | High-level overview, Phase 9-E lock (`src/engine/chroma_dragon_engine/`) |
 | [src/engine/chroma_dragon_engine/catalog.rs](../src/engine/chroma_dragon_engine/catalog.rs) | **Central color theme registry** — single source of truth |
 | [src/engine/chroma_dragon_engine/palette/mod.rs](../src/engine/chroma_dragon_engine/palette/mod.rs) | Palette construction, OKLab interpolation |
 | [src/engine/chroma_dragon_engine/tuning.rs](../src/engine/chroma_dragon_engine/tuning.rs) | `--color-tune` key=value tuning |
 
 **Adding a new color theme**: add a variant to `ColorScheme` in `src/engine/cosmic_dragon_engine/runtime.rs`, then add one `ThemeDef` to `THEMES` in `src/engine/chroma_dragon_engine/catalog.rs`. `--list-colors`, `--color <name>`, and `build_palette()` auto-discover from the registry.
 
-## Ambient Intelligence (Crystal Dragon)
+## Ambient Intelligence (oQs-ZADC ambient engine)
 
 | Doc | Covers |
 |-----|--------|
-| [CRYSTAL_DRAGON_ENGINE.md](CRYSTAL_DRAGON_ENGINE.md) | **Complete documentation** — source-code-as-truth reference for `src/engine/crystal_dragon_engine/`. Covers every subsystem, the selection algorithms, and the ambient scheduler. |
+| [OQS_ZADC_AMBIENT_ENGINE.md](OQS_ZADC_AMBIENT_ENGINE.md) | **Complete documentation** — source-code-as-truth reference for `src/engine/crystal_dragon_engine/`. Covers every subsystem, the selection algorithms, and the ambient scheduler. |
 | [AMBIENT_SCHEDULER.md](AMBIENT_SCHEDULER.md) | Focused doc on the ambient scheduler thread (time-of-day scene switching) |
 | [src/engine/crystal_dragon_engine/mod.rs](../src/engine/crystal_dragon_engine/mod.rs) | Top-level module doc — the canonical source-of-truth header |
 
-**Two subsystems, one engine**: (1) **Palette drift** — sensor (CPU%/CLOCK) -> 1–99 point -> temperature group -> probabilistic weighted theme selection -> 300 ms OKLab wave transition via Chroma Dragon. (2) **Ambient scheduler** — config-driven `ambient.HH-MM = <scene>` time-of-day scene switching via a dynamic idle/wake thread (zero CPU between phase boundaries).
+**Two subsystems, one engine**: (1) **Palette drift** — sensor (CPU%/CLOCK) -> 1–99 point -> temperature group -> probabilistic weighted theme selection -> 300 ms OKLab wave transition via oQs-ZADC chroma engine. (2) **Ambient scheduler** — config-driven `ambient.HH-MM = <scene>` time-of-day scene switching via a dynamic idle/wake thread (zero CPU between phase boundaries).
 
 ## Terminal Compatibility & Recovery
 
@@ -142,10 +142,10 @@ index owns the map; these docs live beside the code they govern):
 | [../src/RULES_LOC.md](../src/RULES_LOC.md) | src/ LOC limits — hard 800 / soft 500, the split pattern and exemptions |
 | [../scripts/README.md](../scripts/README.md) | scripts/ layout — entry points and the size policy |
 | [../fuzz/seeds/README.md](../fuzz/seeds/README.md) | The fuzz lane's seed anchors (the committed hostile-input corpus) |
-| [../src/cosmic_dragon_incubator/README.md](../src/cosmic_dragon_incubator/README.md) | Cosmic Dragon Incubator policy (the experimental namespace, distinct from the production engines) |
-| [../src/engine/cosmic_dragon_engine/README.md](../src/engine/cosmic_dragon_engine/README.md) | The Cosmic Dragon engine's audited-peak record |
-| [../src/engine/chroma_dragon_engine/README.md](../src/engine/chroma_dragon_engine/README.md) | The Chroma Dragon engine's audited-peak record |
-| [../src/engine/crystal_dragon_engine/README.md](../src/engine/crystal_dragon_engine/README.md) | The Crystal Dragon engine's audited-peak record |
+| [../src/cosmic_dragon_incubator/README.md](../src/cosmic_dragon_incubator/README.md) | oQs-ZADC render incubator policy (the experimental namespace, distinct from the production engines) |
+| [../src/engine/cosmic_dragon_engine/README.md](../src/engine/cosmic_dragon_engine/README.md) | The oQs-ZADC render engine's audited-peak record |
+| [../src/engine/chroma_dragon_engine/README.md](../src/engine/chroma_dragon_engine/README.md) | The oQs-ZADC chroma engine's audited-peak record |
+| [../src/engine/crystal_dragon_engine/README.md](../src/engine/crystal_dragon_engine/README.md) | The oQs-ZADC ambient engine's audited-peak record |
 
 ## Coming Back After a Long Break?
 

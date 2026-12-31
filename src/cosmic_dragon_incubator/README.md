@@ -3,22 +3,22 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Cosmic Dragon Incubator — Policy
+# oQs-ZADC render incubator — Policy
 
 This directory is the **incubator namespace** for cosmostrix v15+ features
 and experimental subsystems. It exists to keep the substantive rendering
 engine (`cosmic_dragon_engine/`) and other stable modules untouched while
-new Cosmic Dragon-era experimental work lands in a clearly-branded home.
+new oQs-ZADC render-era experimental work lands in a clearly-branded home.
 
 ## Naming clarification
 
 The directory name `cosmic_dragon_incubator/` is intentionally distinct
-from the substantive dragon engines (`cosmic_dragon_engine/`,
+from the substantive oQs-ZADC engines (`cosmic_dragon_engine/`,
 `chroma_dragon_engine/`, `crystal_dragon_engine/`). Those contain
 thousands of LOC of production code; this directory contains experimental
 / concluded work only (~630 LOC).
 
-The actual Cosmic Dragon rendering engine code lives at
+The actual oQs-ZADC render engine rendering engine code lives at
 `src/engine/cosmic_dragon_engine/` with 4 subsystems:
 
 - `src/engine/cosmic_dragon_engine/cloud/` (rain simulation, monolith, render
@@ -39,12 +39,12 @@ experimental work only.
 
 ## 0. Engine Topology — Substantive Engine Now Consolidated
 
-The Cosmic Dragon Diff-Based Rendering Engine is consolidated under
+The oQs-ZADC render engine (diff-based) is consolidated under
 `src/engine/cosmic_dragon_engine/` with 4 subsystems (cloud, frame, terminal,
 runtime). The previous "Flat Forever" policy (modules at crate root)
 was overturned by owner mandate on 2026-08-19 to make the engine's
 substantive status explicit and align directory naming with the other
-dragon engines.
+oQs-ZADC engines.
 
 | Subsystem                                | LOC     | Role                                                                  |
 |------------------------------------------|--------:|-----------------------------------------------------------------------|
@@ -91,7 +91,7 @@ NOT re-exports.
 
 ### For competitors reading this repo
 
-The brand "Cosmic Dragon Diff-Based Rendering Engine" lives in the
+The brand "oQs-ZADC render engine (diff-based)" lives in the
 docs, the benchmark output, the changelog, and the code's behavior —
 and now also in the directory name. The folder IS a substantive
 declaration, not the moat. The moat is the hard-won diff logic that
@@ -107,7 +107,7 @@ you will have to reimplement from scratch if you cannot read it.
 2. **Mature modules can graduate.** Once a `cosmic_dragon_incubator/`
    module stabilizes and is no longer experimental, it may be promoted
    to a substantive location (e.g., `cosmic_dragon_engine/<subsystem>/`
-   if it's rendering-related, or another dragon engine if it's coloring
+   if it's rendering-related, or another oQs-ZADC engine if it's coloring
    or ambient). The reverse never happens — stable code is never
    demoted back into the incubator.
 
@@ -129,7 +129,7 @@ you will have to reimplement from scratch if you cannot read it.
 
 ## Anatomy
 
-The Cosmic Dragon incubator is organized by poetic anatomical function:
+The oQs-ZADC render incubator is organized by poetic anatomical function:
 
 | Subdir    | Concern                              | Status        |
 |-----------|--------------------------------------|---------------|
@@ -167,7 +167,7 @@ This namespace has cycled through names as its role clarified:
    ~200 LOC of experimental work.
 
 4. **`src/cosmic_dragon_incubator/`** (2026-08-19): renamed because the
-   `_engine` suffix was misleading. The substantive dragon engines
+   `_engine` suffix was misleading. The substantive oQs-ZADC engines
    (`chroma_dragon_engine/`, `crystal_dragon_engine/`) contain thousands
    of LOC of production code; this directory is an incubator that holds
    ~200 LOC of experimental / concluded work. The `_incubator` suffix
@@ -197,7 +197,7 @@ When a `cosmic_dragon_incubator/` module is ready to graduate:
 1. Move the file from
    `src/cosmic_dragon_incubator/<anatomy>/<name>.rs` to a substantive
    location (e.g., `src/engine/cosmic_dragon_engine/<subsystem>/<name>.rs` if
-   rendering-related, or another dragon engine if coloring/ambient).
+   rendering-related, or another oQs-ZADC engine if coloring/ambient).
 2. Update `src/cosmic_dragon_incubator/<anatomy>/mod.rs` to remove the
    now-empty module declaration. If the anatomy directory becomes empty,
    delete its `mod.rs` and the directory itself.

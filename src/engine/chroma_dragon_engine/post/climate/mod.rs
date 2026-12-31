@@ -3,7 +3,7 @@
 
 //! # Climate Shader
 //!
-//! Chroma Dragon Innovation G — integrated atmospheric post-processing.
+//! oQs-ZADC chroma Innovation G — integrated atmospheric post-processing.
 //!
 //! ## Problem (pre-Phase-3-G)
 //!

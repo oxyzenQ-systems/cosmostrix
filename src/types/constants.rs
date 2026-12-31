@@ -68,7 +68,7 @@ pub(crate) const MONOLITH_EFFECTIVE_SPEED_MAX: f32 = SPEED_MAX;
 /// Dirty threshold ratio: if dirty cells >= total/N, do full redraw.
 ///
 /// Dragon-fight experiment : bumped from 3 → 8 based on the
-/// `threshold_sweep` cosmic dragon egg benchmark. The crossover point
+/// `threshold_sweep` oQs-ZADC render egg benchmark. The crossover point
 /// where diff-path cost equals full-redraw cost is size-independent
 /// at ~13% dirty (4 bytes/cell full-redraw vs 30 bytes/dirty diff).
 /// The old `3` (33%) was 2.5× too permissive — diff path stayed active
@@ -103,7 +103,7 @@ pub(crate) const MAX_TERMINAL_LINES: u16 = 500;
 ///     renderer. u16 nominally supports up to 65535, but the cell-grid allocation
 ///     is the hard floor.
 ///
-/// Cosmic dragon verdict to "8k or 4k?": 8K UHD is the maximum. 4K is the
+/// The oQs-ZADC render engine's verdict to "8k or 4k?": 8K UHD is the maximum. 4K is the
 /// recommended daily-driver; 8K is the ceiling for stress benchmarks. Anything
 /// larger is a memory benchmark, not a render benchmark.
 pub(crate) const BENCH_MAX_COLS: u16 = 7680;

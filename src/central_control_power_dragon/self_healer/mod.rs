@@ -84,7 +84,7 @@ pub(crate) enum SelfHealAction {
     /// normalize + cooldown mark bundled) instead of the raw
     /// `hint_reclaim_pages()`.
     TriggerHealthMitigation,
-    /// Dragon Engine v2: predictive throttle. The EMA trend shows pressure
+    /// oQs-ZADC ambient engine v2: predictive throttle. The EMA trend shows pressure
     /// rising rapidly — activate aggressive_throttle BEFORE the reactive
     /// downgrade threshold is hit. The event loop sets
     /// `cloud.aggressive_throttle = true` (same as DowngradeScene but
@@ -124,7 +124,7 @@ pub(crate) struct PerformanceSelfHealer {
     /// When the last health mitigation was triggered. Used for the
     /// cooldown window.
     last_health_mitigation: Option<Instant>,
-    // ── Dragon Engine v2: predictive trend tracking ──
+    // ── oQs-ZADC ambient engine v2: predictive trend tracking ──
     /// EMA of perf_pressure (alpha 0.3 — responsive but smoothed).
     /// Tracks the recent pressure trend so the healer can predict
     /// spikes BEFORE they hit the reactive downgrade threshold.
@@ -207,7 +207,7 @@ impl PerformanceSelfHealer {
         now: Instant,
         health_score: Option<f64>,
     ) -> SelfHealAction {
-        // ── Dragon Engine v2: update EMA trend ──
+        // ── oQs-ZADC ambient engine v2: update EMA trend ──
         // Alpha 0.3 — responsive enough to catch real spikes, smoothed
         // enough to ignore single-frame jitter.
         const PREDICTIVE_EMA_ALPHA: f32 = 0.3;
@@ -216,7 +216,7 @@ impl PerformanceSelfHealer {
             self.pressure_ema * (1.0 - PREDICTIVE_EMA_ALPHA) + perf_pressure * PREDICTIVE_EMA_ALPHA;
         let trend = self.pressure_ema - self.pressure_ema_prev;
 
-        // ── Dragon Engine v2: predictive preemptive throttle ──
+        // ── oQs-ZADC ambient engine v2: predictive preemptive throttle ──
         // If pressure is rising rapidly (trend > 0.05 per tick) AND we're
         // not already downgraded AND pressure is in the "warning zone"
         // (above pressure_low but below pressure_high), fire preemptive
@@ -342,7 +342,7 @@ impl PerformanceSelfHealer {
         self.low_pressure_since = None;
         self.pre_degraded_scene = None;
         self.is_downgraded = false;
-        // Dragon Engine v2: reset the predictive EMA trend state too.
+        // oQs-ZADC ambient engine v2: reset the predictive EMA trend state too.
         // A scene switch (user intent) or config rebuild means the old
         // pressure history is stale — keeping it would let the healer
         // fire PreemptiveThrottle on a phantom trend carried over from

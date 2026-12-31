@@ -11,7 +11,7 @@
 //! emit 4 MB frames and learn about congestion only AFTER the pipe
 //! filled (the HUNT-23 drain backoff, reactive by construction). This
 //! module models the CONSUMER: what it costs each terminal family to
-//! parse one frame, so the Power Dragon can pace the producer BEFORE
+//! parse one frame, so the oQs-ZADC power engine can pace the producer BEFORE
 //! congestion builds.
 //!
 //! ## The model
@@ -57,7 +57,7 @@
 //!
 //! ## What it feeds (zero new surface)
 //!
-//! - Power Dragon budget: `budget_bytes_per_frame` — the per-frame
+//! - oQs-ZADC power engine budget: `budget_bytes_per_frame` — the per-frame
 //!   byte allowance at the current effective cadence, consumed by
 //!   `PowerManager::observe_reader_cost` (the reader backoff rides the
 //!   same lever HUNT-23 chose: FPS pacing, no visual side effects).
@@ -136,7 +136,7 @@ impl TerminalFamily {
 
     /// The predicted consumer parse cost of one frame, in milliseconds:
     /// the frame's bytes over the family's sustainable rate. The one
-    /// number the Power Dragon compares against the frame period.
+    /// number the oQs-ZADC power engine compares against the frame period.
     pub(crate) fn predicted_parse_ms(self, frame_bytes: u64) -> f64 {
         (frame_bytes as f64) / (self.sustainable_bytes_per_sec() as f64) * 1000.0
     }

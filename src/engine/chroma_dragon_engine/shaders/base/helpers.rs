@@ -4,7 +4,7 @@
 //! Shader helper functions — extracted from `shaders/base/mod.rs` to
 //! keep that file under the 800-LOC hard cap (see `src/RULES_LOC.md`).
 //!
-//! Owns 7 free helper functions used by the chroma dragon shader:
+//! Owns 7 free helper functions used by the oQs-ZADC chroma shader:
 //! - `bayer_threshold`: ordered dithering threshold (4x4 Bayer matrix).
 //! - `column_coherence_perturbation`: per-column hue phase offset.
 //! - `column_coherence_phase`: wrapped temporal phase for the shimmer
@@ -44,7 +44,7 @@ pub(crate) static TRAIL_EXP_LUT: std::sync::LazyLock<[f32; 256]> = std::sync::La
     lut
 });
 
-/// Phase 3-F (Chroma Dragon Innovation F): luminance-remap threshold for
+/// Phase 3-F (oQs-ZADC chroma Innovation F): luminance-remap threshold for
 /// short droplets.
 ///
 /// Droplets with `length <= SHORT_DROPLET_LUMINANCE_REMAP_THRESHOLD` get
@@ -76,7 +76,7 @@ pub(super) const SHORT_DROPLET_LUMINANCE_REMAP_THRESHOLD: u16 = 8;
 /// up/down decisions equals undithered rounding — no brightness shift,
 /// just banding broken into fine-grain texture.
 ///
-/// Phase 3-B (Chroma Dragon Innovation B): eliminates visible banding on
+/// Phase 3-B (oQs-ZADC chroma Innovation B): eliminates visible banding on
 /// long shading-distance droplets where many cells would otherwise share
 /// the same `color_idx`.
 pub(super) const BAYER_4X4: [[u8; 4]; 4] =

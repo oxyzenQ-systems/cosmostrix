@@ -86,7 +86,7 @@ pub(crate) struct VerboseCtx<'a> {
     /// --no-effects was invisible in verbose; the effects_gate line
     /// only reports the terminal-class auto-gate).
     pub no_effects: bool,
-    /// Power Dragon: when false, disables aggressive_throttle + idle FPS
+    /// oQs-ZADC power engine: when false, disables aggressive_throttle + idle FPS
     /// reduction. Default: true (protection enabled). Config-only toggle.
     pub power_dragon: bool,
     /// Intro color override (config-only). When set, the intro animation
@@ -103,7 +103,7 @@ pub(crate) struct VerboseCtx<'a> {
     /// `ambient-snapback-secs = 10` and verbose lies "30s" while the
     /// runtime uses 10s. Owner audit found this dishonesty.
     pub ambient_snapback_secs: Option<f64>,
-    /// v80.0.0-alpha.1: effective Crystal Dragon polling interval
+    /// v80.0.0-alpha.1: effective oQs-ZADC ambient engine polling interval
     /// (None = unset → runtime falls back to
     /// `CRYSTAL_DRAGON_POLLING_SECS` = 60.0). Same honesty contract as
     /// `ambient_snapback_secs` — the printed value must be the value
@@ -374,8 +374,8 @@ pub(crate) fn print_verbose(ctx: &VerboseCtx) {
         output::eprintln_verbose("duration:", &format!(" {d:.1}s"));
     }
 
-    // ── Dragon Systems ──────────────────────────────────────────────
-    eprintln_safe!("{}", output::brand_bold("  ── Dragon Systems ──"));
+    // ── oQs-ZADC engines ──────────────────────────────────────────────
+    eprintln_safe!("{}", output::brand_bold("  ── oQs-ZADC engines ──"));
     output::eprintln_verbose(
         "power_dragon:",
         &format!(" {power_dragon} (aggressive throttle + idle FPS reduction)"),
@@ -424,7 +424,7 @@ pub(crate) fn print_verbose(ctx: &VerboseCtx) {
         "CLI/config"
     } else {
         // Same provenance label as the ambient_snapback_secs sibling below
-        // (single convention across the Dragon Systems / Ambient sections).
+        // (single convention across the oQs-ZADC engines / Ambient sections).
         // No hardcoded default value here — the effective value is already
         // printed at the front, and a value inside a string literal would
         // silently go stale if CRYSTAL_DRAGON_POLLING_SECS ever changes

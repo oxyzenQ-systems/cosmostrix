@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The control-loop resonance census — the no-limit-cycle proof for
-//! the Power Dragon's coupled backoff axes (night-frontier-Z8).
+//! the oQs-ZADC power engine's coupled backoff axes (night-frontier-Z8).
 //!
 //! Entry 46's wave-field ledger FOUND a real resonance: under
 //! alternating frame pacing the solver's amplification matrices
 //! composed a ~15 percent growth per 4-frame cycle, and the record
-//! names the production reach — the Power Dragon's throttle cycles
+//! names the production reach — the oQs-ZADC power engine's throttle cycles
 //! and adaptive pacing oscillate the frame delta. The solver got its
 //! Lyapunov functional. The CONTROLLERS did not: the measured drain
 //! backoff (S-master-HUNT-23), the predictive reader backoff (entry

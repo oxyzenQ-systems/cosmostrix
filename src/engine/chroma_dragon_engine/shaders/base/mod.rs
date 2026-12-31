@@ -139,7 +139,7 @@ pub(crate) struct ShaderCtx<'a> {
 
     pub color_mode: ColorMode,
 
-    /// Phase 3-C (Chroma Dragon Innovation C): temporal column hue coherence.
+    /// Phase 3-C (oQs-ZADC chroma Innovation C): temporal column hue coherence.
     ///
     /// `Some(lut)` enables a slow per-column hue drift: neighboring columns
     /// get similar color_idx perturbations (low spatial frequency), and the
@@ -156,7 +156,7 @@ pub(crate) struct ShaderCtx<'a> {
     /// `None` disables the effect (used by shader no-op tests).
     pub column_coherence_lut: Option<&'a [i32]>,
 
-    /// Phase 3-E (Chroma Dragon Innovation E): subpixel hue jitter.
+    /// Phase 3-E (oQs-ZADC chroma Innovation E): subpixel hue jitter.
     ///
     /// `Some(amplitude)` applies a per-cell RGB perturbation of ±amplitude
     /// units per channel, driven by a deterministic hash of `(line, col)`.
@@ -171,7 +171,7 @@ pub(crate) struct ShaderCtx<'a> {
     /// is a future commit).
     pub subpixel_jitter_amplitude: Option<u8>,
 
-    /// Phase 3-G (Chroma Dragon Innovation G): integrated atmospheric
+    /// Phase 3-G (oQs-ZADC chroma Innovation G): integrated atmospheric
     /// post-processing.
     ///
     /// `Some(ctx)` applies the frame's atmospheric factors (luminance
@@ -187,7 +187,7 @@ pub(crate) struct ShaderCtx<'a> {
     /// when factors are non-neutral.
     pub atmospheric: Option<&'a crate::chroma_dragon_engine::post::climate::ClimateCtx>,
 
-    /// Phase 3-H (Chroma Dragon Innovation H): global hue drift.
+    /// Phase 3-H (oQs-ZADC chroma Innovation H): global hue drift.
     ///
     /// `Some(drift)` applies a global palette-stop offset to all Middle
     /// cells, derived from `ColorEcosystem.hue_drift` (which accumulates
@@ -219,7 +219,7 @@ pub(crate) struct ShaderCtx<'a> {
     /// At ~12.9M Middle cells/sec this saves ~65M cycles/sec.
     pub hue_drift_offset: Option<i32>,
 
-    /// Phase 4-D (Chroma Dragon Innovation D — Dragon Awakening): head halo
+    /// Phase 4-D (oQs-ZADC chroma Innovation D — Dragon Awakening): head halo
     /// via background blend.
     ///
     /// `Some(factor)` blends the resolved Head cell color toward the scene
@@ -251,7 +251,7 @@ pub(crate) struct ShaderCtx<'a> {
     /// disables the halo (no RGB to blend toward).
     pub bg: Option<Color>,
 
-    /// Phase 5 (Chroma Dragon — perceptual L smoothing): precomputed
+    /// Phase 5 (oQs-ZADC chroma engine — perceptual L smoothing): precomputed
     /// OKLab L values for each stop index in both the old and new
     /// palettes, plus the current wave line position and smoothing
     /// window.
@@ -327,7 +327,7 @@ pub(crate) fn resolve_cell_color(
     }
 
     let idx = col as usize * shader.lines as usize + line as usize;
-    // Cosmic Dragon egg #15: bounds-check + direct indexing for color_map.
+    // oQs-ZADC render egg #15: bounds-check + direct indexing for color_map.
     // color_map is sized cols*lines. Callers pass col < cols and
     // line < lines (from droplet iteration), but defensive check is cheap
     // and avoids Option alloc on the hot path.
@@ -336,7 +336,7 @@ pub(crate) fn resolve_cell_color(
     } else {
         0
     };
-    // v50 (2026-08-17) LTS chroma dragon sync: track a float `t_param`
+    // v50 (2026-08-17) LTS oQs-ZADC chroma sync: track a float `t_param`
     // alongside the integer `color_idx` so the final palette lookup can
     // use `interpolate_palette_color` (linear lerp between adjacent stops)
     // instead of discrete `palette_colors[color_idx]`. This eliminates
@@ -370,7 +370,7 @@ pub(crate) fn resolve_cell_color(
         let brightness = TRAIL_EXP_LUT[lut_idx.min(255)];
         let v_continuous = brightness * last as f32;
 
-        // Phase 3-B (Chroma Dragon Innovation B): Bayer 4×4 ordered dithering.
+        // Phase 3-B (oQs-ZADC chroma Innovation B): Bayer 4×4 ordered dithering.
         //
         // Rounding `v_continuous` to the nearest integer produces visible
         // banding — long droplets where many cells share the same distance
@@ -398,14 +398,14 @@ pub(crate) fn resolve_cell_color(
         }
 
         color_idx = v as i32;
-        // v50 (2026-08-17) LTS chroma dragon sync: capture the float
+        // v50 (2026-08-17) LTS oQs-ZADC chroma sync: capture the float
         // position BEFORE Bayer dithering rounds it away. This is the
         // primary smooth-gradient path — long droplets with many cells
         // now get smoothly-varying colors instead of stair-stepped bands.
         t_param = (v_continuous / last as f32).clamp(0.0, 1.0);
     }
 
-    // Cosmic Dragon egg #16: bounds-check + direct indexing for glitch_map.
+    // oQs-ZADC render egg #16: bounds-check + direct indexing for glitch_map.
     // idx = col*lines + line, same as color_map above. Already computed.
     if shader.glitchy && idx < shader.glitch_map.len() && shader.glitch_map[idx] {
         // PERF: glitch_bright/glitch_dim are cached once per DrawCtx
@@ -413,7 +413,7 @@ pub(crate) fn resolve_cell_color(
         // cell position, so recomputing per-cell was pure waste.
         if shader.glitch_bright {
             color_idx += 1;
-            // v50 (2026-08-17) LTS chroma dragon sync: mirror the integer
+            // v50 (2026-08-17) LTS oQs-ZADC chroma sync: mirror the integer
             // ±1 glitch adjustment on t_param so the smooth interpolation
             // path stays consistent with the discrete color_idx path.
             t_param += 1.0 / palette_last_f32;
@@ -429,7 +429,7 @@ pub(crate) fn resolve_cell_color(
     match loc {
         CharLoc::Tail => {
             color_idx = 0;
-            // v50 (2026-08-17) LTS chroma dragon sync: Tail is the
+            // v50 (2026-08-17) LTS oQs-ZADC chroma sync: Tail is the
             // darkest stop (palette[0]); t_param = 0.0.
             t_param = 0.0;
             bold = false;
@@ -448,7 +448,7 @@ pub(crate) fn resolve_cell_color(
             // exactly to max_stop (no off-by-one at the bright end).
             let scaled = (seg as i32 * (max_stop + 1)) / total_cells;
             color_idx = scaled.min(max_stop).max(0);
-            // v50 (2026-08-17) LTS chroma dragon sync: capture the FLOAT
+            // v50 (2026-08-17) LTS oQs-ZADC chroma sync: capture the FLOAT
             // position BEFORE integer truncation rounds it away. This is
             // the third primary smooth-gradient path — multi-cell tails
             // with more cells than palette stops now interpolate smoothly
@@ -459,7 +459,7 @@ pub(crate) fn resolve_cell_color(
         }
         CharLoc::Head => {
             color_idx = last;
-            // v50 (2026-08-17) LTS chroma dragon sync: Head is the
+            // v50 (2026-08-17) LTS oQs-ZADC chroma sync: Head is the
             // brightest stop (palette[last]); t_param = 1.0.
             t_param = 1.0;
             bold = true;
@@ -468,7 +468,7 @@ pub(crate) fn resolve_cell_color(
         CharLoc::Middle => {
             color_idx = color_idx.clamp(0, last.max(0));
             t_param = t_param.clamp(0.0, 1.0);
-            // Phase 3-F (Chroma Dragon Innovation F): luminance-remap for
+            // Phase 3-F (oQs-ZADC chroma Innovation F): luminance-remap for
             // short droplets.
             //
             // For droplets with `length <= SHORT_DROPLET_LUMINANCE_REMAP_THRESHOLD`,
@@ -509,7 +509,7 @@ pub(crate) fn resolve_cell_color(
                 } else {
                     v_continuous.floor() as i32
                 };
-                // v50 (2026-08-17) LTS chroma dragon sync: capture the
+                // v50 (2026-08-17) LTS oQs-ZADC chroma sync: capture the
                 // float position for smooth interpolation on short
                 // droplets (2-6 Middle cells). The Bayer dithering still
                 // applies to color_idx for backward compatibility with any
@@ -537,14 +537,14 @@ pub(crate) fn resolve_cell_color(
                 && !shader.shading_distance
             {
                 color_idx = (color_idx + offset).clamp(0, last.max(0));
-                // v50 (2026-08-17) LTS chroma dragon sync: mirror the
+                // v50 (2026-08-17) LTS oQs-ZADC chroma sync: mirror the
                 // integer hue-drift offset on t_param as a fractional
                 // delta. Offset ∈ {-2, -1, 0, +1, +2} — subtle enough
                 // to feel atmospheric, visible enough to notice over the
                 // ~10-minute drift cycle.
                 t_param = (t_param + offset as f32 / palette_last_f32).clamp(0.0, 1.0);
             }
-            // Phase 3-C (Chroma Dragon Innovation C): temporal column hue
+            // Phase 3-C (oQs-ZADC chroma Innovation C): temporal column hue
             // coherence. For body cells (not Head/Tail — those need to stay
             // anchored to their stop), apply a slow per-column hue drift
             // driven by the time phase. Disabled when column_coherence_lut
@@ -569,7 +569,7 @@ pub(crate) fn resolve_cell_color(
             {
                 let perturbation = lut[col as usize];
                 color_idx = (color_idx + perturbation).clamp(0, last.max(0));
-                // v50 (2026-08-17) LTS chroma dragon sync: mirror the
+                // v50 (2026-08-17) LTS oQs-ZADC chroma sync: mirror the
                 // integer column-coherence perturbation on t_param. A
                 // single column now shimmers smoothly through adjacent
                 // palette stops instead of jumping between discrete
@@ -588,7 +588,7 @@ pub(crate) fn resolve_cell_color(
     let fg = if shader.color_mode == ColorMode::Mono {
         None
     } else {
-        // v50 (2026-08-17) LTS chroma dragon sync: use the smooth
+        // v50 (2026-08-17) LTS oQs-ZADC chroma sync: use the smooth
         // interpolation helper introduced in C4 (border message fix)
         // and reused in C5 (HUD chroma gradient fix). For integer
         // t_param (Tail/Head/Middle default paths), the helper returns
@@ -605,7 +605,7 @@ pub(crate) fn resolve_cell_color(
             .or_else(|| palette_colors.get(color_idx as usize).copied())
     };
 
-    // Phase 4-D (Chroma Dragon Innovation D — Dragon Awakening): head halo
+    // Phase 4-D (oQs-ZADC chroma Innovation D — Dragon Awakening): head halo
     // via background blend.
     //
     // Blend the resolved Head cell color toward the scene background by
@@ -632,7 +632,7 @@ pub(crate) fn resolve_cell_color(
         fg
     };
 
-    // Phase 5 (Chroma Dragon — perceptual L smoothing at palette
+    // Phase 5 (oQs-ZADC chroma engine — perceptual L smoothing at palette
     // transition wave).
     //
     // During a palette transition, `color_wave_line` sweeps top-to-bottom.
@@ -672,7 +672,7 @@ pub(crate) fn resolve_cell_color(
         )
     });
 
-    // Phase 3-E (Chroma Dragon Innovation E): subpixel hue jitter.
+    // Phase 3-E (oQs-ZADC chroma Innovation E): subpixel hue jitter.
     //
     // Apply a per-cell RGB perturbation driven by a deterministic hash of
     // (line, col). The effect is fine film-grain texture — breaks up the
@@ -689,7 +689,7 @@ pub(crate) fn resolve_cell_color(
         None => c,
     });
 
-    // Phase 3-G (Chroma Dragon Innovation G): integrated atmospheric
+    // Phase 3-G (oQs-ZADC chroma Innovation G): integrated atmospheric
     // post-processing.
     //
     // Apply the frame's atmospheric factors (luminance dim/boost, saturation

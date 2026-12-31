@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Chroma Dragon Engine
+# oQs-ZADC chroma engine
 
-The Chroma Dragon Coloring Engine — the perceptual color pipeline of
+The oQs-ZADC chroma engine — the perceptual color pipeline of
 cosmostrix, at its Phase 9-E peak. Audited at the Phase 9-D peak
 (commit `69af079`, 2026-08-19) and held at Long-Term Support quality by
 the CI lock suite (`lock.rs`, `lock_inv13_19.rs`, `lock_inv20_z4a.rs`,
@@ -121,8 +121,8 @@ The audit confirmed the engine is already at peak. Specifically:
 
 ## A/B Benchmark Verification (10s `--bench-io`)
 
-The Chroma Dragon is exercised on every frame (it produces the colors
-the Cosmic Dragon writes). The A/B comparison vs the pre-audit baseline
+The oQs-ZADC chroma engine is exercised on every frame (it produces the colors
+the oQs-ZADC render engine writes). The A/B comparison vs the pre-audit baseline
 confirmed no regression:
 
 | Metric                     | Before Audit | After Audit | Δ       | Verdict |

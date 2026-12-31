@@ -21,7 +21,7 @@ cosmostrix never opens a GPU context. No OpenGL, Vulkan, Metal, DirectX, or WebG
 4. **Terminal emulator support for image protocols is fragmentary.** Only kitty, wezterm, foot support kitty graphics. gnome-terminal, xterm, Termux, Windows conhost — no. A GPU path would silently fail or fork the user experience. cosmostrix's cross-platform matrix (Linux, macOS, Windows, Android/Termux) depends on universal ANSI, not protocol-of-the-month.
 5. **No framebuffer access from a normal CLI process.** Even ignoring protocols, writing to `/dev/fb0` or DRI requires permissions cosmostrix does not have and should not request. The crossterm abstraction is the right ceiling.
 
-**The "Never" is Scoped**: applies to **the main branch and the default renderer**. The COSMIC DRAGON exploration docs (`docs/archive/cosmic_dragon/EXPLORATION.md §3.4`) acknowledge that GPU image-mode is *technically possible* as an "art mode" — but it would be a separate `cosmostrix-image` companion binary using kitty graphics, not a code path in this binary.
+**The "Never" is Scoped**: applies to **the main branch and the default renderer**. The oQs-ZADC render engine exploration docs (`docs/archive/cosmic_dragon/EXPLORATION.md §3.4`) acknowledge that GPU image-mode is *technically possible* as an "art mode" — but it would be a separate `cosmostrix-image` companion binary using kitty graphics, not a code path in this binary.
 
 ## 2. Single-Threaded, Single-Owner Writer
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon sensor: CPU polling + CLOCK fallback.
+//! oQs-ZADC ambient engine sensor: CPU polling + CLOCK fallback.
 //!
 //! Reads the system state and produces a point (1–99) that the
 //! point system maps to a temperature group and color theme.
@@ -84,7 +84,7 @@ const MEDIUM_MAX: u8 = 66;
 
 // ── Sensor struct ────────────────────────────────────────────────────────
 
-/// Crystal Dragon sensor state. Persists across poll ticks.
+/// oQs-ZADC ambient engine sensor state. Persists across poll ticks.
 ///
 /// Carried as a field on `Cloud`. Owns the EMA-smoothed CPU%,
 /// the last sample timestamp, and the active sensor mode.
@@ -146,7 +146,7 @@ impl CrystalDragonSensor {
 
     /// Poll the sensor and compute a new point.
     ///
-    /// Called every `polling_secs` seconds by the Crystal Dragon tick.
+    /// Called every `polling_secs` seconds by the oQs-ZADC ambient engine tick.
     /// Samples CPU (if in CPU mode) or reads UTC time (if in CLOCK mode),
     /// then maps to a 1–99 point.
     ///

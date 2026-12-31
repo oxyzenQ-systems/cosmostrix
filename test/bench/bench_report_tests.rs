@@ -57,7 +57,7 @@ mod tests {
             "elapsed_s",
             "total_frames",
             "drawn_frames",
-            // COSMIC DRAGON ENGINE
+            // oQs-ZADC RENDER ENGINE
             "planned_mode",
             "planned_worker_budget",
             "plan_reason",

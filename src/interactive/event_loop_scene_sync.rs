@@ -691,7 +691,7 @@ mod tests {
 
     #[test]
     fn drift_changed_scene_is_not_ambient_owned() {
-        // Crystal Dragon drift moved the scene away from the ambient
+        // oQs-ZADC ambient drift moved the scene away from the ambient
         // entry's scene → the runtime scene is NOT ambient-owned → keep
         // it (SyncRuntime), even though ambient is being removed.
         let new = map(&[]);

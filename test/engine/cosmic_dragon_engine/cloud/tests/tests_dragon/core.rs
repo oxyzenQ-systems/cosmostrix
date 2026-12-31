@@ -29,13 +29,13 @@ fn dragon_chains_spawn_up_to_density_target() {
 
     let active = cloud.dragon_rain.active_count();
     // NIGHT-research-5 owner directive: dragon count is fixed at 3
-    // regardless of density — matches the three dragon engines in
+    // regardless of density — matches the three oQs-ZADC engines in
     // cosmostrix (cosmic_dragon_engine, crystal_dragon_engine,
     // chroma_dragon_engine). 2 seconds of spawn budget reaches the
     // target (deficit-bounded).
     assert_eq!(
         active, 3,
-        "dragon count is fixed at 3 (matches the three dragon engines); got {active}"
+        "dragon count is fixed at 3 (matches the three oQs-ZADC engines); got {active}"
     );
 }
 

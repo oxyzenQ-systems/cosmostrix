@@ -30,6 +30,59 @@ Since NIGHT-dinner-2 the rule is machine-enforced: `scripts/gates/check-name-cas
 
 **Incorrect forms**: a capitalized first letter, or any internal capital, in any context (every letter of the name is lowercase, even at the start of a sentence — machine-enforced, see above); all-caps used as prose (the display-banner family above is the only uppercase survivor); shortened forms as abbreviations. In external articles, the first mention should include context: "cosmostrix is a high-performance cinematic Matrix rain renderer for the terminal."
 
+### 2.1 The architecture and engine name — oQs-ZADC
+
+The architecture and engine name is **oQs-ZADC** — **Zenlysium Adaptive
+Dynamic Curiosity** — one name over every surface of the renderer
+(night-cybermaster-1 unified the former three-engine Dragon branding
+under it, for consistency with the owner's organization branding). The
+surface word after the name says which part is meant: **the oQs-ZADC
+architecture** (the renderer as a whole, the six subsystems of
+[OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md)), **the oQs-ZADC
+render engine** (diff-based rendering, `src/engine/cosmic_dragon_engine/`),
+**the oQs-ZADC chroma engine** (the OKLab color core,
+`src/engine/chroma_dragon_engine/`), **the oQs-ZADC ambient engine**
+(ambient intelligence, `src/engine/crystal_dragon_engine/`), and **the
+oQs-ZADC power engine** (central control and adaptive power,
+`src/central_control_power_dragon/`); the three engines together are
+"the oQs-ZADC engines" ([OQS_ZADC_ENGINES.md](OQS_ZADC_ENGINES.md)).
+
+The brand spelling is exact in every context — prose, titles, headings,
+comments, user-facing strings: `oQs-ZADC`, lowercase `o`, capital `Qs`,
+one hyphen, capital `ZADC` — and the surface word after it is lowercase
+in running prose ("the oQs-ZADC render engine writes only the cells that
+changed"), exactly like the `-V` line carries it (`Engine: oQs-ZADC
+(Zenlysium Adaptive Dynamic Curiosity)`).
+
+| Context | Format |
+|---|---|
+| Running text / prose | the oQs-ZADC render engine / the oQs-ZADC chroma engine / the oQs-ZADC ambient engine / the oQs-ZADC power engine / the oQs-ZADC architecture |
+| Sentence or heading start | The oQs-ZADC render engine... / oQs-ZADC's roar... |
+| Identifiers | `OQS_ZADC_*` (doc filenames — `docs/OQS_ZADC_ARCHITECTURE.md`); the lowercase module paths, CLI flags, config keys, scene names and benchmark keys below are verbatim |
+
+Never renamed, never re-cased — verbatim by nature:
+
+- the lowercase identifiers that are functional contracts: the module
+  paths (`cosmic_dragon_engine`, `chroma_dragon_engine`,
+  `crystal_dragon_engine`, `central_control_power_dragon`,
+  `cosmic_dragon_incubator`), the CLI flags (`--crystal-dragon`,
+  `--crystal-dragon-secs`, `--power-dragon`), the config keys
+  (`crystal_dragon`, `crystal_dragon_secs`, `power_dragon`), the
+  scene and rain-style names (`cosmic_dragon`, `dragon_hunt`,
+  `crystal-dragon`, `dragon`), and the benchmark JSON keys
+  (`power_dragon`, `crystal_dragon`) — renaming any of them breaks a
+  user's config, a scene name or a committed baseline, so they keep the
+  spelling their users already type
+- the GPG signing identities and every real-world key datum
+- the dated record trees (docs/audits/, docs/research/, docs/archive/,
+  and the CHANGELOG's released sections) quote the retired Dragon
+  names as they were written at the time — history, never re-cased
+
+The second law is machine-enforced beside the lowercase law:
+`scripts/gates/check-name-case.py` (gate-keepers section 18) fails on
+any space-separated Dragon engine name, in any casing, and on the bare
+"dragon engine(s)" phrase outside the record trees above.
+
 ## 3. Logo
 
 The official logo is at [`assets/cosmostrix-original-logo-2026.png`](../assets/cosmostrix-original-logo-2026.png). Usage rules:

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon — Shaders
+//! # oQs-ZADC chroma engine — Shaders
 //!
-//! Pure color-decision functions extracted from the Cosmic Dragon's
-//! `cloud::render::DrawCtx::get_attr()` in Phase 2 of the Chroma Dragon
+//! Pure color-decision functions extracted from the oQs-ZADC render engine's
+//! `cloud::render::DrawCtx::get_attr()` in Phase 2 of the oQs-ZADC chroma engine
 //! migration.
 //!
 //! ## Design

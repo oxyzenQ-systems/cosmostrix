@@ -36,7 +36,7 @@ impl Terminal {
     ///
     /// See the module docs for the two-path strategy. This method owns the
     /// perf-critical hot path — every allocation here was audited during the
-    /// Cosmic Dragon egg experiments (see `docs/archive/cosmic_dragon/FINDINGS.md`).
+    /// oQs-ZADC render egg experiments (see `docs/archive/cosmic_dragon/FINDINGS.md`).
     pub(crate) fn draw(&mut self, frame: &mut Frame) -> Result<()> {
         let mut cur_fg: Option<Color> = None;
         let mut cur_bg: Option<Color> = None;
@@ -126,7 +126,7 @@ impl Terminal {
         let do_full_redraw =
             !can_reuse_last || frame.is_dirty_all() || dirty_is_large || force_emit_all;
 
-        // ── Idle-frame fast path (v30 Cosmic Dragon) ──
+        // ── Idle-frame fast path (v30 oQs-ZADC render engine) ──
         //
         // Skip the entire render body when no cells changed this frame AND
         // the last frame is reusable (no dim/semantic change). Protects all

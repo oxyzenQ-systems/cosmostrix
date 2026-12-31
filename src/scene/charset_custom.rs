@@ -31,7 +31,7 @@
 //!   (e.g. the pool was a single wide char) the value is rejected with
 //!   "no usable single-width characters". The renderer is column-based
 //!   and assumes one cell per glyph — wide chars corrupt alignment. This is
-//!   the Cosmic Dragon principle: no emoji, no wide chars, ever. It is a
+//!   the oQs-ZADC render principle: no emoji, no wide chars, ever. It is a
 //!   permanent design choice, not a limitation to be lifted later.
 //! - There are no escape sequences: a LONE double-quote glyph is not
 //!   expressible (`"` is the string delimiter at the config layer and
@@ -187,7 +187,7 @@ pub(crate) fn collect_charset_custom(
 /// or a stray combining mark. A warning is emitted to stderr per skipped
 /// codepoint.
 ///
-/// Cosmic Dragon principle: stripping wide chars is a permanent design
+/// oQs-ZADC render principle: stripping wide chars is a permanent design
 /// choice. The renderer will never support emoji or full-width CJK glyphs —
 /// its soul is single-cell diff-based rendering. Do not interpret this
 /// filter as a temporary limitation.

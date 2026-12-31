@@ -109,16 +109,16 @@ pub(crate) struct BenchReportData {
     /// (`chroma_dragon` or `legacy_rgb`). Mirrors the `color_pipeline:`
     /// line in `cosmostrix -v` and the `color_pipeline` field in
     /// `cosmostrix --doctor` RENDERER section. The benchmark report must
-    /// disclose this so the user can answer "is the chroma dragon running
+    /// disclose this so the user can answer "is the oQs-ZADC chroma running
     /// during my benchmark?" without reading the source.
     pub color_pipeline: &'static str,
-    /// (chroma dragon audit): human-readable chroma engine status
+    /// (oQs-ZADC chroma audit): human-readable chroma engine status
     /// during the benchmark run. Explains the relationship between
     /// benchmark mode and the chroma engine (crystal_dragon palette drift
     /// is forced OFF for deterministic p99/max, but climate drift still
     /// runs because it is deterministic and has no rebuild cost). The
     /// owner asked: "when benchmarking mode 'cosmostrix --benchmark' is
-    /// the chroma dragon enable/disable?" — this field answers that
+    /// the oQs-ZADC chroma enable/disable?" — this field answers that
     /// question in the report itself.
     pub chroma_in_benchmark: &'static str,
     /// PERF-2: power_dragon state (transparency — not a bench throttle).

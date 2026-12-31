@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Cosmic Dragon Engine — Diff-Based Rendering Engine
+//! # oQs-ZADC render engine — Diff-Based Rendering Engine
 //!
 //! This module holds the substantive rendering engine code, organized
-//! into 4 cooperating subsystems. Together they implement the Cosmic Dragon
+//! into 4 cooperating subsystems. Together they implement the oQs-ZADC render engine
 //! Diff-Based Rendering Engine — cosmostrix's core rendering substrate.
 //!
 //! ## Subsystems
@@ -36,7 +36,7 @@
 //! - `src/engine/crystal_dragon_engine/` — substantive ambient intelligence
 //!   engine (~3K LOC).
 //!
-//! The actual "Cosmic Dragon Diff-Based Rendering Engine" brand lives in
+//! The actual "oQs-ZADC render engine (diff-based)" brand lives in
 //! the docs, the benchmark output, the changelog, and the code's behavior
 //! — and now also in this directory's name. The engine topology itself
 //! (frame, terminal, runtime stay as crate-root primitives via re-export)

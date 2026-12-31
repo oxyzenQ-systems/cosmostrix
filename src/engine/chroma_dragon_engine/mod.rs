@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon — Coloring Engine
+//! # oQs-ZADC chroma engine — Coloring Engine
 //!
-//! The coloring counterpart to the Cosmic Dragon rendering engine. Where the
-//! Cosmic Dragon (`src/engine/cosmic_dragon_engine/cloud/`, `src/engine/cosmic_dragon_engine/frame.rs`)
-//! owns the diff-based render loop and droplet simulation, the Chroma Dragon
+//! The coloring counterpart to the oQs-ZADC render engine. Where the
+//! oQs-ZADC render engine (`src/engine/cosmic_dragon_engine/cloud/`, `src/engine/cosmic_dragon_engine/frame.rs`)
+//! owns the diff-based render loop and droplet simulation, the oQs-ZADC chroma engine
 //! owns every decision about what color a cell becomes.
 //!
 //! ## Phase 1 — Foundation

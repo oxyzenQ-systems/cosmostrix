@@ -103,7 +103,7 @@ fn cdf_select_produces_valid_indices() {
     }
 }
 
-// ── Dragon Engine v2 depth-verify: calc-v2 + DriftHistory ───────────────
+// ── oQs-ZADC ambient engine v2 depth-verify: calc-v2 + DriftHistory ───────────────
 //
 // The v2 merge (d55442d) shipped calc-v2 as the default drift selector
 // with an 8-entry recency ring buffer, but shipped ZERO tests for it.

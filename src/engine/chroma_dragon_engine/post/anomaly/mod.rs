@@ -3,7 +3,7 @@
 
 //! # Palette-aware Anomaly Halo Target
 //!
-//! Phase 6 (Chroma Dragon) — extends Phase 3-I's "palette-aware ghost"
+//! Phase 6 (oQs-ZADC chroma engine) — extends Phase 3-I's "palette-aware ghost"
 //! pattern to anomaly halos in `cloud::phosphor::apply_anomalies`.
 //!
 //! ## Problem (pre-Phase-6)

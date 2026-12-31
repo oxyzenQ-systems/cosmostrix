@@ -152,9 +152,9 @@ figure below is measurable from this repository (cloc 2.12, with
   boids with a spatial-hash neighbor graph, FABRIK chain dynamics, and
   Keplerian orbital mechanics — all rendered inside a terminal's
   discrete cell grid.
-- **Three locked engines.** Cosmic Dragon (diff-based renderer,
-  back-buffer comparison, RLE-batched ANSI emission), Chroma Dragon
-  (OKLab perceptual color pipeline, Phase 9-E locked), Crystal Dragon
+- **Three locked engines.** oQs-ZADC render engine (diff-based renderer,
+  back-buffer comparison, RLE-batched ANSI emission), oQs-ZADC chroma engine
+  (OKLab perceptual color pipeline, Phase 9-E locked), oQs-ZADC ambient engine
   (time-of-day ambient scheduler, point-based temperature grouping).
 - **Fourteen rain styles.** Three core atmospheres, seven style
   flagships (including the two invented-math styles, `aeolian` and

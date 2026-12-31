@@ -3,9 +3,9 @@
 
 //! # Legacy sRGB-linear color math — the explicit fallback path.
 //!
-//! Owner directive: "all color -> chroma dragon first -> fallback legacy
+//! Owner directive: "all color -> oQs-ZADC chroma first -> fallback legacy
 //! rgb/srgb". This module houses the raw per-channel RGB math that the
-//! legacy fallback uses when the Chroma Dragon engine is not active
+//! legacy fallback uses when the oQs-ZADC chroma engine is not active
 //! (i.e. when `ColorPipeline::detect(color_mode)` returns
 //! `ColorPipeline::LegacyRgb`, which happens for `ColorMode::{Color256,
 //! Color16, Mono}`).

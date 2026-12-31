@@ -55,7 +55,7 @@ The `--benchmark` report is organized into sections: `BENCHMARK ENVIRONMENT` (sy
 
 ## What Runs in Benchmark Mode (Critical Path Only)
 
-Benchmark mode measures the **critical path only**: the rain simulation plus the three dragon engines (cosmic render engine, chroma color engine, crystal climate drift). Every cosmetic and protective system is out of the measurement:
+Benchmark mode measures the **critical path only**: the rain simulation plus the three oQs-ZADC engines (render, chroma, ambient). Every cosmetic and protective system is out of the measurement:
 
 | Skipped in bench | Why |
 |------------------|-----|
@@ -64,7 +64,7 @@ Benchmark mode measures the **critical path only**: the rain simulation plus the
 | Anomaly zones, border-cross cosmetics, CRT vignette | Pure visual cosmetics — gated on `!bench_mode && effects_enabled` (v80.0.0-alpha.1: also off under `--no-effects`) |
 | Emergent storytelling moments | Cinematic density/luminance/speed perturbation — gated on `!bench_mode && effects_enabled` |
 | Cursor hover glow | Cosmetic; bench has no mouse events (mouse_col sentinel) — and off under `--no-effects` |
-| Crystal dragon palette drift | Forced off: palette rebuilds inject p99/max timing spikes (deterministic climate drift still runs) |
+| oQs-ZADC ambient palette drift | Forced off: palette rebuilds inject p99/max timing spikes (deterministic climate drift still runs) |
 | Idle FPS throttle, self-healer, perf_pressure clamps, madvise, xterm.js cap | Interactive-only power management — never engages in bench paths |
 
 The `cosmetics_skipped` CONFIG line lists the gated set, and `power_dragon` / `crystal_dragon` / `msg_mode` / `no_effects` disclose the effective config state (all four also appear in `--json` output). None of these keys change benchmark numbers — they exist so you can verify your config took effect.
@@ -86,11 +86,11 @@ Attribution note (the FreeBSD CI incident, fixed 2026-09-25): alloc counters are
 
 A/B protocol for a scene: run `--benchmark --json` (plain) vs `--benchmark --bench-cosmetics --json` at the same size + duration — the delta is the total cosmetics-path cost. The harness found and verified its first target during its own bring-up: the BN-01/02 visible-border `Vec<bool>` allocated once per frame (1.0006 allocs/frame vs the plain bench's 0.009); it is now a hoisted `visible_border_scratch` Cloud field (Z-5 pattern) and the zero-alloc state is pinned by a test (`test/bench/tests_bench_cosmetics.rs`). The lean path's own 0.0 allocs/frame figure is enforced the same way at lock-suite level (INV-18, `test/cosmic_dragon_incubator/tests/alloc_ledger.rs`): the counting allocator opens a pinned steady-state window and requires an exactly-zero delta, so a per-frame allocation regression goes red in CI rather than quietly changing the bench numbers.
 
-### Which color pipeline the benchmark measures (chroma dragon audit)
+### Which color pipeline the benchmark measures (oQs-ZADC chroma audit)
 
-The Chroma Dragon engine is **active during `--benchmark`** whenever the resolved color mode is truecolor: the benchmark renders every cell through the same `is_chroma()` branches the interactive loop uses (OKLab palette, climate post-FX, halos, perceptual blend). Only Crystal Dragon *palette drift* is forced off for p99 determinism — the engine itself never is. The report's CONFIG block answers the question without reading source:
+The oQs-ZADC chroma engine is **active during `--benchmark`** whenever the resolved color mode is truecolor: the benchmark renders every cell through the same `is_chroma()` branches the interactive loop uses (OKLab palette, climate post-FX, halos, perceptual blend). Only oQs-ZADC ambient engine *palette drift* is forced off for p99 determinism — the engine itself never is. The report's CONFIG block answers the question without reading source:
 
-- `color_pipeline: chroma_dragon` — the Chroma Dragon engine colored this run.
+- `color_pipeline: chroma_dragon` — the oQs-ZADC chroma engine colored this run.
 - `color_pipeline: legacy_rgb` — the terminal could not represent truecolor, so the legacy sRGB-linear path was measured (auto fallback: tty consoles, 256-color-only terminals, unknown/unset TERM).
 - `chroma_in_benchmark: chroma enabled (...)` — plain-text status line for the same fact.
 
@@ -552,7 +552,7 @@ Wet (`--bench-io`) = writes ANSI to `/dev/null`; dry = no I/O (pure engine throu
 
 ## Component Timing + Wet I/O + Scaling + Baseline
 
-**Component Timing**: the `COMPONENT TIMING` section breaks the frame budget into per-subsystem costs — rain simulation, phosphor decay, color resolution (Chroma Dragon), BOLT formatting, ANSI emission, I/O write. Use this to identify which subsystem dominates frame time when profiling.
+**Component Timing**: the `COMPONENT TIMING` section breaks the frame budget into per-subsystem costs — rain simulation, phosphor decay, color resolution (oQs-ZADC chroma engine), BOLT formatting, ANSI emission, I/O write. Use this to identify which subsystem dominates frame time when profiling.
 
 **Wet I/O vs Dry**: dry benchmarks measure pure compute throughput. Wet benchmarks (`--bench-io`) additionally exercise the kernel syscall path by writing ANSI bytes to `/dev/null`, surfacing `write_bandwidth` (MiB/s), `avg_write_latency` (µs), `backpressure_events` (write stalls — non-zero = terminal can't keep up), `effective_write_fps`, `total_bytes_written`.
 

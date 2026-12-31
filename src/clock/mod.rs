@@ -57,7 +57,7 @@ pub(crate) fn now_hhmm() -> String {
 
 /// Current local wall-clock hour as f64 (with minute/second fraction).
 ///
-/// Used by Crystal Dragon Engine sensor tests to verify wall-clock
+/// Used by oQs-ZADC ambient engine sensor tests to verify wall-clock
 /// hour math (the production sensor uses `SystemTime::now()` directly,
 /// not this helper).
 #[must_use]

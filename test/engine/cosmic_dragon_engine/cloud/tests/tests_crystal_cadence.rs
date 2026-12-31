@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon cadence contract (v80.0.0-alpha.1 S-master-HUNT-6).
+//! oQs-ZADC ambient engine cadence contract (v80.0.0-alpha.1 S-master-HUNT-6).
 //!
 //! Owner bug (2026-09-03): `--crystal-dragon-secs 10m` still drifted every
 //! 60s, and enabling crystal-dragon via a config edit produced a burst of

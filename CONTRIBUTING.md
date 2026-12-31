@@ -53,7 +53,7 @@ All gatekeeper checks must pass before any commit.
 
 **Language (pure English, 2026-09-11 owner rule)**: commit messages, code comments, strings, docs, and diagnostic output are English only. The gatekeeper enforces this (`scripts/gates/language_audit.py`, check 13) — it fails on human-language content (non-Latin letter runs of two or more characters, and Latin-script words with diacritics outside the scientific proper-noun allowlist). Functional categories are kept by design: isolated math/unit letters (µs, π/2, Δx), charset glyph data lines (the themed presets are data, not prose), and the unicode-stress fixture files listed with reasons inside the script. New non-English prose must be translated before commit; new glyph-data contexts get a documented exemption entry in the script, never a silent pass.
 
-**Naming**: the project name is always lowercase `cosmostrix` — never any capitalized or mixed-case form — including at the start of sentences, in headings, and in file paths (lowercase-brand convention, like `iPhone`). This matches the binary name, the Cargo package name, and the repository URL. The gatekeeper enforces this (`scripts/gates/check-name-case.py`, check 18): every tracked file and path is scanned with nothing excluded — `docs/archive/` included; the only uppercase survivors are the `COSMOSTRIX_*`/`COSMOSTRIX-*` identifier family, the `scripts/` banner titles, and the all-caps display banners the binary prints (see `docs/BRANDING.md` section 2). Dragon names are separate proper nouns and keep their capitals: Cosmic Dragon, Chroma Dragon, Crystal Dragon.
+**Naming**: the project name is always lowercase `cosmostrix` — never any capitalized or mixed-case form — including at the start of sentences, in headings, and in file paths (lowercase-brand convention, like `iPhone`). This matches the binary name, the Cargo package name, and the repository URL. The gatekeeper enforces this (`scripts/gates/check-name-case.py`, check 18): every tracked file and path is scanned with nothing excluded — `docs/archive/` included; the only uppercase survivors are the `COSMOSTRIX_*`/`COSMOSTRIX-*` identifier family, the `scripts/` banner titles, and the all-caps display banners the binary prints (see `docs/BRANDING.md` section 2). Dragon names are separate proper nouns and keep their capitals: oQs-ZADC render engine, oQs-ZADC chroma engine, oQs-ZADC ambient engine.
 
 ## 3. Commit + PR Guidelines
 
@@ -123,8 +123,8 @@ Community interactions in every project space follow the [Code of Conduct](CODE_
 
 | Subsystem | Module | Purpose |
 |-----------|--------|---------|
-| Cosmic Dragon | `src/engine/cosmic_dragon_engine/frame.rs`, `src/engine/cosmic_dragon_engine/terminal/`, `src/engine/cosmic_dragon_engine/runtime.rs` | Diff-based rendering engine |
-| Chroma Dragon | `src/engine/chroma_dragon_engine/` | OKLab color engine |
+| oQs-ZADC render engine | `src/engine/cosmic_dragon_engine/frame.rs`, `src/engine/cosmic_dragon_engine/terminal/`, `src/engine/cosmic_dragon_engine/runtime.rs` | Diff-based rendering engine |
+| oQs-ZADC chroma engine | `src/engine/chroma_dragon_engine/` | OKLab color engine |
 | Cloud | `src/engine/cosmic_dragon_engine/cloud/` | Rain simulation + spawn + render |
 | Droplet | `src/droplet/mod.rs` | Per-droplet visual effects pipeline |
 | Power | `src/central_control_power_dragon/` | Self-healer + power management |

@@ -1,24 +1,24 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Intro Cinematic Color Constants — Chroma Dragon Integration
+//! # Intro Cinematic Color Constants — oQs-ZADC chroma engine Integration
 //!
 //! Single source of truth for ALL color data used by the intro cinematic
 //! system (Cosmic Burst and Logo intros). Before this module, brand colors
 //! were scattered as orphan constants across the intro style files
 //! (now `intro_style/cosmic.rs` and `intro_style/logo.rs`), making them
 //! invisible to the chroma
-//! dragon engine's audit surface.
+//! oQs-ZADC engine's audit surface.
 //!
 //! ## Why here and not in the intro modules?
 //!
 //! Owner mandate: *"every color-processing site must route through the
-//! chroma dragon pipeline (primary)"*. The intro's color processing
+//! oQs-ZADC chroma pipeline (primary)"*. The intro's color processing
 //! (blending, palette extraction) already routes through the engine via
 //! `gradient::oklab_blend_rgb` and `palette::color_to_rgb`. But the
 //! color constants — the actual RGB values that serve as inputs to
 //! those operations — lived outside the engine. Moving them here makes
-//! the chroma dragon engine the canonical owner of ALL color data in
+//! the oQs-ZADC chroma engine the canonical owner of ALL color data in
 //! cosmostrix, not just the rain palette.
 //!
 //! ## Design decisions

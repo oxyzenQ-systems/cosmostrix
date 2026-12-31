@@ -466,7 +466,7 @@ mod cases_v35 {
 
     /// Z-master-1X bug fix regression test: when the ambient schedule is
     /// empty (`ambient_schedule_active = false`), the user-override flag
-    /// MUST NOT block crystal dragon drift. The flag is forced to `true`
+    /// MUST NOT block oQs-ZADC ambient drift. The flag is forced to `true`
     /// at startup by `event_loop_setup.rs` (coredump fix, commit 2b0e28b)
     /// and is only cleared by an ambient fire — which never happens when
     /// the schedule is empty. Without this fix, `crystal_dragon = true`
@@ -488,7 +488,7 @@ mod cases_v35 {
         cloud.drift_active = false;
 
         // Drift MUST be allowed — ambient is off, so the override flag is
-        // meaningless and must not block the crystal dragon engine.
+        // meaningless and must not block the oQs-ZADC ambient engine.
         assert!(
             cloud.crystal_dragon
                 && !cloud.drift_active

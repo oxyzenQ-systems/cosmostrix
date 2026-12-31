@@ -89,7 +89,7 @@ themes (explicit color tables) skip the gradient step by design.
 
 ### Q: Where else does OKLab appear?
 
-A: Four production surfaces, all in the Chroma Dragon engine:
+A: Four production surfaces, all in the oQs-ZADC chroma engine:
 
 1. Palette gradients (this doc's main subject).
 2. The intro cinematic — color transitions during the singularity to
@@ -99,10 +99,10 @@ A: Four production surfaces, all in the Chroma Dragon engine:
    (live reload, ambient phase switch, crystal drift), the old and
    new colors are blended in OKLab and L is smoothed over the
    transition table (`shaders/transition/mod.rs`).
-4. The 300 ms top-to-bottom palette wave — the Crystal Dragon's
-   ambient/theme switches trigger the Chroma Dragon's OKLab wave
+4. The 300 ms top-to-bottom palette wave — the oQs-ZADC ambient engine's
+   ambient/theme switches trigger the oQs-ZADC chroma engine's OKLab wave
    transition (`shaders/transition/`, documented in
-   `docs/CRYSTAL_DRAGON_ENGINE.md`).
+   `docs/OQS_ZADC_AMBIENT_ENGINE.md`).
 
 ### Q: What happens to my custom palette on a terminal without TrueColor?
 
@@ -210,12 +210,12 @@ why the `--benchmark` HUD reports dirty-cell counts and write sizes
 from first-party instrumentation — no third-party render layer sits
 in between to ask.
 
-### Q: Does the Cosmic Dragon really render?
+### Q: Does the oQs-ZADC render engine really render?
 
-A: Yes — the Cosmic Dragon Diff-Based Rendering Engine IS the
-renderer described above; "Cosmic Dragon" is its name, not a
+A: Yes — the oQs-ZADC render engine (diff-based) IS the
+renderer described above; "oQs-ZADC render engine" is its name, not a
 metaphor. Every glyph you see is computed by `cloud/` (position,
-character, phosphor state), colored by the Chroma Dragon (see below),
+character, phosphor state), colored by the oQs-ZADC chroma engine (see below),
 written into the `Frame` grid, and emitted by `Terminal::draw`.
 Do not confuse it with `src/cosmic_dragon_incubator/` — a small
 experimental namespace (~200 LOC), NOT a peer engine (the
@@ -226,20 +226,20 @@ naming-disambiguation note lives at the top of
 
 A: Exactly ONE dragon paints. The others feed it:
 
-- **Cosmic Dragon** (`src/engine/cosmic_dragon_engine/`) — THE
+- **oQs-ZADC render engine** (`src/engine/cosmic_dragon_engine/`) — THE
   renderer: simulation + frame buffer + ANSI terminal pipeline.
-- **Chroma Dragon** (`src/engine/chroma_dragon_engine/`) — the color
+- **oQs-ZADC chroma engine** (`src/engine/chroma_dragon_engine/`) — the color
   engine. It decides WHICH color each cell gets
   (`shaders/base.rs::resolve_cell_color`), builds every palette
   through OKLab (see the Colors section above), and quantizes to the
   terminal's color mode. It never writes to the terminal — it hands
-  `crossterm::style::Color` values to the Cosmic Dragon's frame cells.
-- **Crystal Dragon** (`src/engine/crystal_dragon_engine/`) — ambient
+  `crossterm::style::Color` values to the oQs-ZADC render engine's frame cells.
+- **oQs-ZADC ambient engine** (`src/engine/crystal_dragon_engine/`) — ambient
   intelligence: the time-of-day ambient scheduler and the palette
   drift engine. It decides WHEN the palette changes; it does not
   render. Its 300 ms palette wave is executed by Chroma's transition
   shaders, then painted by Cosmic.
-- **Power Dragon** (`src/central_control_power_dragon/`) — adaptive
+- **oQs-ZADC power engine** (`src/central_control_power_dragon/`) — adaptive
   throttle: bands density and reduces FPS under CPU pressure. It
   controls the frame RATE, not the frame CONTENT.
 

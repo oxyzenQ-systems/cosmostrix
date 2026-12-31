@@ -3,7 +3,7 @@
 
 //! The quantizer optimality census (night-frontier-Z10, K3).
 //!
-//! The Chroma Dragon's colorimetry laws (INNOVATIONS entries 40 and
+//! The oQs-ZADC chroma engine's colorimetry laws (INNOVATIONS entries 40 and
 //! 44) pin the TRUECOLOR interpolation surface — measured JND
 //! continuity, chroma troughs, the temporal melt envelope. The
 //! EMISSION-BOUNDARY quantizer (task-17, `palette/quantize.rs`) had

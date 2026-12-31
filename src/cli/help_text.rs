@@ -105,7 +105,7 @@ Common options:
       cosmostrix --async-mode false
 
   --crystal-dragon <true|false>
-      Crystal Dragon ambient color drift (default: false). When true,
+      oQs-ZADC ambient color drift (default: false). When true,
       enables point-based temperature group system that drifts the
       color palette based on CPU usage or wall-clock time.
       cosmostrix --crystal-dragon true
@@ -113,7 +113,7 @@ Common options:
       --crystal-dragon-secs, not this boolean option.)
 
   --crystal-dragon-secs <SECS>
-      Crystal Dragon drift cadence in seconds (default: 60). Range
+      oQs-ZADC ambient drift cadence in seconds (default: 60). Range
       0.0-86400.0 — the same range contract as ambient-snapback-secs.
       Accepts the human duration forms (v80.0.0-alpha.2): 60, 60s, 1m,
       1h30m — one vocabulary with the config key and --duration.
@@ -136,7 +136,7 @@ Common options:
       cosmostrix --crystal-dragon-secs 86400     (once per day)
 
   --power-dragon <true|false>
-      Power Dragon adaptive protection (default: true). When false,
+      oQs-ZADC power adaptive protection (default: true). When false,
       disables aggressive throttle + idle FPS reduction — rain stays
       at user-configured density/speed regardless of CPU pressure.
       cosmostrix --power-dragon false
@@ -599,7 +599,7 @@ Diagnostics:
       configuration.
       cosmostrix --benchmark --bench-cosmetics
   --docs         Print engine documentation and architecture overview.
-      Plain-text dump of The Cosmic Dragon Diff-Based Rendering Engine: the
+      Plain-text dump of The oQs-ZADC render engine (diff-based): the
       five cooperating subsystems (diff-based cell renderer, 3-layer
       parallax, phosphor persistence, density noise + wind gusts),
       the performance profile, and the design constraints. Pipes cleanly into less, grep, or docs

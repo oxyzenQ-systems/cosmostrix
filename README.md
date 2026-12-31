@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong>The Cosmic Dragon</strong> diff-based renderer + <strong>The Chroma Dragon</strong> perceptual color pipeline + <strong>The Crystal Dragon</strong> ambient intelligence.
+  <strong>oQs-ZADC</strong> (Zenlysium Adaptive Dynamic Curiosity) — the diff-based render engine, the perceptual chroma engine, and the ambient intelligence engine.
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ enforced by gates, not promises.
 
 Terminal Matrix-rain renderers today live inside one of three walls. They redraw the whole screen every frame and hit the terminal's ANSI throughput ceiling, so anything cinematic is unaffordable at size. They flatten color to raw RGB lerp — muddy midpoints on hue-crossing gradients, no ambient scheduling, no perceptual discipline. Or they ask for a GPU context the terminal does not have and stop being terminal software at all.
 
-cosmostrix refuses all three walls — it writes only the cells that changed, colors in perceptual OKLab space, and schedules the scene's mood by time of day, all CPU-only, all inside the terminal you already own. The three Dragon Engines below are how.
+cosmostrix refuses all three walls — it writes only the cells that changed, colors in perceptual OKLab space, and schedules the scene's mood by time of day, all CPU-only, all inside the terminal you already own. The three oQs-ZADC engines below are how.
 
 ### What makes cosmostrix sharp
 
@@ -106,42 +106,42 @@ Every claim below maps to a mechanism that verifies it — the Verifier column p
 | `cxxmatrix` | C++ frame renderer (rain, banners, figures) | No | Yes | No | No |
 | **cosmostrix** | **Cinematic three-engine renderer** | **Yes** | **Yes** | **Yes (OKLab)** | **No** |
 
-Every cell was checked against the tool's own documentation, and against the repo's web-audited ecosystem survey (2026-09-05) recorded in [docs/archive/CHANGELOG-V100-ERA.md](docs/archive/CHANGELOG-V100-ERA.md): the surveyed field is plain column cascades — no diff-based render path, no perceptual color pipeline, no daemon anywhere in it. cosmostrix's own cells trace to its docs: the diff engine to [The Cosmic Dragon](#the-cosmic-dragon-diff-based-rendering-engine), the CPU-only discipline to [Limitations](#limitations).
+Every cell was checked against the tool's own documentation, and against the repo's web-audited ecosystem survey (2026-09-05) recorded in [docs/archive/CHANGELOG-V100-ERA.md](docs/archive/CHANGELOG-V100-ERA.md): the surveyed field is plain column cascades — no diff-based render path, no perceptual color pipeline, no daemon anywhere in it. cosmostrix's own cells trace to its docs: the diff engine to [The oQs-ZADC render engine](#the-oqs-zadc-render-engine-diff-based), the CPU-only discipline to [Limitations](#limitations).
 
-## About — Three Dragon Engines
+## About — the oQs-ZADC engines
 
-cosmostrix is built on **three cooperating engines** that split the work along clean boundaries: *what cells changed* (Cosmic Dragon), *what color a cell becomes* (Chroma Dragon), and *what mood the rain should have* (Crystal Dragon).
+cosmostrix is built on **three cooperating engines** that split the work along clean boundaries: *what cells changed* (oQs-ZADC render engine), *what color a cell becomes* (oQs-ZADC chroma engine), and *what mood the rain should have* (oQs-ZADC ambient engine).
 
-### The Cosmic Dragon Diff-Based Rendering Engine
+### The oQs-ZADC render engine (diff-based)
 
 Lives under `src/engine/cosmic_dragon_engine/` — imported by every render-path module. Owns the **diff-based render loop**: a persistent back-buffer of `Cell` values is compared frame-to-frame, and only changed cells are emitted as ANSI escape sequences (with RLE batching on consecutive dirty cells in the same row). On a typical 120×40 terminal that means ~360 cell-writes per frame instead of 4,800 — a 13× reduction in I/O that compounds with screen size. At 400×200 (80,000 cells) the savings exceed 90%.
 
 This is what makes the cinematic effects affordable: phosphor decay, 3-layer parallax, value-noise density, and atmospheric modulation all stack on top of a render path that already only writes the cells that changed. Without the diff engine, those effects would be unrenderable.
 
-### The Chroma Dragon Coloring Engine
+### The oQs-ZADC chroma engine
 
-Lives under `src/engine/chroma_dragon_engine/`. Owns every decision about *what color a cell becomes*. Where the Cosmic Dragon asks "did this cell change?", the Chroma Dragon answers "what color should it be now?"
+Lives under `src/engine/chroma_dragon_engine/`. Owns every decision about *what color a cell becomes*. Where the oQs-ZADC render engine asks "did this cell change?", the oQs-ZADC chroma engine answers "what color should it be now?"
 
-The Chroma Dragon is locked at **Phase 9-E** — the culmination of the perceptual color work: OKLab gradient interpolation (no muddy mid-tones on hue-crossing gradients), hue-preserving polar gradients, palette-relative brightness floor, body-tail brightness continuity, head halo + subpixel hue jitter, and palette transitions that sweep through perceptual space instead of hard-snapping. A lock suite of invariant tests asserts the engine's public contract on every commit.
+The oQs-ZADC chroma engine is locked at **Phase 9-E** — the culmination of the perceptual color work: OKLab gradient interpolation (no muddy mid-tones on hue-crossing gradients), hue-preserving polar gradients, palette-relative brightness floor, body-tail brightness continuity, head halo + subpixel hue jitter, and palette transitions that sweep through perceptual space instead of hard-snapping. A lock suite of invariant tests asserts the engine's public contract on every commit.
 
 See `cosmostrix --docs` for the full technical breakdown, or run `cargo test lock -- --nocapture` to print the engine lock report.
 
-### The Crystal Dragon Ambient Intelligence Engine
+### The oQs-ZADC ambient engine
 
 Lives under `src/engine/crystal_dragon_engine/`. Owns *what mood the rain should have* — ambient palette drift from system state (`--crystal-dragon`), time-of-day scene scheduling via `ambient."HH-MM" = "scene"` config entries, and point-based temperature grouping with OKLab smooth transitions.
 
 ## Architecture
 
-cosmostrix is **not a clone**. The Cosmic Dragon engine computes only the ~7.5% of cells that change between frames, rather than redrawing the entire screen. This enables cinematic effects — phosphor decay, 3-layer parallax, value-noise density — at practical terminal-bounded FPS (60–240 on Alacritty/kitty/WezTerm) while using only **~4–5 MiB of RAM** and a single CPU core. No GPU. No bloat.
+cosmostrix is **not a clone**. The oQs-ZADC render engine computes only the ~7.5% of cells that change between frames, rather than redrawing the entire screen. This enables cinematic effects — phosphor decay, 3-layer parallax, value-noise density — at practical terminal-bounded FPS (60–240 on Alacritty/kitty/WezTerm) while using only **~4–5 MiB of RAM** and a single CPU core. No GPU. No bloat.
 
 The renderer is structured as six cooperating subsystems:
 
-1. **Diff-based cell renderer** (`src/engine/cosmic_dragon_engine/`) — back-buffer comparison, RLE-batched ANSI output, dirty-region tracking. The core innovation (its 120×40 I/O numbers are quantified once, in the Cosmic Dragon section above).
+1. **Diff-based cell renderer** (`src/engine/cosmic_dragon_engine/`) — back-buffer comparison, RLE-batched ANSI output, dirty-region tracking. The core innovation (its 120×40 I/O numbers are quantified once, in the oQs-ZADC render engine section above).
 2. **3-layer parallax** — far / mid / near layers with independent speed, brightness, length, density, and phosphor-decay multipliers. Three layers is the cinema-standard composition; more would collapse perceptually in a 24-row terminal.
 3. **Phosphor persistence** (`src/engine/cosmic_dragon_engine/cloud/phosphor.rs`) — CRT afterglow with per-layer decay multipliers and bottom-row acceleration. Creates ~400 ms afterglow per glyph.
 4. **Density noise & wind gusts** — Perlin-style value-noise density for organic rain distribution, gust-driven column acceleration.
 5. **Ambient scheduler** (`src/engine/crystal_dragon_engine/ambient_scheduler/`) — time-of-day scene scheduling with auto-snapback (idle 30s restores the active ambient phase).
-6. **Chroma Dragon coloring engine** (`src/engine/chroma_dragon_engine/`) — OKLab gradient interpolation, cell-color resolution, transition smoothing, palette-aware anomaly halos. Locked at Phase 9-E.
+6. **oQs-ZADC chroma engine** (`src/engine/chroma_dragon_engine/`) — OKLab gradient interpolation, cell-color resolution, transition smoothing, palette-aware anomaly halos. Locked at Phase 9-E.
 
 Run `cosmostrix --docs` for the full technical breakdown, or `cosmostrix --benchmark` for performance measurements on your own hardware.
 
@@ -149,23 +149,23 @@ Run `cosmostrix --docs` for the full technical breakdown, or `cosmostrix --bench
 
 Natural growth, No marketing, No hype.
 
-cosmostrix is powered by three Dragon Engines — serious rendering, color, and ambient intelligence systems, not a hobbyist project or a toy. They stand in relation to ordinary Matrix rain renderers the way a purpose-built cinema camera stands to a toy kit: same medium, completely different discipline.
+cosmostrix is powered by three oQs-ZADC engines — serious rendering, color, and ambient intelligence systems, not a hobbyist project or a toy. They stand in relation to ordinary Matrix rain renderers the way a purpose-built cinema camera stands to a toy kit: same medium, completely different discipline.
 
 Every design decision is governed by one question: *does this serve the cinematic aesthetic?* Features that compromise that aesthetic are rejected on principle.
 
 - **No emoji. No wide characters. No colorful pictograms in the rain.** The rain speaks in glyphs: katakana, binary, hacker charset, cosmic runes. This is a permanent design constraint, not a missing feature.
 - **Diff-based rendering is the innovation, not a gimmick.** Zero per-frame heap allocation on both emission windows the benchmark measures (0.0 allocs/frame on the lean path and on the production-draw emission window; both figures are contract-enforced by the lock suite's zero-alloc ledgers INV-18 and INV-25, not just measured — see [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 36). On a 2-vCPU cloud Xeon the `monolith` scene sustains ~100K avg_fps at 80×24 — far above the 60 FPS interactive cap (the measured setup and the terminal-bound caveat are documented once, in Limitations below).
-- **Perceptual color, not RGB math.** The Chroma Dragon interpolates palettes in OKLab space (perceptually uniform) and smooths palette transitions through the polar chroma ring (hue-preserving). No muddy midpoints, no hard color seams.
+- **Perceptual color, not RGB math.** The oQs-ZADC chroma engine interpolates palettes in OKLab space (perceptually uniform) and smooths palette transitions through the polar chroma ring (hue-preserving). No muddy midpoints, no hard color seams.
 - **CPU-only by choice.** The terminal is a text medium — ANSI escape sequences and copy-pasteable glyphs. GPU image-mode was evaluated and explicitly rejected.
 - **Exclusive by design.** cosmostrix pursues depth — phosphor physics, ambient intelligence, endurance telemetry, perceptual color — that no toy would attempt.
 
-The Dragon's roar is not loud — it is precise.
+oQs-ZADC's roar is not loud — it is precise.
 
 ### Branches
 
 | Branch | Purpose | Status |
 |--------|---------|--------|
-| `main` | The cinematic three-engine renderer (Cosmic, Chroma, Crystal Dragon) | Active |
+| `main` | The cinematic three-engine renderer (Cosmic, Chroma, oQs-ZADC ambient engine) | Active |
 
 ## What this renderer is not — and why that matters
 
@@ -174,8 +174,8 @@ one is honest to correct.
 
 **1. "Aesthetic renderer = shallow renderer."**
 The visual is the surface. Below it: three locked engines (Cosmic
-Dragon diff-based render, Chroma Dragon OKLab Phase 9-E color
-pipeline, Crystal Dragon ambient scheduler), over 110K lines of Rust, 14
+Dragon diff-based render, oQs-ZADC chroma OKLab Phase 9-E color
+pipeline, oQs-ZADC ambient scheduler), over 110K lines of Rust, 14
 rain styles — six of them original motion-math systems
 (Navier-Stokes FLIP/PIC, Physarum stigmergy, Lorenz RK4, boids
 spatial hash, FABRIK chain dynamics, Keplerian orbits) — and over
@@ -236,8 +236,8 @@ The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
 
 ### Rendering
 
-- **Cosmic Dragon diff-based rendering engine** — double-buffered dirty tracking with O(1) clear, semantic generation invalidation, `/dev/tty` fallback, single-syscall flush, and pre-formatted SGR bytes (the allocation numbers are documented once, in Philosophy above).
-- **Chroma Dragon coloring engine (Phase 9-E locked)** — OKLab gradient interpolation, palette-relative brightness floor, body-tail continuity, perceptual transition smoothing, head halo, subpixel hue jitter, temporal column coherence, and hue-preserving polar gradient. Invariant tests lock the engine's contract on every commit.
+- **oQs-ZADC render engine (diff-based)** — double-buffered dirty tracking with O(1) clear, semantic generation invalidation, `/dev/tty` fallback, single-syscall flush, and pre-formatted SGR bytes (the allocation numbers are documented once, in Philosophy above).
+- **oQs-ZADC chroma engine (Phase 9-E locked)** — OKLab gradient interpolation, palette-relative brightness floor, body-tail continuity, perceptual transition smoothing, head halo, subpixel hue jitter, temporal column coherence, and hue-preserving polar gradient. Invariant tests lock the engine's contract on every commit.
 - **3-layer parallax depth** — far/mid/near layers with independent speed, brightness, length, density, and phosphor-decay multipliers.
 - **Phosphor persistence (CRT afterglow)** — per-layer decay with bottom-row acceleration, creating ~400ms afterglow per glyph.
 - Per-layer contrast reduction for depth-of-field perceptual blur.
@@ -245,7 +245,7 @@ The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
 - **CRT vignette** — top/bottom edge dim for cinematic CRT-glow feel; auto-disabled under performance pressure.
 - **Ghost-kanji cinematic events** — probabilistic ghost characters that fade in/out during rain, palette-aware (match the active scene's color).
 - **Entropy drift + emergent storytelling** — slow autonomous luminance shifts, density migration, and anomaly pressure fluctuations that make the renderer feel atmospherically alive across long sessions.
-- Color ecosystem with luminance/saturation/hue climate drift (orthogonal to Crystal Dragon palette selection).
+- Color ecosystem with luminance/saturation/hue climate drift (orthogonal to oQs-ZADC ambient engine palette selection).
 - Configurable speed, density, FPS, and glitch intensity.
 - Message overlay — display custom text on the rain (`-m "wake up, neo"`, `-mb` for border). Also configurable in `config.toml` via `message` / `message-border` keys; interactive mode defaults to a bordered "cosmostrix v<VERSION>" overlay when neither CLI nor config provides one; `msg-mode = false` (or `--msg-mode false`) disables the overlay, and CLI `-m`/`-mb` always win over it. The reveal animation is selectable via `-mfs`/`--msg-fill-style` (typewriter|fade|words|slide|instant|engrave|hologram|glitch|scorch|cascade|radar, default engrave — v80.0.0-beta.2 owner champion) or the `msg-fill-style` config key. Every style is a distinct cinematic reveal — laser burn-in, hologram projection with CRT scanline, Matrix-decode glyph glitch, ember scorch with smoke, left-to-right cascade — and all of them respect `--no-effects`. Run `--help` for the full per-style breakdown.
 - Alternate screen with diff-based rendering — no scrollback spam, RLE batched output.
@@ -262,11 +262,11 @@ The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
 
 ### Intelligence & Power
 
-- **Crystal Dragon Engine** — ambient intelligence for palette drift from system state (`--crystal-dragon`), point-based temperature grouping (Cold/Medium/Hot) with OKLab smooth transitions.
-- **Ambient scheduler** — time-of-day scene switching via `ambient.HH-MM = <scene>` in config (1..=24 entries per schedule — NIGHT-hunt-39, tightened by NIGHT-hunt-40; 25+ is rejected on every surface, never silently truncated). A dynamic idle/wake scheduler thread spends zero CPU between phase boundaries. Crystal Dragon drift overrides the ambient palette, and the ambient snapback reverts it after `ambient-snapback-secs` — the two systems cooperate by taking turns. Both timing knobs are tunable online (`ambient-snapback-secs` and `--crystal-dragon-secs` / `crystal-dragon-secs`, 0.0..=86400.0, snapback defaulting to 30 and the drift cadence to 60, human forms accepted: `45`, `45s`, `1m`, `1h30m` — one vocabulary across CLI and config; keep snapback < polling for the cleanest take-turns rhythm — the owner's verified pair is 15s + 10s). When ambient is off, Crystal Dragon drifts on its own cadence with a self-resetting cycle. See `docs/AMBIENT_SCHEDULER.md` "Usage Quick Guide" for the timing recipes.
+- **oQs-ZADC ambient engine** — ambient intelligence for palette drift from system state (`--crystal-dragon`), point-based temperature grouping (Cold/Medium/Hot) with OKLab smooth transitions.
+- **Ambient scheduler** — time-of-day scene switching via `ambient.HH-MM = <scene>` in config (1..=24 entries per schedule — NIGHT-hunt-39, tightened by NIGHT-hunt-40; 25+ is rejected on every surface, never silently truncated). A dynamic idle/wake scheduler thread spends zero CPU between phase boundaries. oQs-ZADC ambient drift overrides the ambient palette, and the ambient snapback reverts it after `ambient-snapback-secs` — the two systems cooperate by taking turns. Both timing knobs are tunable online (`ambient-snapback-secs` and `--crystal-dragon-secs` / `crystal-dragon-secs`, 0.0..=86400.0, snapback defaulting to 30 and the drift cadence to 60, human forms accepted: `45`, `45s`, `1m`, `1h30m` — one vocabulary across CLI and config; keep snapback < polling for the cleanest take-turns rhythm — the owner's verified pair is 15s + 10s). When ambient is off, oQs-ZADC ambient drifts on its own cadence with a self-resetting cycle. See `docs/AMBIENT_SCHEDULER.md` "Usage Quick Guide" for the timing recipes.
 - **Self-healer** — P1 auto scene downgrade (switches to `low-power` under sustained pressure, restores when pressure drops) and P2 endurance health mitigation (full redraw + memory reclaim hints).
 - **Endurance subsystem** — activity prediction, idle coalescing, memory reclaim hints (Linux `madvise`), and Endurance Health Score (0–100) for long-running sessions.
-- **Power Dragon** — adaptive throttling reduces CPU when idle (30s no-input -> 0.5× FPS). Thermal pressure tracking feeds into the self-healer. With it on, the HUD `dsty:` line shows the EFFECTIVE (pressure-banded) density — `density = 0.90` can display ~0.65 under moderate pressure; `power-dragon = false` (or `--power-dragon false`) pins the exact configured value.
+- **oQs-ZADC power engine** — adaptive throttling reduces CPU when idle (30s no-input -> 0.5× FPS). Thermal pressure tracking feeds into the self-healer. With it on, the HUD `dsty:` line shows the EFFECTIVE (pressure-banded) density — `density = 0.90` can display ~0.65 under moderate pressure; `power-dragon = false` (or `--power-dragon false`) pins the exact configured value.
 - **Terminal tier detection** — auto-detects xterm.js hosts (VSCode, web terminals) and caps FPS at 30 to prevent OOM; native terminals get up to 240 FPS.
 
 ### Live Reload & Config
@@ -341,7 +341,7 @@ cosmostrix renders glyphs the terminal emulator draws — your font choice shape
 
 Avoid `Fira Code` (ligatures disrupt `0`/`1` rain) and system defaults (Consolas, Menlo) which lack full Unicode coverage for box-drawing + braille charsets.
 
-The chroma dragon border gradient (`-mb` message overlay) and HUD chroma gradient (16-stop sweep) look best on a font with crisp, high-contrast glyph edges.
+The oQs-ZADC chroma border gradient (`-mb` message overlay) and HUD chroma gradient (16-stop sweep) look best on a font with crisp, high-contrast glyph edges.
 
 ## Installation
 
@@ -514,11 +514,11 @@ COMMON OPTIONS
       --intro [cosmic|logo|none]      Cinematic intro (default: logo)
       --monolith-size <size>          Monolith segment cell scale (small|normal|large)
       --async-mode <true|false>       Async variable column speeds (default: true)
-      --crystal-dragon <true|false>   Crystal Dragon ambient color drift (default: false)
-      --crystal-dragon-secs <secs>    Crystal Dragon drift cadence in seconds (default: 60;
+      --crystal-dragon <true|false>   oQs-ZADC ambient color drift (default: false)
+      --crystal-dragon-secs <secs>    oQs-ZADC ambient drift cadence in seconds (default: 60;
                                       range 0.0-86400.0; human forms: 45, 45s, 1m, 1h30m;
                                       config key crystal-dragon-secs, live-reloadable)
-      --power-dragon <true|false>     Power Dragon adaptive protection (default: true)
+      --power-dragon <true|false>     oQs-ZADC power adaptive protection (default: true)
       --msg-mode <true|false>         Message overlay master switch (default: true)
       --no-effects                    Disable ALL cosmetic effects (the click shockwave, anomaly zones, ghost events, storytelling moments, msg-fill sidecars, border-touch pulse, CRT vignette, hover glow). Auto-enabled by --benchmark/--bench-all/--bench-frames (effects are input-driven, never fire during bench)
       --intro-color <name>            Intro color override for BOTH cosmic + logo styles
@@ -607,7 +607,7 @@ While paused, only `p` (resume) and `q` (quit) respond — every other key is ig
 - `vortex` — polar-orbit galaxy drain: glyphs spiral inward on a flat rotation curve (angular speed ∝ 1/radius — constant cells/sec along every orbit, the galaxy rotation-curve read; NIGHT-research-16 label fix and lockstep round: every mote at the same radius orbits in formation, so the arms read dense and concentrated instead of smeared, heads composing to the soft warm ceiling) toward a glowing core, sheared into living spiral arms by differential rotation. Motion math is 100% distinct from both the cascade and the pillars — no other terminal rain has it. `cosmostrix --scene vortex`
 - `flux` — liquid matrix: the code rain falls through a living incompressible fluid. A real PIC/FLIP particle-grid hybrid solver (the film-VFX fluid method, shrunk to terminal scale) runs in the render path — every glyph is a fluid particle splatting momentum onto a velocity grid, a Jacobi pressure projection enforces incompressibility, and the FLIP/PIC readback carries the flow back to the glyphs. Falling jets shear into emergent eddies; brightness maps particle speed (Doppler-style flow visualization), and the speed ladder's ceiling is the warm Hot stop by construction — the fastest jet burns bright-hot, never the Core white blend (the NIGHT-research-25 pin: the cap is contract-pinned at any speed, any direction, any magnitude, and the comet trail only ever descends below its head); the minimal charset renders it all as falling nabla ∇ — the gradient operator the projection literally computes. No terminal rain renderer (or any matrix rain, verified against the full ecosystem — the web-audited rarity verification is recorded in [docs/archive/CHANGELOG-V100-ERA.md](docs/archive/CHANGELOG-V100-ERA.md)) has a real Navier-Stokes projection in its critical path. `cosmostrix --scene flux`
 - `lorenz` — strange attractor: glyphs ride the canonical Lorenz butterfly (sigma=10, rho=28, beta=8/3 — the 1963 system that gave the butterfly effect its name, integrated with classical RK4 and projected to 2D with z as depth-brightness). Two identically-seeded motes diverge visibly within seconds — sensitive dependence on initial conditions rendered as rain. The butterfly tips read the warm Hot ceiling (the NIGHT-research-23 soft-light ruling: the retired z>38 Core rung held a standing white cluster at both lobe peaks; the depth read survives — Hot wings, Mid transition, Ghost saddle bridge). The first strange-attractor renderer in any terminal matrix rain project (the style's research and LTS depth-audit record: [docs/research/NIGHT_LTS_1_STAGE4_PHYSARUM_LORENZ.md](docs/research/NIGHT_LTS_1_STAGE4_PHYSARUM_LORENZ.md)). `cosmostrix --scene lorenz`
-- `cosmic_dragon` — Chinese-mythology serpentine dragon: three dragons (owner-fixed count, matching the project's three dragon engines) fly free and occasionally circle per the owner spec. Each dragon is a chain of segments trailing a path-generating head via FABRIK distance constraints — the sinuous silhouette emerges from the chain dynamics alone, no procedural body animation. Brightness fades head-to-tail (the NIGHT-research-15 soft-light ceiling: the head reads the warm Hot stop standing — no white blend, elegant and cinematic — flashing Core only for the ~1.5 s entry-reveal arrival, then Core-free down to Ghost along the tail). `cosmostrix --scene cosmic_dragon`
+- `cosmic_dragon` — Chinese-mythology serpentine dragon: three dragons (owner-fixed count, matching the project's three oQs-ZADC engines) fly free and occasionally circle per the owner spec. Each dragon is a chain of segments trailing a path-generating head via FABRIK distance constraints — the sinuous silhouette emerges from the chain dynamics alone, no procedural body animation. Brightness fades head-to-tail (the NIGHT-research-15 soft-light ceiling: the head reads the warm Hot stop standing — no white blend, elegant and cinematic — flashing Core only for the ~1.5 s entry-reveal arrival, then Core-free down to Ghost along the tail). `cosmostrix --scene cosmic_dragon`
 - `physarum` — slime-mold network: a bio-inspired multi-agent swarm running the Jeff Jones 2010 Physarum model — particles sense, decide, move and deposit on a stigmergic trail field, and vein-like emergent networks self-organize from purely local rules. The terminal's discrete cell grid IS the chemical substrate (1:1 medium match). The veins read warm-gold (the NIGHT-research-18 soft-light ceiling: the saturated network surface composes to the Hot stop — no standing white blend, the ceiling pinned at every trail value). `cosmostrix --scene physarum`
 - `sorgonemous_intrascals` — black hole event horizon (NIGHT-special-1, staged rollout): a gravitating body instead of a particle field — a centered medium ball with a black empty core, a warm photon band hugging the horizon, and the NIGHT-research-10 rim photon line: a thin warm ring at the shadow's very edge (the trademark of the EHT photographs and Gargantua's render — the Mid body runs sharp up to the line, no dim fringe; NIGHT-research-12 re-pins both edge structures to the soft warm ceiling, so the whole standing surface burns at most Hot — the Core white blend is retired from the ball entirely, surviving only in the birth flash and the infall's whip), dynamic for any screen size. The hole is BORN, not popped in: a singularity seed glyph fades in at the center, the collapse flares it to peak brightness, the event horizon blooms outward from the inside (photon ring first, outer rim last), then the accretion begins — the stellar-collapse sequence, replayed on every scene entry (a resize keeps the steady state). When the logo/cosmic intro precedes it at startup, the handover skips the near-invisible seed/collapse dwell and lands directly on the horizon bloom (NIGHT-hunt-31: the intro wipe plus a 1.9 s single-dot dwell read as a flash to a frozen screen — the measured dead window was 1.62 s vs <= 0.28 s for every other style; scene entries and restarts keep the full sequence). Stage 2 adds the orbital ring: glyphs ride a wide tilted Keplerian ellipse around the hole — the disk stretches several times the shadow's radius left and right (the Gargantua proportion; NIGHT-research-9 makes the composition width-adaptive: the ball is capped at 30% of the terminal width so narrow screens read a small shadow and a long disk, while wide screens stretch the disk toward a full-width majestic read), inner motes orbiting faster per Kepler's third law — while the canonical Lorenz attractor, integrated per mote with RK4, wobbles their radius, displaces them out of the disk plane and grades their brightness: turbulence laminated onto an orbit. The far side is gravitationally lensed: as motes approach the hole's edge they curve up and over the top on a halo arc just above the photon ring, briefly hidden behind the silhouette, then re-emerging — the iconic lensed halo of every real black-hole image; the disk's crossing band across the shadow and its near-ball reach burn bright — and SOFT (NIGHT-research-11, the owner's soft-light ruling: the tier-0 heads floor at Hot inside the hot radius and every glyph head caps one rung below Core, so the center ring's inner reach reads the warm Hot ceiling, never the dim band it used to land and never the blinding Core white blend that strained the eyes); the far side's RISE — the lensing curve climbing from the disk's end to the crown handoff — holds the same soft warm read all the way up (NIGHT-research-12: the rise's ladder input clamps at the lens arc's radius, so the fade ladder never dims the climbing curve — white soft to the curve boundary, the owner's wording). Above the shadow ride the triple crown — three halo arcs (1.30 / 1.48 / 1.66 shadow radii); below it, two mirrored arcs echo the family under the shadow. NIGHT-research-11 unified the five lanes with the center ring on speed and light (lockstep pace at the ring's own mean motion, every head at the same soft warm ceiling through the lensing gain), and NIGHT-research-12 re-cuts the density and the concentration (the owner's 9.8/10 polish round): the CROWNS carry the population — 0.28 of every fill each, riding tight arcs (a halo-specific 4 percent entry spiral and a halved wobble band, so riders materialize at the arc's fringe and melt in, dense and concentrated, never scattered) — while the two lower arcs thin to a rare elegant echo, 0.08 each: a few well-formed riders (the warm head, the comet trail), few but substantive, not spam. The arcs read as one consistent crown family over a sparse mirrored echo — soft, smooth, cinematic. Near-side motes cross in front of the event horizon, and fresh motes drift in from beyond the disk and settle onto it (the accretion read). The hole itself co-rotates with its ring in lockstep: the rim's glyph conveyor and a Doppler-style brightness lobe circulate left-to-right around the event horizon on the disk's own clock. Stage 3 adds the glyph infall: the rain itself becomes the accretion material — glyphs spawn above the viewport and fall through the hole's inverse-square gravitational field, blended to zero just past the disk's reach, so the ambient rain at the screen's edges falls straight while glyphs crossing the system's reach bend elegantly toward the shadow; the rain shares the disk's angular momentum axis (NIGHT-research-9: every glyph is born corotating with the disk, so all captures whip around the shadow in the disk's rotational sense — the whole field reads as one vorticity feeding the hole, never against it). Inside the capture radius an accretion brake decays each glyph's tangential speed (angular momentum radiated into the disk), turning fly-bys into tightening inspirals that whip around the shadow and plunge; a glyph crossing the event horizon is eaten — never drawn inside the empty core, its final flash on the photon ring. Brightness is graded by the radial approach speed (kinetic heat — the plunge component burns, the corotating drift is cold inherited angular momentum) composed with the proximity ladder: the far rain reads dim while the periapsis whip burns white. Stage 4 tunes the weather to a calm sky: the ambient population is a sparse minority of the screen's columns (a drizzle, never a downpour), replacements trickle in one glyph at a time, and a fresh glyph enters dim at the top edge — only its own accelerating fall brightens it — so the composition stays clean and uncrowded, the hole the hero. The name is the owner's own coinage. `cosmostrix --scene sorgonemous_intrascals`
 - `aeolian` — the invented string weave (NIGHT-special-2, the LEAP-engine directive): the first cosmostrix rain style whose motion math carries NO existing reference — the six laws of the weave were derived from first principles in this repo, purpose-built for the terminal's discrete cell grid. The scene is a dark sky over a set of invisible horizontal strings (1-4 by viewport height). A calm glyph drizzle falls; where a drop lands, the string RINGS: a light packet races away from the impact in both directions on the hop-clock lattice — a bistable two-voice law (bright mass sprints at 50 cells/s in rigid lockstep, dim residue crawls at 3), so every strike reads as a sharp bright hook trailing a seeping wake. The strings are closed: packets bounce off the screen edges and muters slowly. Falling glyphs bend toward the passing wavefronts (they hear the music), flare bright as they punch through them — the warm Hot streak, never the white blend (the NIGHT-research-19 ruling: the rain half now matches the instrument half's knots-only-Core policy, the white flash belongs to the knots alone) — and are captured preferentially where the field is brightest — the feedback loop that concentrates the weather onto the notes the instrument is already ringing (the self-organizing moire). Where two packets cross, a white knot flares. The architecture is invisible until function reveals it: nothing is drawn where the weave is silent. A discrete Lyapunov-style L1 contraction proof (hops are conservative, decay shrinks, walls return at most what they receive) bounds the field unconditionally at any frame rate — LTS by derivation, not by tuning. Aurora palette (557.7nm green, the sky's own emission line), runic chime marks. `cosmostrix --scene aeolian`
@@ -766,8 +766,8 @@ Every harness below is one command and traces to a real script or workflow in th
 |---------|----------------|-------------|
 | [Benchmark A/B](docs/BENCHMARKING.md) | Engine throughput and the full size ladder on your machine, with before/after baseline comparison | `cosmostrix --benchmark` (ladder: `--bench-all`, A/B: `--compare-baseline`) |
 | [PTY bench runner](scripts/bench/bench-runner.py) | Fair PTY measurement of any rain renderer — real pty, CPU time and RSS polling, cross-tool A/B | `python3 scripts/bench/bench-runner.py <label> <seconds> <command...>` |
-| [Chroma Dragon lock suite](docs/research/CHROMA_DRAGON_ENGINE_AUDIT.md) | The Phase 9-E perceptual color contract, asserted as invariants on every commit | `cargo test chroma_dragon_engine::tests::lock -- --nocapture` |
-| [Cosmic Dragon lock suite](docs/COSMIC_DRAGON_ARCHITECTURE.md) | The diff-engine public contract, printed as a lock report | `cargo test cosmic_dragon_incubator::tests::lock -- --nocapture` |
+| [oQs-ZADC chroma lock suite](docs/research/CHROMA_DRAGON_ENGINE_AUDIT.md) | The Phase 9-E perceptual color contract, asserted as invariants on every commit | `cargo test chroma_dragon_engine::tests::lock -- --nocapture` |
+| [oQs-ZADC render lock suite](docs/OQS_ZADC_ARCHITECTURE.md) | The diff-engine public contract, printed as a lock report | `cargo test cosmic_dragon_incubator::tests::lock -- --nocapture` |
 | [Miri lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/miri.yml) | Undefined behavior absent from the six audited modules | `./scripts/build.sh miri --no-install` |
 | [Fuzz lane](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/fuzz.yml) | Escape-sequence emission stays safe under attack (escape_ctrl target, 60s per push) | `cargo fuzz run escape_ctrl --target x86_64-unknown-linux-gnu -- -max_total_time=60` |
 | [Supermassive torture](https://github.com/oxyzenQ-systems/cosmostrix/actions/workflows/supermassive.yml) | The render contract holds under five hostile load shapes: resize-storm, input-flood, signal-storm, config-churn, restart-storm | `python3 scripts/supermassive/torture.py --binary target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/cosmostrix` |
@@ -782,10 +782,10 @@ cargo fmt --all
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --all --locked
 
-# print the Chroma Dragon engine lock report
+# print the oQs-ZADC chroma lock report
 cargo test chroma_dragon_engine::tests::lock -- --nocapture
 
-# print the Cosmic Dragon engine lock report
+# print the oQs-ZADC render engine lock report
 cargo test cosmic_dragon_incubator::tests::lock -- --nocapture
 scripts/release/verify-release-build.sh pro-linux-amd64-v3-musl pro-linux-amd64-v4-musl
 ```
@@ -869,9 +869,9 @@ Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
 
 Companies that buy a commercial tier are not just getting a rain binary. They are licensing the architectural patterns that power it:
 
-1. **The Cosmic Dragon diff-based rendering engine** — back-buffer comparison, RLE-batched ANSI emission, dirty-region tracking.
-2. **The Chroma Dragon OKLab perceptual color pipeline** — locked at Phase 9-E.
-3. **The Crystal Dragon ambient scheduler** — time-of-day phase scheduling, point-based temperature grouping, OKLab smooth transitions.
+1. **The oQs-ZADC render engine (diff-based)** — back-buffer comparison, RLE-batched ANSI emission, dirty-region tracking.
+2. **The oQs-ZADC chroma OKLab perceptual color pipeline** — locked at Phase 9-E.
+3. **The oQs-ZADC ambient scheduler** — time-of-day phase scheduling, point-based temperature grouping, OKLab smooth transitions.
 4. **The phosphor persistence decay model** — per-layer decay multipliers, bottom-row acceleration.
 5. **The 3-layer parallax composition math** — independent speed/brightness/length/density multipliers.
 6. **The 14 rain styles' motion math** — Lorenz, Navier-Stokes FLIP/PIC, Physarum stigmergy, boids, FABRIK, Keplerian, and the rest.

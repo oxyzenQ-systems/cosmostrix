@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Chroma Dragon Engine Lock invariants INV-13 through INV-19.
+//! oQs-ZADC chroma lock invariants INV-13 through INV-19.
 //!
 //! Extracted from `chroma/tests/lock.rs` to keep that source file under
 //! the 800-LOC cap. Pure code motion — no behavior change.
@@ -226,7 +226,7 @@ fn lock_inv18_polar_is_sole_production_gradient_path() {
 // INV-17: Lock report — sentinel test that prints the engine state
 // ═══════════════════════════════════════════════════════════════════════════
 
-/// INV-17: sentinel test that prints the full Chroma Dragon engine lock
+/// INV-17: sentinel test that prints the full oQs-ZADC chroma lock
 /// report. This is the human-readable attestation that the engine is
 /// locked at its peak — every other INV-XX test must pass for this one
 /// to print "LOCKED".
@@ -237,13 +237,13 @@ fn lock_inv18_polar_is_sole_production_gradient_path() {
 /// matches the locked tag and the invariant count is 19.
 ///
 /// (Phase 9-D): invariant count bumped 18 → 19. INV-19 (pipeline
-/// disclosure) was added by the chroma dragon audit. The version tag was
+/// disclosure) was added by the oQs-ZADC chroma audit. The version tag was
 /// bumped from `9-C (locked)` → `9-D (locked)` to signal the new public
 /// contract: `ColorPipeline::detect` is now part of the engine's surface.
 #[test]
 fn lock_inv17_engine_lock_report() {
     eprintln!("\n╔════════════════════════════════════════════════════════════════════╗");
-    eprintln!("║     Chroma Dragon coloring engine — LOCK REPORT (Phase 9-D)        ║");
+    eprintln!("║     oQs-ZADC chroma engine — LOCK REPORT (Phase 9-D)        ║");
     eprintln!("╚════════════════════════════════════════════════════════════════════╝");
     eprintln!();
     eprintln!("  Engine version:  {CHROMA_DRAGON_ENGINE_VERSION}");
@@ -292,7 +292,7 @@ fn lock_inv17_engine_lock_report() {
     eprintln!(
         "  Phase 9-A Hue-preserving polar gradient variant      OK (was opt-in --polar-gradient)"
     );
-    eprintln!("  Phase 9-B ENGINE LOCK (Chroma Dragon)                OK");
+    eprintln!("  Phase 9-B ENGINE LOCK (oQs-ZADC chroma engine)                OK");
     eprintln!("  Phase 9-C Cartesian removed — polar is sole path     OK");
     eprintln!("  Phase 9-D Chroma audit: ColorPipeline + chroma::legacy OK");
     eprintln!();
@@ -339,7 +339,7 @@ fn lock_inv17_engine_lock_report() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// INV-19: ColorPipeline disclosure — chroma dragon first, legacy fallback
+// INV-19: ColorPipeline disclosure — oQs-ZADC chroma first, legacy fallback
 // ═══════════════════════════════════════════════════════════════════════════
 
 /// INV-19: assert that `ColorPipeline::detect` routes every `ColorMode`
@@ -347,7 +347,7 @@ fn lock_inv17_engine_lock_report() {
 /// dragon first -> fallback legacy rgb/srgb". The detection rule is:
 /// `ColorMode::TrueColor` → `ChromaDragon`, everything else → `LegacyRgb`.
 ///
-/// This invariant was added in  (Phase 9-D) by the chroma dragon
+/// This invariant was added in  (Phase 9-D) by the oQs-ZADC chroma
 /// audit. It locks the public contract of `ColorPipeline` so a future
 /// refactor cannot silently flip the routing (e.g. enabling chroma on
 /// Color256 without a deliberate engine version bump).
@@ -362,7 +362,7 @@ fn lock_inv17_engine_lock_report() {
 /// user about which pipeline is active.
 #[test]
 fn lock_inv19_color_pipeline_disclosure_routes_correctly() {
-    // TrueColor terminals get the chroma dragon engine — the OKLab
+    // TrueColor terminals get the oQs-ZADC chroma engine — the OKLab
     // gradient, perceptual blend, climate post-FX, head halo, L-smoothing,
     // and subpixel jitter all run.
     assert_eq!(

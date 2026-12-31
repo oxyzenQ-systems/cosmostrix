@@ -5,7 +5,7 @@
 //! final audit 2026-09-11).
 //!
 //! Rust owns the render path end to end (cells are typed, colors go
-//! through the chroma dragon SGR boundary), but the diagnostic surface
+//! through the oQs-ZADC chroma SGR boundary), but the diagnostic surface
 //! interpolates user-supplied strings into error, warning and verbose
 //! text. A config value containing a raw escape byte (proved with a
 //! scene-custom `rain = "glyph<ESC>[2Jx"` probe) used to reach the

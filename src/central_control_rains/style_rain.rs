@@ -370,7 +370,7 @@ pub(crate) const DRAGON_BODY_LEN: usize = 20;
 pub(crate) const DRAGON_SEGMENT_SPACING: f32 = 1.4;
 
 /// Pool size cap (max concurrent dragons). NIGHT-research-5 owner
-/// tune: fixed at 3 to match the three dragon engines in
+/// tune: fixed at 3 to match the three oQs-ZADC engines in
 /// cosmostrix (cosmic_dragon_engine, crystal_dragon_engine,
 /// chroma_dragon_engine). The active target is also fixed at 3
 /// regardless of density — the dragon count is a deliberate
@@ -378,7 +378,7 @@ pub(crate) const DRAGON_SEGMENT_SPACING: f32 = 1.4;
 pub(crate) const DRAGON_POOL_MAX: usize = 3;
 
 /// Fixed active-dragon count. NIGHT-research-5 owner directive:
-/// always 3 dragons on screen — matches the 3 dragon engines in
+/// always 3 dragons on screen — matches the 3 oQs-ZADC engines in
 /// cosmostrix (cosmic_dragon_engine, crystal_dragon_engine,
 /// chroma_dragon_engine). Density no longer affects the count;
 /// density only influences spawn timing (which is already

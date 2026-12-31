@@ -110,9 +110,9 @@ pub(crate) struct SessionState {
     pub message_border: bool,
     /// Message reveal style label (default `"typewriter"`).
     pub msg_fill_style: String,
-    /// Power Dragon protection flag (default true).
+    /// oQs-ZADC power protection flag (default true).
     pub power_dragon: bool,
-    /// Crystal Dragon ambient drift flag (default false).
+    /// oQs-ZADC ambient drift flag (default false).
     pub crystal_dragon: bool,
     /// Async variable pacing flag (default true).
     pub async_mode: bool,
@@ -122,7 +122,7 @@ pub(crate) struct SessionState {
     pub ambient_snapback_secs: Option<f64>,
     /// Ambient schedule entry count (0 = scheduler idles).
     pub ambient_entries: usize,
-    /// Crystal Dragon poll cadence, seconds (None = 60.0 default).
+    /// oQs-ZADC ambient engine poll cadence, seconds (None = 60.0 default).
     pub crystal_dragon_secs: Option<f64>,
     /// Effective target FPS (default 60.0).
     pub fps: f64,

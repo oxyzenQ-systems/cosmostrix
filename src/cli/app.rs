@@ -130,9 +130,9 @@ pub struct CloudConfig {
     pub charset_preset: String,
     pub user_ranges: Vec<(char, char)>,
     pub def_ascii: bool,
-    /// Crystal Dragon Engine: ambient intelligence for palette drift.
+    /// oQs-ZADC ambient engine: ambient intelligence for palette drift.
     pub crystal_dragon: bool,
-    /// v50: Power Dragon toggle. When false, disables aggressive_throttle
+    /// v50: oQs-ZADC power toggle. When false, disables aggressive_throttle
     /// and idle FPS reduction. Default: true (protection enabled).
     pub power_dragon: bool,
     /// v50-beta.3: msg-mode master switch for the message overlay subsystem.
@@ -214,7 +214,7 @@ pub struct CloudConfig {
     /// in config.toml (range 0.0..=86400.0). Setting to 86400 (24h)
     /// effectively disables snapback; 0.0 means instant snapback.
     pub(crate) ambient_snapback_secs: Option<f64>,
-    /// v80.0.0-alpha.1: Crystal Dragon polling interval (seconds) — the
+    /// v80.0.0-alpha.1: oQs-ZADC ambient engine polling interval (seconds) — the
     /// harmony twin of `ambient_snapback_secs`. None = default 60.0
     /// (CRYSTAL_DRAGON_POLLING_SECS). Set via `--crystal-dragon-secs` or
     /// the `crystal-dragon-secs` config key (range 0.0..=86400.0,
@@ -233,7 +233,7 @@ impl CloudConfig {
         self.ambient_snapback_secs.unwrap_or(default)
     }
 
-    /// v80.0.0-alpha.1: resolve the effective Crystal Dragon poll interval
+    /// v80.0.0-alpha.1: resolve the effective oQs-ZADC ambient engine poll interval
     /// (f32 for the engine control field). None = default 60.0; Some(n) =
     /// user-set via CLI/config/live-reload.
     #[must_use]
@@ -453,7 +453,7 @@ impl CloudConfig {
         // belt-and-suspenders; it passes the identical value).
         cloud.set_effects_enabled(self.effects_enabled);
 
-        // Crystal Dragon Engine: when enabled, activates the point-based
+        // oQs-ZADC ambient engine: when enabled, activates the point-based
         // temperature group system for palette drift.
         cloud.crystal_dragon = self.crystal_dragon;
         // v80.0.0-alpha.1: apply the tunable polling interval (the
@@ -625,7 +625,7 @@ impl CloudConfig {
 /// .0-alpha.3: the legacy `--fullwidth` parameter (which doubled the
 /// column stride for monolith streams) was removed. The `fullwidth` flag
 /// is gone, so this function no longer needs a `fullwidth` parameter —
-/// columns are always single-width (the Cosmic Dragon principle forbids
+/// columns are always single-width (the oQs-ZADC render principle forbids
 /// wide chars permanently; the charset is always single-width).
 #[must_use]
 pub fn auto_density_factor(cols: u16) -> f32 {

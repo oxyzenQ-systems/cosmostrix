@@ -267,7 +267,7 @@ impl DragonRain {
     /// Rebuild the dragon pool for a new viewport (or style entry).
     /// NIGHT-research-5 owner directive: pool size is fixed at
     /// DRAGON_POOL_MAX (3 dragons) regardless of viewport width —
-    /// the three dragons match the three dragon engines in
+    /// the three dragons match the three oQs-ZADC engines in
     /// cosmostrix (cosmic_dragon_engine, crystal_dragon_engine,
     /// chroma_dragon_engine).
     pub(crate) fn reset(&mut self, _cols: u16) {
@@ -306,7 +306,7 @@ impl DragonRain {
     /// Steady-state active-dragon target. NIGHT-research-5 owner
     /// directive: fixed at DRAGON_FIXED_ACTIVE (3) regardless of
     /// pool size or density — the three dragons are a signature,
-    /// matching the three dragon engines in cosmostrix. Density
+    /// matching the three oQs-ZADC engines in cosmostrix. Density
     /// now only influences spawn timing (deficit-bounded), not the
     /// steady-state count.
     fn target_active_count(_pool_size: usize, _density: f32) -> usize {

@@ -198,7 +198,7 @@ fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
 //
 // Historically this file held `srgb_to_linear`, `linear_to_srgb`, and
 // `lerp_u8_gamma` — the gamma-correct sRGB interpolator used by
-// `gradient_from_stops`. In Phase 3-A (Chroma Dragon) the gradient logic
+// `gradient_from_stops`. In Phase 3-A (oQs-ZADC chroma engine) the gradient logic
 // moved to `chroma::gradient`, which uses OKLab interpolation (perceptually
 // uniform, no muddy mid-tones on hue crossings). Phase 9-A made polar the
 // sole production path; the legacy sRGB-linear path and the Cartesian
@@ -209,7 +209,7 @@ fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
 /// Blend a color toward an arbitrary target color by the given factor
 /// (0.0 = no change, 1.0 = pure target).
 ///
-/// Phase 3-D (Chroma Dragon Innovation D): generalizes `blend_toward_white`
+/// Phase 3-D (oQs-ZADC chroma Innovation D): generalizes `blend_toward_white`
 /// to blend toward any target color, including the actual scene background.
 /// This is the foundation for halo effects that respect the background —
 /// e.g. a head halo on a dark-cosmos background blends toward near-black,
@@ -468,7 +468,7 @@ pub(crate) fn format_color_hex(bg: Option<Color>) -> String {
 }
 
 pub(crate) fn gradient_from_stops(stops: &[(u8, u8, u8)], steps: usize) -> Vec<(u8, u8, u8)> {
-    // Phase 3-A (Chroma Dragon): OKLab interpolation. Phase 9-A made polar
+    // Phase 3-A (oQs-ZADC chroma engine): OKLab interpolation. Phase 9-A made polar
     // the sole production path (Cartesian variant removed in v30 — polar
     // never regresses against Cartesian on any cosmostrix theme, and aligns
     // cosmostrix with the W3C CSS Color 4 spec which defaults `oklch`

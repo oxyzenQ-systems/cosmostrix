@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Dragon Engine v2 depth-verify: Ghost AI pressure-scaled spawning.
+//! oQs-ZADC ambient engine v2 depth-verify: Ghost AI pressure-scaled spawning.
 //!
 //! The v2 merge (d55442d) shipped pressure-scaled ghost spawn probability
 //! (ghosts as a living system health indicator) but ZERO tests for it.

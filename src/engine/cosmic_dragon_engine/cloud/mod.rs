@@ -497,17 +497,17 @@ pub struct Cloud {
 
     pub(crate) glyph_entry_time: Option<Instant>,
 
-    /// Crystal Dragon Engine: ambient intelligence for palette drift.
+    /// oQs-ZADC ambient engine: ambient intelligence for palette drift.
     /// Point-based temperature group system (Cold/Medium/Hot) +
     /// calc-v1 probabilistic weighted theme selection.
     pub(crate) crystal_dragon: bool,
-    /// Crystal Dragon sensor state (CPU/CLOCK polling + point tracking).
+    /// oQs-ZADC ambient engine sensor state (CPU/CLOCK polling + point tracking).
     pub(crate) crystal_dragon_sensor: crate::crystal_dragon_engine::CrystalDragonSensor,
-    /// Crystal Dragon control config (polling interval, drift chance, etc.).
+    /// oQs-ZADC ambient engine control config (polling interval, drift chance, etc.).
     pub(crate) crystal_dragon_control: crate::crystal_dragon_engine::CrystalDragonControl,
-    /// Last Crystal Dragon poll timestamp. None until first poll.
+    /// Last oQs-ZADC ambient engine poll timestamp. None until first poll.
     pub(crate) crystal_dragon_last_poll: Option<std::time::Instant>,
-    /// Dragon Engine v2: calc-v2 recency history. Tracks recently
+    /// oQs-ZADC ambient engine v2: calc-v2 recency history. Tracks recently
     /// selected themes so calc-v2 can apply a recency penalty,
     /// preventing A→B→A oscillation. Bounded ring buffer (8 entries).
     pub(crate) crystal_dragon_drift_history:
@@ -533,7 +533,7 @@ pub struct Cloud {
     pub(crate) drift_active: bool,
     pub(crate) drift_start: Option<std::time::Instant>,
     /// true when user overrode scene/color/charset (`x`/`c`/`s`/`C`/`S`) or
-    /// Crystal Dragon drifted. Cleared by ambient fire. Prevents day-boundary dedup skip.
+    /// oQs-ZADC ambient drifted. Cleared by ambient fire. Prevents day-boundary dedup skip.
     pub(crate) user_override_since_ambient: bool,
     /// Z-master-1X: true when ambient schedule has entries. When false,
     /// drift gate skips `user_override_since_ambient` (see post_rain.rs).
@@ -1054,7 +1054,7 @@ impl Cloud {
         self.color_ecosystem = other.color_ecosystem;
         self.entropy_drift = other.entropy_drift;
         self.start_anchor = other.start_anchor;
-        // Crystal Dragon sensor state survives live reload.
+        // oQs-ZADC ambient engine sensor state survives live reload.
         self.crystal_dragon_sensor = other.crystal_dragon_sensor;
         // v80.0.0-alpha.1 (S-master-HUNT-6): the cadence clock survives a
         // reload only when the engine was ALREADY running. If the previous
@@ -1075,7 +1075,7 @@ impl Cloud {
         } else {
             None
         };
-        // Dragon Engine v2: carry drift history across live-reload.
+        // oQs-ZADC ambient engine v2: carry drift history across live-reload.
         self.crystal_dragon_drift_history = other.crystal_dragon_drift_history;
         // drift_active + drift_start are NOT inherited — see doc comment above.
         // They default to false / None on the fresh Cloud (set in Cloud::new).

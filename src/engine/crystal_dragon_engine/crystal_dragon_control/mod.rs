@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crystal Dragon Engine configuration.
+//! oQs-ZADC ambient engine configuration.
 //!
-//! Holds the tuning knobs that control how the Crystal Dragon engine
+//! Holds the tuning knobs that control how the oQs-ZADC ambient engine
 //! samples the system and selects color themes. v80.0.0-alpha.1: the
 //! polling interval is now user-tunable via `--crystal-dragon-secs` /
 //! the `crystal-dragon-secs` config key (range 0.0..=86400.0) — the
@@ -92,7 +92,7 @@ pub(crate) const CRYSTAL_DRAGON_MAX_THEMES_PER_GROUP: usize = 16;
 
 // ── Sensor mode ──────────────────────────────────────────────────────────
 
-/// Sensor input mode for the Crystal Dragon engine.
+/// Sensor input mode for the oQs-ZADC ambient engine.
 ///
 /// CPU mode is primary (reads process CPU% via sysinfo/procfs).
 /// CLOCK mode is the fallback (derives a point from UTC time-of-day)
@@ -110,7 +110,7 @@ pub(crate) enum CrystalDragonSensorMode {
 /// Calculation method for theme selection within a temperature group.
 ///
 /// calc-v1 (probabilistic weighted selection) shipped with the initial
-/// Crystal Dragon release. Since the Dragon Engine v2 upgrade (merge
+/// oQs-ZADC ambient engine release. Since the oQs-ZADC ambient engine v2 upgrade (merge
 /// d55442d) calc-v2 (pattern state machine with recency memory) is
 /// implemented and is the DEFAULT — see `point_system::calc_v2_select`
 /// and the DriftHistory ring buffer. calc-v1 is preserved as the
@@ -127,7 +127,7 @@ pub(crate) enum CrystalDragonCalcMethod {
     /// selected. This produces organic, unpredictable transitions.
     Calc,
     /// Pattern state machine with recency memory (implemented in
-    /// Dragon Engine v2; the default since that merge). Applies a
+    /// oQs-ZADC ambient engine v2; the default since that merge). Applies a
     /// recency penalty to recently selected themes, preventing
     /// A->B->A oscillation — see `point_system::DriftHistory`.
     CalcV2,
@@ -135,7 +135,7 @@ pub(crate) enum CrystalDragonCalcMethod {
 
 // ── Config struct ────────────────────────────────────────────────────────
 
-/// Configuration for the Crystal Dragon engine.
+/// Configuration for the oQs-ZADC ambient engine.
 ///
 /// All fields use the owner-chosen defaults. This struct exists so
 /// future CLI/config-file exposure can override them without changing

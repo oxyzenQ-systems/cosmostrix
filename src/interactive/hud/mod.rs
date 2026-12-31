@@ -31,7 +31,7 @@
 //!   HUD follows the rain's actual color scheme (green rain → green
 //!   HUD, amber rain → amber HUD) instead of washing out to grey.
 //!   Color refresh is split out of the 1 Hz metric tick — `refresh_colors`
-//!   runs every frame so a runtime palette change (`c`/`C` key, Crystal Dragon
+//!   runs every frame so a runtime palette change (`c`/`C` key, oQs-ZADC ambient engine
 //!   drift, live-config reload) is reflected on the very next frame, with
 //!   no perceptible delay. The 1 Hz rate limit only governs text
 //!   reformatting (p99 sort, format! calls, RSS string).
@@ -337,12 +337,12 @@ pub(crate) struct HudState {
     // runtime state (not the startup config), so when the user toggles
     // power_dragon or crystal_dragon via config.toml live-reload, the
     // HUD immediately shows the new state on the next 1 Hz metric tick.
-    /// Power Dragon on/off. When false, aggressive_throttle + idle FPS
+    /// oQs-ZADC power engine on/off. When false, aggressive_throttle + idle FPS
     /// reduction are disabled (owner Option D). Drives the `prdr:` HUD
     /// line (row 13) so the owner can verify the live-reloaded state
     /// without quitting cosmostrix. Default: true (protection enabled).
     power_dragon_on: bool,
-    /// Crystal Dragon on/off. When true, the palette drifts through the
+    /// oQs-ZADC ambient engine on/off. When true, the palette drifts through the
     /// configured color range over time (ambient color morphing). Drives
     /// the `crdr:` HUD line (row 14) so the owner can verify the live-
     /// reloaded state. Default: false (drift off — palette is static).
@@ -517,8 +517,8 @@ impl HudState {
     /// the HUD renders `cpu: —` to honestly signal "metric unavailable"
     /// rather than misleadingly showing `0.00%`.
     ///
-    /// ## Crystal Dragon independence
-    /// The HUD is independent from Crystal Dragon (`i` toggles it any time)
+    /// ## oQs-ZADC ambient engine independence
+    /// The HUD is independent from oQs-ZADC ambient engine (`i` toggles it any time)
     /// and must work without color drift. Decoupling also avoids sharing mutable state
     /// across subsystems on the hot frame path.
     #[inline]
@@ -877,7 +877,7 @@ impl HudState {
 
     /// Refresh HUD line colors from the current palette. Called every
     /// frame when visible — cheap (4 `brighten_color` calls ≈ 2 µs) so
-    /// the HUD tracks palette changes (`c`/`C` key cycle, Crystal Dragon
+    /// the HUD tracks palette changes (`c`/`C` key cycle, oQs-ZADC ambient engine
     /// drift, live-config reload, scene transitions) on the very next
     /// frame, with no perceptible delay.
     ///
@@ -968,10 +968,10 @@ impl HudState {
             return;
         }
         self.last_palette_gen = Some(palette_gen);
-        // HD-01 (HUD chroma dragon integration): 24-stop sweep across the
+        // HD-01 (HUD oQs-ZADC chroma integration): 24-stop sweep across the
         // active palette, mapping each of the 24 HUD rows to a distinct
         // palette stop. Row 0 (fps, top) → dim tail stop, row 23
-        // (screensize, bottom) → bright head stop. The full chroma dragon
+        // (screensize, bottom) → bright head stop. The full oQs-ZADC chroma
         // gradient is now visible across the HUD — matching the border
         // message gradient's per-cell sweep philosophy, but applied
         // per-LINE to preserve text readability (each row keeps one

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Cosmic Dragon Egg: dirty-threshold sweep benchmark.
+//! oQs-ZADC render engine Egg: dirty-threshold sweep benchmark.
 //!
 //! Research experiment for the `dragon-fight` branch — measures whether the
 //! optimal `DIRTY_THRESHOLD_RATIO` (currently a static `const = 8`) varies
@@ -115,7 +115,7 @@ mod tests {
         let _thresholds: &[usize] = &[2, 3, 4, 5, 6, 8, 10, 12];
 
         eprintln!();
-        eprintln!("=== Cosmic Dragon Egg: dirty-threshold sweep ===");
+        eprintln!("=== oQs-ZADC render engine Egg: dirty-threshold sweep ===");
         eprintln!();
         eprintln!("Theoretical crossover (diff cost == full-redraw cost):");
         eprintln!("  diff_cost = dirty_count × 30 bytes (MoveTo + SGR + glyph)");

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Chroma Dragon Lock — INV-20/21 (night-frontier-Z4a, measured colorimetry)
+//! # oQs-ZADC chroma lock — INV-20/21 (night-frontier-Z4a, measured colorimetry)
 //!
 //! The polar OKLab gradient's "no muddy midpoints" story was a design
 //! claim (INV-10 proves the headline property on one synthetic

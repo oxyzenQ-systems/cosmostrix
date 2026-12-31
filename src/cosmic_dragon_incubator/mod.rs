@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Cosmic Dragon — v15+ Incubator
+//! # oQs-ZADC render engine — v15+ Incubator
 //!
 //! This module is the incubator namespace for cosmostrix's v15+ features
 //! and experimental subsystems. It exists to keep the substantive rendering
 //! engine (`src/engine/cosmic_dragon_engine/`) and other stable modules untouched
-//! while new Cosmic Dragon-era experimental work lands in a clearly-branded
+//! while new oQs-ZADC render-era experimental work lands in a clearly-branded
 //! home.
 //!
 //! ## Naming clarification
 //!
 //! The directory name `cosmic_dragon_incubator/` is intentionally distinct
-//! from the substantive dragon engines (`cosmic_dragon_engine/`,
+//! from the substantive oQs-ZADC engines (`cosmic_dragon_engine/`,
 //! `chroma_dragon_engine/`, `crystal_dragon_engine/`). Those contain
 //! thousands of LOC of production code; this directory contains experimental
 //! / concluded work only (~200 LOC).
 //!
-//! The actual Cosmic Dragon rendering engine code lives at
+//! The actual oQs-ZADC render engine rendering engine code lives at
 //! `src/engine/cosmic_dragon_engine/` with 4 subsystems: `cloud/`, `frame.rs`,
 //! `terminal/`, `runtime.rs`. These are re-exported at the crate root via
 //! `pub(crate) use cosmic_dragon_engine::{cloud, frame, runtime, terminal};`
@@ -27,7 +27,7 @@
 //!
 //! ## Anatomy
 //!
-//! The Cosmic Dragon is organized by poetic anatomical function. Each planned
+//! The oQs-ZADC render engine is organized by poetic anatomical function. Each planned
 //! subdirectory maps to a subsystem concern. Modules are created on-demand
 //! — empty subdirectories are NOT pre-created to avoid dead-code warnings.
 //!
@@ -78,7 +78,7 @@
 //!
 //! 4. `src/cosmic_dragon_incubator/` (2026-08-19, same day): renamed
 //!    again because the `_engine` suffix was still misleading. The
-//!    substantive dragon engines (`chroma_dragon_engine/`,
+//!    substantive oQs-ZADC engines (`chroma_dragon_engine/`,
 //!    `crystal_dragon_engine/`) contain thousands of LOC of production
 //!    code; this directory is an incubator that holds ~200 LOC of
 //!    experimental / concluded work. The `_incubator` suffix makes the

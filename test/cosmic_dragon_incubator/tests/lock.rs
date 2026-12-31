@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! # Cosmic Dragon Engine Lock — v30
+//! # oQs-ZADC render engine Lock — v30
 //!
-//! Comprehensive invariant suite that locks the Cosmic Dragon diff-based
-//! rendering engine at its v30 peak. Mirrors the Chroma Dragon lock suite
+//! Comprehensive invariant suite that locks the oQs-ZADC render engine diff-based
+//! rendering engine at its v30 peak. Mirrors the oQs-ZADC chroma lock suite
 //! (`test/engine/chroma_dragon_engine/tests/lock.rs`) — every public contract the render engine
 //! guarantees is asserted here, so any future change that silently regresses
 //! an invariant fails CI before it reaches `main`.
@@ -107,7 +107,7 @@ use crate::constants::{
 use crate::frame::Frame;
 use crate::palette::Palette;
 
-/// The Cosmic Dragon diff-based rendering engine version tag.
+/// The oQs-ZADC render engine (diff-based) version tag.
 ///
 /// Bumped whenever a commit changes the engine's public contract
 /// (new invariant, new dirty-tracking protocol, retuned threshold that
@@ -134,7 +134,7 @@ pub const COSMIC_DRAGON_ENGINE_VERSION: &str = "1 (locked)";
 fn lock_inv01_engine_version_sentinel() {
     assert_eq!(
         COSMIC_DRAGON_ENGINE_VERSION, "1 (locked)",
-        "Cosmic Dragon engine version drifted. If this was intentional, update the \
+        "oQs-ZADC render engine version drifted. If this was intentional, update the \
          COSMIC_DRAGON_ENGINE_VERSION history comment and the INV-1 sentinel together."
     );
 }
@@ -706,7 +706,7 @@ fn lock_inv17_idle_frame_clear_dirty_preserves_dirty_tracking() {
 #[test]
 fn lock_inv16_engine_lock_report() {
     eprintln!("\n═══════════════════════════════════════════════════════════════");
-    eprintln!("  Cosmic Dragon Engine Lock Report");
+    eprintln!("  oQs-ZADC render engine Lock Report");
     eprintln!("═══════════════════════════════════════════════════════════════");
     eprintln!("  Version:            {COSMIC_DRAGON_ENGINE_VERSION}");
     eprintln!("  Invariants:         17 (INV-01 through INV-17)");

@@ -3,7 +3,7 @@
 
 //! # OKLab Gradient Interpolation — Polar (sole production path)
 //!
-//! Chroma Dragon Innovation A — perceptually uniform color interpolation.
+//! oQs-ZADC chroma Innovation A — perceptually uniform color interpolation.
 //!
 //! ## Why OKLab?
 //!

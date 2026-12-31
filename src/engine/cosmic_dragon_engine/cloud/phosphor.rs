@@ -352,7 +352,7 @@ impl Cloud {
         // O(N) linear scan per fresh cell — 5,000-100,000 wasted ops/frame.
         // The BitVec membership check is O(1) and eliminates the bottleneck.
         for &pidx in &tracked_fresh {
-            // Cosmic Dragon egg #9: direct BitVec indexing — pidx from tracked_fresh
+            // oQs-ZADC render egg #9: direct BitVec indexing — pidx from tracked_fresh
             // was pushed after bounds-check in the loop above.
             if !self.phosphor_in_active[pidx] {
                 self.phosphor_active.push(pidx);
@@ -400,7 +400,7 @@ impl Cloud {
         self.phosphor_pressure_boost_active = should_boost;
         let pressure_boost = if should_boost { 1.2 } else { 1.0 };
         let throttle_boost = if self.aggressive_throttle { 1.5 } else { 1.0 };
-        // Dragon Engine v2: adaptive phosphor — trails breathe with CPU.
+        // oQs-ZADC ambient engine v2: adaptive phosphor — trails breathe with CPU.
         // Below the pressure_boost threshold (0.30), SLOW DOWN decay so
         // trails are longer when the system is relaxed (beautiful, calm).
         // Above 0.30, the existing pressure_boost (1.2x) + throttle_boost
@@ -439,7 +439,7 @@ impl Cloud {
                 continue;
             }
 
-            // Cosmic Dragon egg #10: direct BitVec indexing — pidx from phosphor_active
+            // oQs-ZADC render egg #10: direct BitVec indexing — pidx from phosphor_active
             // was pushed after bounds-check.
             if self.phosphor_fresh[pidx] {
                 // HUNT-26: a fresh re-capture (a droplet covered the cell this

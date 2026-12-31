@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Dragon Engine v2 depth-verify: adaptive phosphor ("the rain breathes
+//! oQs-ZADC ambient engine v2 depth-verify: adaptive phosphor ("the rain breathes
 //! with your CPU").
 //!
 //! The v2 merge (d55442d) shipped the adaptive decay factor (0.8 at idle

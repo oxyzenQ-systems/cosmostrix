@@ -133,17 +133,17 @@ const fn mask_for(seed: u64, index: usize) -> u64 {
 // re-run, paste). The words encode the full Signature-line manifest in
 // UTF-8, chunked little-endian, XOR-masked word-by-word.
 
-pub(crate) const MANIFEST_SEED: u64 = 0x9D3A7C1E44B26F08;
-pub(crate) const MANIFEST_BYTE_LEN: usize = 64; // 8 words
+pub(crate) const MANIFEST_SEED: u64 = 0x9D3A7C1E44B26F0A;
+pub(crate) const MANIFEST_BYTE_LEN: usize = 59; // 8 words
 const MASKED_MANIFEST_WORDS: [u64; 8] = [
-    0x3B9DF5DE357BBD4C,
-    0xCAC7044006E3107F,
-    0xD2ECB5D9EBDFC13E,
-    0x6882A4D35ADE0996,
-    0xBD5A530A02A69C79,
-    0x4D988EF7EA40CDEA,
-    0xFA20BBA8C6387500,
-    0x86A6238CF9AE4161,
+    0x226A0013EC1F285C,
+    0x84AF41D2F428FF29,
+    0xC982349DB5909918,
+    0x46E0EF7DE9B579FA,
+    0xDF1EE40858E642DE,
+    0xA1D7834475A33D9D,
+    0xC9AF8887AE02050A,
+    0xFAE84B6D2CB97436,
 ];
 
 /// D2 digest over the clear manifest bytes, evaluated by the compiler.
@@ -155,8 +155,8 @@ const MASKED_MANIFEST_WORDS: [u64; 8] = [
 /// Scope note (night-pro-1 fingerprint audit): the digest runs over the
 /// CLEAR manifest bytes only, so `fp=` pins the identity CLAIM, not the
 /// artifact. The exact byte stream hashed is the full Signature-line
-/// manifest, "Cosmic Dragon — Official Build by rezky_nightky
-/// (oxyzenQ) 2026" (64 UTF-8 bytes), digest fe0d7239f86e7c1b. No other
+/// manifest, "oQs-ZADC — Official Build by rezky_nightky
+/// (oxyzenQ) 2026" (59 UTF-8 bytes), digest 6ced944155376162. No other
 /// estate tool shares it: zylaxion and zelynic ship the byte-identical
 /// "Pure eBPF builtin — ..." manifest (68 bytes, shared `fp=`
 /// a60dfb6a39745f34) and zejtron's manifest is the identity clause
@@ -208,8 +208,8 @@ pub(crate) const ANCHOR_DOMAIN: &[u8] = b"cosmostrix/depth-matrix/v1";
 /// The embedded anchor (generator output, night-ux-orion-2 rotation
 /// over night-signature-advanced-3).
 pub(crate) const DEPTH_ANCHOR: [u8; 32] = [
-    0x4C, 0x17, 0x38, 0xAA, 0x1F, 0x66, 0x71, 0x07, 0x95, 0xC1, 0x05, 0xAA, 0x55, 0x19, 0x17, 0x8D,
-    0x42, 0x86, 0x4F, 0x61, 0x7F, 0x7D, 0x17, 0x55, 0x98, 0x0B, 0x04, 0x4F, 0xAD, 0xC0, 0x9C, 0x95,
+    0x85, 0x4B, 0x65, 0x2B, 0x41, 0xC7, 0x2C, 0x18, 0x37, 0x5C, 0x9F, 0x12, 0xDA, 0x60, 0x0A, 0x5D,
+    0xD2, 0x1C, 0x1B, 0x1C, 0xD0, 0xC7, 0xC4, 0x4A, 0x36, 0xC6, 0xE8, 0xF9, 0xF5, 0x71, 0x02, 0x7D,
 ];
 
 /// The Copyright line's year range (night-ux-orion-2, the Masterclass
@@ -488,18 +488,18 @@ mod tests {
     /// a test that cannot name its expected output proves nothing.
     /// The release artifact contains none of them (cfg(test) is
     /// stripped from the binary).
-    const MANIFEST_ORACLE: &str = "Cosmic Dragon — Official Build by rezky_nightky (oxyzenQ) 2026";
+    const MANIFEST_ORACLE: &str = "oQs-ZADC — Official Build by rezky_nightky (oxyzenQ) 2026";
     const AUTHORS_ORACLE: &str = "rezky_nightky (oxyzenQ)";
     /// Generator cross-check values (scripts/release/
     /// generate-provenance-words.py prints them). If these diverge from
     /// the const eval, the generator and the Rust mirror have drifted.
-    const MANIFEST_FINGERPRINT_ORACLE: u64 = 0xFE0D_7239_F86E_7C1B;
+    const MANIFEST_FINGERPRINT_ORACLE: u64 = 0x6CED_9441_5537_6162;
     const AUTHORS_FINGERPRINT_ORACLE: u64 = 0xB1A2_7B10_A64C_879A;
     /// Generator's printed anchor cross-check (blake3 over the framed
     /// payload). The Python mirror and the Rust crate were proven
     /// byte-identical on this value at integration time.
     const DEPTH_ANCHOR_HEX_ORACLE: &str =
-        "4c1738aa1f66710795c105aa5519178d42864f617f7d1755980b044fadc09c95";
+        "854b652b41c72c18375c9f12da600a5dd21c1b1cd0c7c44a36c6e8f9f571027d";
 
     #[test]
     fn layers_materialize_to_oracles() {
@@ -580,16 +580,16 @@ mod tests {
     fn anchor_payload_framing_is_exact() {
         // Domain tag, then length-prefixed layers: byte-exact mirror of
         // the generator's anchor_payload. Pinned against the real
-        // layer lengths (64 manifest + 23 authors, night-ux-orion-2).
+        // layer lengths (59 manifest + 23 authors).
         let manifest = unmask_to_bytes(&MASKED_MANIFEST_WORDS, MANIFEST_SEED, MANIFEST_BYTE_LEN);
         let authors = unmask_to_bytes(&MASKED_AUTHORS_WORDS, AUTHORS_SEED, AUTHORS_BYTE_LEN);
         let payload = anchor_payload(&manifest, &authors);
         assert!(payload.starts_with(b"cosmostrix/depth-matrix/v1"));
-        assert_eq!(&payload[26..34], &64u64.to_le_bytes());
-        assert_eq!(&payload[34..98], manifest.as_slice());
-        assert_eq!(&payload[98..106], &23u64.to_le_bytes());
-        assert_eq!(&payload[106..129], authors.as_slice());
-        assert_eq!(payload.len(), 129);
+        assert_eq!(&payload[26..34], &59u64.to_le_bytes());
+        assert_eq!(&payload[34..93], manifest.as_slice());
+        assert_eq!(&payload[93..101], &23u64.to_le_bytes());
+        assert_eq!(&payload[101..124], authors.as_slice());
+        assert_eq!(payload.len(), 124);
     }
 
     #[test]
@@ -639,11 +639,11 @@ mod tests {
         assert!(AUTHORS_ORACLE.starts_with(core), "layers bind coherently");
         // A rebranded manifest (different identity) breaks the binding:
         // the authors string no longer starts with the extracted core.
-        let forged = "Cosmic Dragon — Official Build by someone_else 2026";
+        let forged = "oQs-ZADC — Official Build by someone_else 2026";
         let forged_core = identity_core(forged).expect("marker present");
         assert!(!AUTHORS_ORACLE.starts_with(forged_core));
         // Missing marker or missing year are tampering signals.
-        assert!(identity_core("Cosmic Dragon").is_none());
+        assert!(identity_core("oQs-ZADC").is_none());
         assert!(identity_core("Official Build by rezky_nightky").is_none());
     }
 
@@ -651,7 +651,7 @@ mod tests {
     fn provenance_view_shape_is_stable() {
         let view = provenance_view();
         assert!(
-            view.manifest.starts_with("Cosmic Dragon — "),
+            view.manifest.starts_with("oQs-ZADC — "),
             "manifest is the D0 display: {}",
             view.manifest
         );

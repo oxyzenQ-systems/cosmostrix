@@ -40,6 +40,6 @@ fn cycle_monolith_signal_monolith_roundtrip() {
     charset = c.to_string();
     assert_eq!(cloud.rain_style(), RainStyle::Monolith);
     assert_eq!(cloud.active_scene(), "monolith");
-    // monolith's scene-default charset is "zen" (Cosmic Dragon journey default).
+    // monolith's scene-default charset is "zen" (oQs-ZADC render engine journey default).
     assert_eq!(charset, "zen");
 }

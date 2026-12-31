@@ -20,7 +20,7 @@ rendering strategies.
 
 ## 0. Source of Truth — Consolidated Engine Layout
 
-The Cosmic Dragon Diff-Based Rendering Engine lives under
+The oQs-ZADC render engine (diff-based) lives under
 `src/engine/cosmic_dragon_engine/` (4 subsystems: `cloud/`, `frame.rs`,
 `terminal/`, `runtime.rs`), re-exported at the crate root via
 `pub(crate) use cosmic_dragon_engine::{cloud, frame, runtime, terminal};`
@@ -77,12 +77,12 @@ This is a hard policy, not a preference.
 
 ### The brand already lives in the right place
 
-"The Cosmic Dragon Diff-Based Rendering Engine" is the engine's
+"The oQs-ZADC render engine (diff-based)" is the engine's
 identity. That identity is expressed in:
 
 - `src/bench/bench_report.rs` — the engine name printed in benchmark output
 - `docs/RENDER_ENGINE.md` — this document
-- `docs/COSMIC_DRAGON_ARCHITECTURE.md` — architectural narrative
+- `docs/OQS_ZADC_ARCHITECTURE.md` — architectural narrative
 - `src/cosmic_dragon_incubator/README.md` — incubator policy
 - `CHANGELOG.md` — historical milestones
 - `README.md` — top-level project description

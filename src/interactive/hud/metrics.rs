@@ -97,7 +97,7 @@ impl HudState {
         // from the event loop (between metric ticks), so a runtime palette
         // change appears on the next frame instead of up to 1 second later.
         //
-        // HD-01 (HUD chroma dragon integration): 18-stop sweep — each row
+        // HD-01 (HUD oQs-ZADC chroma integration): 18-stop sweep — each row
         // gets a distinct palette stop. Index math: `palette_colors`
         // sampled at `(i / 17.0 * (n-1)).round()` for i ∈ [0..18].
         let colors = compute_chroma_gradient_25(palette_colors);

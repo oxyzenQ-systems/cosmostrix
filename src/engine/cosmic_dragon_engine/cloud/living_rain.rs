@@ -181,7 +181,7 @@ impl GustState {
     /// Shifting keeps `now - phase_start` identical to its value at the
     /// pause settle, so the gust resumes exactly where it froze. This
     /// matches the §8.5 timestamp-shift family used for every other
-    /// wall-clock subsystem (entropy drift, crystal dragon sensor,
+    /// wall-clock subsystem (entropy drift, oQs-ZADC ambient sensor,
     /// storytelling).
     pub(crate) fn shift_in_time(&mut self, delta: Duration) {
         self.phase_start += delta;

@@ -20,7 +20,7 @@
 
 use crossterm::style::Color;
 
-/// Smoothly interpolate a color from a chroma dragon palette at parametric
+/// Smoothly interpolate a color from an oQs-ZADC chroma palette at parametric
 /// position `t ∈ [0.0, 1.0]`. `t = 0.0` returns the first palette stop;
 /// `t = 1.0` returns the last; intermediate values linearly blend between
 /// the two surrounding stops using `chroma::legacy::blend_toward_rgb`
@@ -36,7 +36,7 @@ use crossterm::style::Color;
 /// rounded `t * (n-1)` to the nearest integer index and picked that
 /// discrete palette stop. This helper replaces the discrete sampling with
 /// linear interpolation, so adjacent border cells get smoothly-varying
-/// interpolated colors matching the rain color's per-cell chroma dragon
+/// interpolated colors matching the rain color's per-cell oQs-ZADC chroma
 /// sweep.
 ///
 /// # Edge cases

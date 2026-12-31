@@ -3,7 +3,7 @@
 
 #![allow(clippy::module_inception)]
 
-//! Rain-style family modules for the cosmic dragon engine cloud.
+//! Rain-style family modules for the oQs-ZADC render engine cloud.
 //!
 //! Each rain style lives in its own subdirectory so the main module
 //! (`<name>.rs`) and its extracted helpers (`<name>_helpers.rs`,

@@ -37,7 +37,7 @@ Both routes reach the maintainer privately.
 - Escape-sequence injection through any input surface — the attack
   class the `escape_ctrl` fuzz target exists to gate.
 - Config parsing or path handling that reads, writes, or executes
-  outside the [safepath whitelist](docs/COSMIC_DRAGON_ARCHITECTURE.md)
+  outside the [safepath whitelist](docs/OQS_ZADC_ARCHITECTURE.md)
   or rejects valid user input unsafely.
 - A root/privilege boundary break: root execution is an unsupported
   use case (warning-guarded locally; `--check-update` hard-refused at

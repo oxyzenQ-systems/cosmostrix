@@ -65,7 +65,7 @@
 //!
 //! Honest scope: the bands pin the LEAN bench-parity window (the
 //! INV-18 rig: Green/Mono, binary charset, 120x40, 60 fps anchored
-//! clock, Crystal Dragon off, effects off) — the same scope every
+//! clock, oQs-ZADC ambient off, effects off) — the same scope every
 //! ledger in this suite pins. A deliberate solver retune is a
 //! visible, reviewable band-table change, never a silent drift; a
 //! future style must land with its own measured row in the table

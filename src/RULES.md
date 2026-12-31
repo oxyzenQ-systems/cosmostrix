@@ -48,7 +48,7 @@ src/
 ├── diagnostics/               <- diagnostics, alloc_trace, info, humanize
 ├── doctor/                    <- --doctor diagnostics subsystem
 ├── droplet/                   <- droplet rendering (parallax, brightness)
-├── engine/                    <- the three dragon engines
+├── engine/                    <- the three oQs-ZADC engines
 │   ├── chroma_dragon_engine/  <-   coloring engine (palette, shaders, post-FX)
 │   ├── cosmic_dragon_engine/  <-   rendering engine (cloud, frame, terminal, runtime)
 │   └── crystal_dragon_engine/ <-   ambient intelligence (palette drift, scheduler)

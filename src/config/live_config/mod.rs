@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Live config reload — "The Cosmic Dragon's true Awakening".
+//! Live config reload — "The oQs-ZADC render engine's true Awakening".
 //!
 //! Watches config.toml for changes, validates strictly, and sends the
 //! validated config HashMap to the render thread for a full Cloud rebuild.
@@ -295,7 +295,7 @@ pub(crate) fn rebuild_cloud_config(
         }
     }
 
-    // Crystal Dragon Engine — v80.0.0-beta.1: config key present wins over the CLI
+    // oQs-ZADC ambient engine — v80.0.0-beta.1: config key present wins over the CLI
     // lock; absent key falls back to the locked startup value in base.
     if let Some(v) = cfg.get("crystal-dragon")
         && let Some(b) = crate::config_apply::parse_bool_config("crystal-dragon", v)
@@ -320,7 +320,7 @@ pub(crate) fn rebuild_cloud_config(
         crate::lr_trace!("crystal-dragon-secs: {}", secs);
     }
 
-    // v50.0.0-alpha.7: Power Dragon live reload; v80.0.0-beta.1: config key present
+    // v50.0.0-alpha.7: oQs-ZADC power engine live reload; v80.0.0-beta.1: config key present
     // wins over the CLI lock, absent key falls back to the locked startup
     // value in base. Mirrors crystal-dragon.
     if let Some(v) = cfg.get("power-dragon")

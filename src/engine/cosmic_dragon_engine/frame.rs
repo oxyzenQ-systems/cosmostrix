@@ -84,7 +84,7 @@ pub struct Frame {
     pub cells: Vec<Cell>,
     /// Content generation counter. Bumped by `clear_with_bg` on semantic
     /// resets. A cell is "live" iff `cell_gen[i] == r#gen`. Exposed as
-    /// `pub(crate)` so the Cosmic Dragon lock suite
+    /// `pub(crate)` so the oQs-ZADC render lock suite
     /// (`test/cosmic_dragon_incubator/tests/`) can verify the overflow
     /// safety invariant.
     pub(crate) r#gen: u32,
@@ -224,7 +224,7 @@ impl Frame {
     #[must_use]
     #[inline]
     pub fn cell_gen_at_index(&self, i: usize) -> u32 {
-        // Cosmic Dragon egg #6: direct indexing. Caller is expected to pass a valid
+        // oQs-ZADC render egg #6: direct indexing. Caller is expected to pass a valid
         // index (from dirty_indices() or index()). Using .get().copied().unwrap_or(0)
         // adds Option alloc + unwrap_or branching. Direct indexing is a single load.
         // If i is out of bounds, this panics (same as cells[i] would) — which is
@@ -276,7 +276,7 @@ impl Frame {
     #[cfg(test)]
     pub fn get(&self, x: u16, y: u16) -> Option<&Cell> {
         self.index(x, y).map(|i| {
-            // Cosmic Dragon egg #7: direct indexing — i from index() is bounds-checked.
+            // oQs-ZADC render egg #7: direct indexing — i from index() is bounds-checked.
             if self.cell_gen[i] == self.r#gen {
                 &self.cells[i]
             } else {
@@ -329,7 +329,7 @@ impl Frame {
             );
         }
         if let Some(i) = self.index(x, y) {
-            // P3 cosmic dragon egg: direct indexing instead of .get().copied() == Some().
+            // P3 oQs-ZADC render egg: direct indexing instead of .get().copied() == Some().
             // The index() call above already bounds-checked i. Using direct
             // indexing here avoids the redundant bounds check in .get() and
             // the Option allocation in .copied().
@@ -396,7 +396,7 @@ impl Frame {
             );
         }
         if let Some(i) = self.index(x, y) {
-            // Cosmic Dragon egg #1: direct indexing — index() already bounds-checked.
+            // oQs-ZADC render egg #1: direct indexing — index() already bounds-checked.
             self.cells[i] = cell;
             self.cell_gen[i] = self.r#gen;
             // Double-buffered dirty mark — see set() for explanation. HUNT-26:
