@@ -35,7 +35,7 @@
 #   - No ci.yml run exists after the grace period -> gate PASSES: the
 #     commit touched nothing in ci.yml's `paths:` filter (a docs-only
 #     release), so there is no run to wait for. The unconditional
-#     cosmic-dragon-guard.yml still covered that push.
+#     gate-keepers.yml still covered that push.
 #
 # NIGHT-dinner-1 — the infra-failure carve-out. GitHub's own
 # infrastructure fails sometimes: a release-asset URL answering 500
@@ -244,7 +244,7 @@ while :; do
 		if (($(date +%s) >= grace_until)); then
 			echo "[ci-gate] PASS: no ci.yml push-run exists for this SHA after the grace period."
 			echo "[ci-gate] (ci.yml's paths filter skipped this commit — a docs-only release; the"
-			echo "[ci-gate]  unconditional cosmic-dragon-guard.yml workflow still covered the push.)"
+			echo "[ci-gate]  unconditional gate-keepers.yml workflow still covered the push.)"
 			exit 0
 		fi
 		echo "[ci-gate] no ci.yml run visible yet (commit+tag pushed together?); polling..."

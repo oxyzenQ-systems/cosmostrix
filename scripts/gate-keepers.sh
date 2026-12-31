@@ -173,7 +173,7 @@ export PYTHONDONTWRITEBYTECODE=1
 #   full one (night-dragon-maintenance-7, the zejtron/zelynic
 #   verdict port). Exit codes are unchanged - the local seat stays
 #   usable on minimal machines, and the CI wholesale seat
-#   (cosmic-dragon-guard.yml, which installs every pinned tool)
+#   (gate-keepers.yml, which installs every pinned tool)
 #   stays the enforcer.
 
 set -euo pipefail
@@ -956,7 +956,7 @@ echo "════════════════════════�
 echo -e "  Gatekeeper Results: ${GREEN}${PASS} passed${NC}, ${RED}${FAIL} failed${NC}, ${YELLOW}${SKIP} skipped${NC}"
 if [ "$SKIP" -gt 0 ]; then
 	echo "  Skipped gates - not run in this seat; the CI wholesale seat"
-	echo "  (cosmic-dragon-guard.yml) installs every pinned tool and"
+	echo "  (gate-keepers.yml) installs every pinned tool and"
 	echo "  enforces them on every push:"
 	for section in "${SKIPPED_SECTIONS[@]}"; do
 		echo "    - ${section}"

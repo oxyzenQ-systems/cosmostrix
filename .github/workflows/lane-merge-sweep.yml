@@ -48,12 +48,12 @@
 # the expiry pass, and the janitor. The contract lives in
 # scripts/ci/lane-merge-sweep.sh.
 
-name: Cosmic Dragon Guard - Lane Merge Sweep
+name: oQs Guard - Lane Merge Sweep
 
 'on':
   workflow_run:
     workflows:
-      - Cosmic Dragon Guard - CI
+      - oQs Guard - CI
     types:
       - completed
   schedule:

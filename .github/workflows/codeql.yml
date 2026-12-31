@@ -27,7 +27,7 @@
 # workflow's own language auto-detection already reads the whole
 # repository on every run.
 
-name: "Cosmic Dragon Guard - CodeQL"
+name: "oQs Guard - CodeQL"
 
 'on':
   push:
@@ -45,7 +45,7 @@ env:
 
 jobs:
   detect-languages:
-    name: Cosmic Dragon Guard - Detect languages
+    name: oQs Guard - Detect languages
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -114,7 +114,7 @@ jobs:
           echo "::endgroup::"
 
   analyze:
-    name: Cosmic Dragon Guard - CodeQL Analyze
+    name: oQs Guard - CodeQL Analyze
     needs: detect-languages
     runs-on: ubuntu-24.04
     # night-T-2 follow-up 24: the measured green runtime is 3:46

@@ -4,8 +4,8 @@
 # PLATFORM: UNIX-only (Linux, macOS, BSD). Optimal for Unix-like
 #   systems only; not for Windows cmd.exe or PowerShell (use WSL or
 #   Git Bash on Windows).
-"""The supply-chain verdict (night-solid-defense-1) - AXP1-ZnQ
-(Architect's eXecution Protocol 1).
+"""The supply-chain verdict (night-solid-defense-1) - oQs-BW1
+(oxyzenQ-systems Bot Work 1).
 
 The Sunday maintenance lane audits every workspace lockfile against
 the RustSec advisory database and speaks the owner's two scenarios,
@@ -35,7 +35,7 @@ lockfile set, a malformed report or any cargo audit exit outside
 {0, 1} fails the lane.
 
 Identity: the banners, the annotations, and the step summary all
-sign as AXP1-ZnQ (Architect's eXecution Protocol 1), so a red
+sign as oQs-BW1 (oxyzenQ-systems Bot Work 1), so a red
 Sunday names its watcher.
 
 Modes:
@@ -417,11 +417,11 @@ def render_summary(
     still_bad: list[dict],
     informational: list[dict],
 ) -> str:
-    """The step summary: AXP1-ZnQ (Architect's eXecution Protocol 1)
+    """The step summary: oQs-BW1 (oxyzenQ-systems Bot Work 1)
     signed, mature table shape."""
     lines = [
         (
-            "### AXP1-ZnQ (Architect's eXecution Protocol 1) supply-chain "
+            "### oQs-BW1 (oxyzenQ-systems Bot Work 1) supply-chain "
             "verdict (night-solid-defense-1)"
         ),
         "",
@@ -482,10 +482,10 @@ def run_pre(repo_root: Path) -> int:
     write_state(PRE_TSV, rows_to_tsv(rows))
     for ws in skipped:
         print(
-            f"::warning title=AXP1-ZnQ notice::{ws} has no committed lockfile yet - skipped from the pre-pass snapshot"
+            f"::warning title=oQs-BW1 notice::{ws} has no committed lockfile yet - skipped from the pre-pass snapshot"
         )
     print(
-        f"AXP1-ZnQ pre-pass: {len(rows)} finding(s) stored across "
+        f"oQs-BW1 pre-pass: {len(rows)} finding(s) stored across "
         f"{len(locks) - len(skipped)} workspace(s)"
     )
     return 0
@@ -493,18 +493,18 @@ def run_pre(repo_root: Path) -> int:
 
 def _fail_closed(detail: str) -> None:
     detail = detail.replace("\n", " ").strip()
-    print(f"::error title=AXP1-ZnQ fail-closed::{detail}", file=sys.stderr)
+    print(f"::error title=oQs-BW1 fail-closed::{detail}", file=sys.stderr)
     write_summary(
-        "### AXP1-ZnQ (Architect's eXecution Protocol 1) supply-chain "
+        "### oQs-BW1 (oxyzenQ-systems Bot Work 1) supply-chain "
         "verdict (night-solid-defense-1)\n"
         "\n"
         "AUDIT INFRASTRUCTURE FAILURE - fail closed: a scanner that\n"
         f"cannot run is a verdict failure, never a silent pass.\n"
         f"Detail: {_cell(detail)}\n"
         "\n"
-        "**AXP1-ZnQ verdict: FAIL - audit infrastructure failure**\n"
+        "**oQs-BW1 verdict: FAIL - audit infrastructure failure**\n"
     )
-    print("AXP1-ZnQ verdict: FAIL - audit infrastructure failure (fail closed)")
+    print("oQs-BW1 verdict: FAIL - audit infrastructure failure (fail closed)")
 
 
 def survival_fix(row: dict) -> str:
@@ -533,7 +533,7 @@ def run_post(repo_root: Path) -> int:
     pre_text = read_state(PRE_TSV)
     if pre_text is None:
         print(
-            "::warning title=AXP1-ZnQ notice::no pre-pass snapshot found - "
+            "::warning title=oQs-BW1 notice::no pre-pass snapshot found - "
             "judging the swept lane alone"
         )
         pre_rows: list[dict] = []
@@ -555,7 +555,7 @@ def run_post(repo_root: Path) -> int:
 
     if cleared:
         print("==================================================================")
-        print("  AXP1-ZnQ: vulnerable dependency cleared by this run")
+        print("  oQs-BW1: vulnerable dependency cleared by this run")
         print("==================================================================")
         for row in cleared:
             print(
@@ -565,7 +565,7 @@ def run_post(repo_root: Path) -> int:
             print("    the Sunday sweep took the fix; without this lane the")
             print("    tree would have carried the advisory for a week")
             print(
-                f"::warning title=AXP1-ZnQ notice::{row['workspace']} "
+                f"::warning title=oQs-BW1 notice::{row['workspace']} "
                 f"{row['kind']} {row['id']} ({row['package']} {row['version']}) "
                 "was present and the sweep cleared it - the fix ships in "
                 "this run; without the weekly lane the tree would have "
@@ -575,7 +575,7 @@ def run_post(repo_root: Path) -> int:
 
     if still_bad:
         print("==================================================================")
-        print("  AXP1-ZnQ SUPPLY-CHAIN VERDICT: FAIL - CALL OWNER")
+        print("  oQs-BW1 SUPPLY-CHAIN VERDICT: FAIL - CALL OWNER")
         print("==================================================================")
         for row in still_bad:
             fix = survival_fix(row)
@@ -585,13 +585,13 @@ def run_post(repo_root: Path) -> int:
             )
             print(f"    {fix}")
             print(
-                f"::error title=AXP1-ZnQ::{row['workspace']} {row['kind']} "
+                f"::error title=oQs-BW1::{row['workspace']} {row['kind']} "
                 f"{row['id']} ({row['package']} {row['version']}, severity "
                 f"{row['severity']}) survives the sweep ({fix}) - dangerous "
                 "dep, cannot be auto-updated; CALL OWNER"
             )
         print("==================================================================")
-        print("  AXP1-ZNQ HOLDS THE LANE: the deps above are dangerous and")
+        print("  oQs-BW1 HOLDS THE LANE: the deps above are dangerous and")
         print("  cannot be auto-updated. CALL THE OWNER - the commit lane is")
         print("  gated on this verdict, nothing ships while the advisory")
         print("  survives the sweep.")
@@ -610,7 +610,7 @@ def run_post(repo_root: Path) -> int:
                 f"{row['package']} {row['version']} (informational)"
             )
     print(
-        f"AXP1-ZnQ verdict: PASS - {ws_count} workspace(s) scanned, "
+        f"oQs-BW1 verdict: PASS - {ws_count} workspace(s) scanned, "
         f"{len(still_bad)} hard finding(s), {len(cleared)} cleared by the "
         f"sweep, {len(informational)} informational"
     )
@@ -878,8 +878,8 @@ def self_test() -> int:
     # The summary carries the sentinel identity and the counts line.
     summary = render_summary(3, 2, [vuln_pre], [yank_pre], [])
     check(
-        "summary signs as AXP1-ZnQ with the task tag",
-        "AXP1-ZnQ (Architect's eXecution Protocol 1) supply-chain "
+        "summary signs as oQs-BW1 with the task tag",
+        "oQs-BW1 (oxyzenQ-systems Bot Work 1) supply-chain "
         "verdict (night-solid-defense-1)" in summary,
     )
     check(
@@ -905,7 +905,7 @@ def main(argv: list[str] | None = None) -> int:
     """Entry point; returns the process exit code."""
     parser = argparse.ArgumentParser(
         description=(
-            "AXP1-ZnQ (Architect's eXecution Protocol 1) "
+            "oQs-BW1 (oxyzenQ-systems Bot Work 1) "
             "supply-chain verdict (night-solid-defense-1)"
         )
     )

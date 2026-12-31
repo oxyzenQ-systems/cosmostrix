@@ -31,7 +31,7 @@
 # maintenance.yml. The 2-minute per-push law is untouched, and manual
 # dispatch exists for on-demand anchoring before a release.
 
-name: "Endurance Soak - determinism anchored"
+name: "oQs Guard - Endurance Soak - determinism anchored"
 
 'on':
   schedule:

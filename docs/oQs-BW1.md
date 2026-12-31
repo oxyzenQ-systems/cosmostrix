@@ -1,4 +1,4 @@
-# AXP1-ZnQ (Architect's eXecution Protocol 1) - the maintenance bot's front door
+# oQs-BW1 (oxyzenQ-systems Bot Work 1) - the maintenance bot's front door
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
@@ -6,10 +6,10 @@
 
 ## Identity
 
-**AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**. The
-short name is the owner's own shorthand (the AXP root names the
-protocol, the ZnQ suffix carries the owner's handle), and this
-sentence exists so the expansion can never go stale again: every doc
+**oQs-BW1** stands for **oxyzenQ-systems Bot Work 1**. The
+name is the owner's own, one member of the oQs- family (the oQs Guard
+CI lanes, the oQs-ZADC engine), and this sentence exists so the
+expansion can never go stale again: every doc
 that mentions the bot names what it stands for, on the owner's
 standing law. The name was adopted by night-solid-defense-1 for the
 Sunday supply-chain sentinel; night-learning-into-darkness-1 added
@@ -60,14 +60,14 @@ pulled in only when the bot says CALL THE OWNER.
 All three live in `scripts/ci/`, stdlib-only Python (urllib, socket,
 concurrent.futures - no third-party dependency joins the maintenance
 surface, the LTS law), and share one probe core
-(`axp1znq_probe.py`) so a mirror the resolver picks and a mirror the
+(`oqsbw1_probe.py`) so a mirror the resolver picks and a mirror the
 refresher keeps are measured the same way.
 
-**The resolver - `axp1znq_resolve.py`** - is the failover half, the
+**The resolver - `oqsbw1_resolve.py`** - is the failover half, the
 consumer CI lanes call:
 
 ```bash
-python3 scripts/ci/axp1znq_resolve.py \
+python3 scripts/dev/oqsbw1_resolve.py \
   --file repos-for-ci/keyservers.txt --first
 ```
 
@@ -82,14 +82,14 @@ a lane must never silently fall back to a dead default. Freshness is
 reported in the narration but never blocks the pick: curation is the
 refresher's job.
 
-**The refresher - `axp1znq_refresh.py`** - is the catalog half, the
+**The refresher - `oqsbw1_refresh.py`** - is the catalog half, the
 Sunday pass the maintenance lane runs:
 
 ```bash
-python3 scripts/ci/axp1znq_refresh.py \
+python3 scripts/dev/oqsbw1_refresh.py \
   --root repos-for-ci \
-  --note-file "${RUNNER_TEMP}/axp1-address-note.txt" \
-  --manifest-file "${RUNNER_TEMP}/axp1-address-manifest.txt"
+  --note-file "${RUNNER_TEMP}/oqsbw1-address-note.txt" \
+  --manifest-file "${RUNNER_TEMP}/oqsbw1-address-manifest.txt"
 ```
 
 It probes every catalog concurrently under each file's own policy,
@@ -120,7 +120,7 @@ and writes the survivors back. The write law:
   maintenance lane's commit phase stages - never a glob, the same
   exact-path law the lockfiles ride.
 
-**The probe core - `axp1znq_probe.py`** - is the shared verdict
+**The probe core - `oqsbw1_probe.py`** - is the shared verdict
 engine: a real GET with TLS verified against the runner's own CA
 store (a cert failure is DOWN, never ignored), bounded timeouts, two
 attempts, plus a socket-connect path for future host:port families.
@@ -130,7 +130,7 @@ needed).
 
 ## The wiring (the Sunday cadence and the first consumers)
 
-The maintenance lane (`Cosmic Dragon Guard - Dependency Maintenance`,
+The maintenance lane (`oQs Guard - Dependency Maintenance`,
 cron `0 3 * * 0` - Sunday 03:00 UTC = 10:00 WIB, night-consistent-1)
 runs the refresher after the dependency sweep's clippy and before the
 ship phase - the owner's sequencing law: the address refresh rides

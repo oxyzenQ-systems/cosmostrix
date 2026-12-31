@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux, macOS, BSD). CI runs on Linux runners.
 #
-# COSMOSTRIX AXP1-ZnQ RESOLVER - the repos-for-ci failover pick
-# (Architect's eXecution Protocol 1, night-learning-into-darkness-1)
+# COSMOSTRIX oQs-BW1 RESOLVER - the repos-for-ci failover pick
+# (oxyzenQ-systems Bot Work 1, night-learning-into-darkness-1)
 #
-"""The failover half of AXP1-ZnQ (Architect's eXecution Protocol 1,
+"""The failover half of oQs-BW1 (oxyzenQ-systems Bot Work 1,
 night-learning-into-darkness-1): read a repos-for-ci catalog top to
 bottom and use the first address that actually answers, so no CI lane
 ever marries one hardcoded server again.
@@ -14,14 +14,14 @@ ever marries one hardcoded server again.
 The owner's scenario, verbatim: line 1 is down, the lane moves on, and
 line 5 answering is the one the lane uses. This command walks the
 catalog in authored order, probes each address with the shared probe
-core (scripts/ci/axp1znq_probe.py), narrates every verdict to stderr
+core (scripts/dev/oqsbw1_probe.py), narrates every verdict to stderr
 (the CI log keeps the audit trail: which line, which reason, how many
 milliseconds), and hands the winner to stdout for a $(...) capture.
 
 Verdict law: the failover pick is ALIVE (a real answer on the probe
 path) - freshness is reported but never blocks the pick, because a
 minutes-old artifact still serves the lane while catalog curation is
-the refresher's job (scripts/ci/axp1znq_refresh.py, the Sunday pass
+the refresher's job (scripts/dev/oqsbw1_refresh.py, the Sunday pass
 that enforces the age policy). A catalog with no live address at all
 is exit 1 - a lane must never silently fall back to a dead default.
 
@@ -36,7 +36,7 @@ import argparse
 import json
 import sys
 
-from axp1znq_probe import (
+from oqsbw1_probe import (
     VERDICT_DOWN,
     parse_catalog,
     parse_directives,
@@ -48,7 +48,7 @@ from axp1znq_probe import (
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "AXP1-ZnQ (Architect's eXecution Protocol 1) resolver: pick the "
+            "oQs-BW1 (oxyzenQ-systems Bot Work 1) resolver: pick the "
             "first live address from a repos-for-ci catalog."
         )
     )
@@ -90,7 +90,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def selftest() -> int:
     """Offline self-checks: parse, directive precedence, exit-shape law."""
-    from axp1znq_probe import CatalogEntry
+    from oqsbw1_probe import CatalogEntry
 
     body = (
         "# purpose: unit test\n"
@@ -123,7 +123,7 @@ def selftest() -> int:
     assert blank == [], blank
 
     dead = probe_http(
-        "https://axp1znq-selftest.invalid",
+        "https://oqsbw1-selftest.invalid",
         probe_path="",
         connect_timeout=0.1,
         total_timeout=0.2,
@@ -132,7 +132,7 @@ def selftest() -> int:
     assert dead.verdict == VERDICT_DOWN, dead.verdict
     assert "after 1 attempt(s)" in dead.detail, dead.detail
 
-    print("AXP1-ZnQ resolver selftest: PASS (parse, directives, exit-shape law)")
+    print("oQs-BW1 resolver selftest: PASS (parse, directives, exit-shape law)")
     return 0
 
 
@@ -141,7 +141,7 @@ def main() -> int:
     if args.selftest:
         return selftest()
     if not args.file:
-        print("AXP1-ZnQ resolver: --file is required", file=sys.stderr)
+        print("oQs-BW1 resolver: --file is required", file=sys.stderr)
         return 2
     picked = sum(bool(flag) for flag in (args.first, args.alive_only, args.json))
     if picked > 1:
@@ -151,19 +151,19 @@ def main() -> int:
         with open(args.file, "r", encoding="utf-8") as handle:
             text = handle.read()
     except OSError as why:
-        print(f"AXP1-ZnQ resolver: cannot read {args.file}: {why}", file=sys.stderr)
+        print(f"oQs-BW1 resolver: cannot read {args.file}: {why}", file=sys.stderr)
         return 2
 
     directives = parse_directives(text)
     entries: list = parse_catalog(text)
     if not entries:
         print(
-            f"AXP1-ZnQ resolver: {args.file} carries no active address", file=sys.stderr
+            f"oQs-BW1 resolver: {args.file} carries no active address", file=sys.stderr
         )
         return 2
 
     probe_path = args.probe_path or directives.probe_path
-    banner = "AXP1-ZnQ (Architect's eXecution Protocol 1) resolver"
+    banner = "oQs-BW1 (oxyzenQ-systems Bot Work 1) resolver"
     family = directives.purpose or "unnamed family"
     print(
         f"{banner}: {args.file} ({family}), {len(entries)} candidate(s), "

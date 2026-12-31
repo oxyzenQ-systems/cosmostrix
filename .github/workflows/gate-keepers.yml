@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
-# Cosmic Dragon Guard — unified lint/format/license gate.
+# oQs Guard — unified lint/format/license gate.
 # Replaces the former shellcheck.yml and docs-ci.yml with a single
 # workflow that runs scripts/gate-keepers.sh (the one-script gate-keeper).
 #
@@ -71,7 +71,7 @@
 # because its tool is missing is a check that does not exist (incident:
 # shfmt was skipped for the whole v50 line because it was never installed).
 
-name: Cosmic Dragon Guard - Gate-keepers
+name: oQs Guard - Gate-keepers
 
 'on':
   push:
@@ -85,7 +85,7 @@ env:
 
 jobs:
   gatekeepers:
-    name: Cosmic Dragon Guard - Gate-keepers (lint / format / license)
+    name: oQs Guard - Gate-keepers (lint / format / license)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

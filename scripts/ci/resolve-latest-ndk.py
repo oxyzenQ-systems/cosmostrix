@@ -20,7 +20,7 @@ closes that gap for the NDK in a way it cannot do itself:
 
 This script resolves the gap:
 
-1. Resolve the manifest base from the AXP1-ZnQ (Architect's eXecution
+1. Resolve the manifest base from the oQs-BW1 (Architect's eXecution
    Protocol 1) repos-for-ci catalog (night-learning-into-darkness-1)
    -- no hardcoded server: the resolver probes each candidate with the
    manifest itself and hands back the first address that answers.
@@ -57,9 +57,9 @@ PREVIEW_MARKERS = ("beta", "rc", "canary", "preview")
 
 
 def resolve_base() -> str:
-    """Pick the manifest base from the AXP1-ZnQ catalog; fail loud.
+    """Pick the manifest base from the oQs-BW1 catalog; fail loud.
 
-    The resolver (scripts/ci/axp1znq_resolve.py) walks the catalog,
+    The resolver (scripts/dev/oqsbw1_resolve.py) walks the catalog,
     probes each candidate with the manifest itself (the file's own
     # probe-path: directive) and prints the first live base. A total
     miss is an exit 1 here -- a dead default is never a fallback, the
@@ -70,7 +70,7 @@ def resolve_base() -> str:
     result = subprocess.run(
         [
             sys.executable,
-            str(repo_root / "scripts" / "ci" / "axp1znq_resolve.py"),
+            str(repo_root / "scripts" / "dev" / "oqsbw1_resolve.py"),
             "--file",
             str(catalog),
             "--first",
@@ -81,11 +81,11 @@ def resolve_base() -> str:
     )
     if result.returncode != 0:
         raise SystemExit(
-            "error: the AXP1-ZnQ resolver found no live manifest base "
+            "error: the oQs-BW1 resolver found no live manifest base "
             f"(exit {result.returncode}): {result.stderr.strip()}"
         )
     base = result.stdout.strip()
-    print(f"AXP1-ZnQ manifest base: {base}", file=sys.stderr)
+    print(f"oQs-BW1 manifest base: {base}", file=sys.stderr)
     return base
 
 

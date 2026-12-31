@@ -17,7 +17,7 @@
 # inside the ten-minute CI ceiling; the contract leg's measurement
 # window stays under the five-minute law by the harness cap.
 
-name: "realtime resource contract test"
+name: "oQs Guard - realtime resource contract test"
 
 'on':
   push:

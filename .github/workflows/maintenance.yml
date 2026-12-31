@@ -9,7 +9,7 @@
 # - ship: the validated lane lands through a pull request armed with
 #   auto-merge (night-independent-4)
 #
-# The AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh rides
+# The oQs-BW1 (oxyzenQ-systems Bot Work 1) address refresh rides
 # the same lane (night-learning-into-darkness-1): after the dependency
 # sweep and its checks, the whole repos-for-ci catalog is re-probed and
 # the tested survivors written back, so the one weekly commit carries
@@ -75,7 +75,7 @@
 # workflow_dispatch exception to the recursion rule) are documented
 # in that script's header.
 
-name: Cosmic Dragon Guard - Dependency Maintenance
+name: oQs Guard - Dependency Maintenance
 
 'on':
   schedule:
@@ -111,12 +111,12 @@ env:
 
 jobs:
   gpg-key-check:
-    name: Cosmic Dragon Guard - GPG Signing Key Expiry Check
+    name: oQs Guard - GPG Signing Key Expiry Check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       # Run #62 lesson (2026-11-28): this lane reads two repo files
-      # (scripts/ci/axp1znq_resolve.py + repos-for-ci/keyservers.txt)
+      # (scripts/dev/oqsbw1_resolve.py + repos-for-ci/keyservers.txt)
       # but never checked the repository out - python3 failed with
       # "No such file or directory" on every run, and until
       # night-glass-bottom-7 stopped discarding the resolver's stderr
@@ -147,7 +147,7 @@ jobs:
           # visible so a future failure is diagnosable from the log.
           KEY_FETCHED=false
           # The server list is not a hardcoded pair anymore: the
-          # AXP1-ZnQ (Architect's eXecution Protocol 1) resolver walks
+          # oQs-BW1 (oxyzenQ-systems Bot Work 1) resolver walks
           # the repos-for-ci/keyservers.txt catalog (night-learning-
           # into-darkness-1), probes each server with the lane's own
           # artifact (the HKP lookup that returns this very key), and
@@ -162,16 +162,16 @@ jobs:
           # 2>/dev/null, run #61 lesson 2026-11-28: a "no live server"
           # verdict arrived with no evidence trail), echoed to the job
           # log and appended to the step summary on every run.
-          RESOLVER_LOG="${RUNNER_TEMP}/axp1znq_resolve.log"
-          SERVERS="$(python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_resolve.py" \
+          RESOLVER_LOG="${RUNNER_TEMP}/oqsbw1_resolve.log"
+          SERVERS="$(python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_resolve.py" \
             --file "${GITHUB_WORKSPACE}/repos-for-ci/keyservers.txt" --alive-only \
             2>"${RESOLVER_LOG}" \
             | sed 's|^https://||')" || SERVERS=""
           if [[ -s "${RESOLVER_LOG}" ]]; then
-            echo "--- AXP1-ZnQ resolver probe log (stderr) ---"
+            echo "--- oQs-BW1 resolver probe log (stderr) ---"
             sed 's/^/  /' "${RESOLVER_LOG}"
             {
-              echo "### AXP1-ZnQ keyserver resolver probe log"
+              echo "### oQs-BW1 keyserver resolver probe log"
               echo ""
               echo '```'
               cat "${RESOLVER_LOG}"
@@ -179,7 +179,7 @@ jobs:
             } >> "${GITHUB_STEP_SUMMARY}"
           fi
           if [[ -z "${SERVERS}" ]]; then
-            echo "::warning::AXP1-ZnQ keyserver catalog answered no live server - the key fetch is skipped this run"
+            echo "::warning::oQs-BW1 keyserver catalog answered no live server - the key fetch is skipped this run"
           fi
           for SERVER in ${SERVERS}; do
             echo "Fetching ${GPG_KEY_FINGERPRINT} from ${SERVER} ..."
@@ -249,14 +249,14 @@ jobs:
           fi
 
   validate:
-    name: Cosmic Dragon Guard - Dependency Validate
+    name: oQs Guard - Dependency Validate
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       locks_changed: ${{ steps.changes.outputs.locks_changed }}
-      addresses_changed: ${{ steps.axp1-refresh.outputs.addresses_changed }}
+      addresses_changed: ${{ steps.oqsbw1-refresh.outputs.addresses_changed }}
 
     steps:
       - name: Checkout repository
@@ -298,12 +298,12 @@ jobs:
       # zejtron sibling's (0.22.2) so the resolved binary never drifts
       # under the lane - red means a new advisory, never a new scanner
       # release.
-      - name: Install the AXP1-ZnQ (Architect's eXecution Protocol 1) scanner (cargo-audit) + deny
+      - name: Install the oQs-BW1 (oxyzenQ-systems Bot Work 1) scanner (cargo-audit) + deny
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-audit@0.22.2,cargo-deny
 
-      # night-supply-1 / night-solid-defense-1, the AXP1-ZnQ (Architect's eXecution Protocol 1) pre-pass:
+      # night-supply-1 / night-solid-defense-1, the oQs-BW1 (oxyzenQ-systems Bot Work 1) pre-pass:
       # what the as-committed lane carries BEFORE the refresh touches
       # it, snapshotted to the run's scratch state. The verdict diffs
       # against this snapshot to tell the owner's two scenarios apart:
@@ -317,7 +317,7 @@ jobs:
       # refresh and the commit phase use (--list mode), so the
       # root-only cargo audit this replaces never audited fuzz/ or
       # pgo-runner/ here.
-      - name: AXP1-ZnQ (Architect's eXecution Protocol 1) pre-pass (scan the committed lane)
+      - name: oQs-BW1 (oxyzenQ-systems Bot Work 1) pre-pass (scan the committed lane)
         run: python3 scripts/ci/supplychain-verdict.py --pre
 
       # night-zen-1 (the zejtron law): the refresh walks every committed
@@ -344,12 +344,12 @@ jobs:
       # nothing ships while a dangerous dep has no automatic update
       # path. The verdict runs before the heavy checks so a red Sunday
       # lands fast, inside the same budget.
-      - name: The AXP1-ZnQ (Architect's eXecution Protocol 1) verdict (the swept lane)
+      - name: The oQs-BW1 (oxyzenQ-systems Bot Work 1) verdict (the swept lane)
         run: python3 scripts/ci/supplychain-verdict.py --post
 
       # night-zen-1: every workspace lockfile is in scope, so the gate
       # accepts any repo-relative Cargo.lock path, not just the root's.
-      # The AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh deliberately runs AFTER this gate:
+      # The oQs-BW1 (oxyzenQ-systems Bot Work 1) address refresh deliberately runs AFTER this gate:
       # the gate judges the dependency sweep's diff alone (the lockfile
       # law stays byte-for-byte honest), and the catalog half is judged
       # by the commit phase against its own exact manifest.
@@ -372,7 +372,7 @@ jobs:
 
           echo "locks_changed=true" >> "$GITHUB_OUTPUT"
 
-      # night-solid-defense-1: the AXP1-ZnQ (Architect's eXecution Protocol 1) verdict above already
+      # night-solid-defense-1: the oQs-BW1 (oxyzenQ-systems Bot Work 1) verdict above already
       # gated every advisory - any finding the sweep cannot clear
       # failed the lane upstream - so this deny pass runs only when
       # the lane actually moved locks and stays hard on its own
@@ -425,7 +425,7 @@ jobs:
         if: steps.changes.outputs.locks_changed == 'true'
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
-      # AXP1-ZnQ (Architect's eXecution Protocol 1), the address
+      # oQs-BW1 (oxyzenQ-systems Bot Work 1), the address
       # refresh (night-learning-into-darkness-1): the whole repos-for-ci
       # catalog is re-probed after the dependency sweep finished - the
       # owner's sequencing law: the address refresh rides AFTER the
@@ -439,8 +439,8 @@ jobs:
       # lane: it exits 0 with its warnings recorded, and fails only
       # when the bot itself cannot run (a broken catalog tree is an
       # infrastructure failure, and infrastructure failures stay loud).
-      - name: AXP1-ZnQ address refresh (repos-for-ci)
-        id: axp1-refresh
+      - name: oQs-BW1 address refresh (repos-for-ci)
+        id: oqsbw1-refresh
         shell: bash
         run: |
           # The refresher rides the workspace root: every Actions step
@@ -450,11 +450,11 @@ jobs:
           # staging, which compares repo-relative paths (an absolute
           # root would write absolute manifest paths and the gate would
           # reject them).
-          python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_refresh.py" \
+          python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_refresh.py" \
             --root repos-for-ci \
-            --note-file "${RUNNER_TEMP}/axp1-address-note.txt" \
-            --manifest-file "${RUNNER_TEMP}/axp1-address-manifest.txt"
-          if [[ -s "${RUNNER_TEMP}/axp1-address-manifest.txt" ]]; then
+            --note-file "${RUNNER_TEMP}/oqsbw1-address-note.txt" \
+            --manifest-file "${RUNNER_TEMP}/oqsbw1-address-manifest.txt"
+          if [[ -s "${RUNNER_TEMP}/oqsbw1-address-manifest.txt" ]]; then
             echo "addresses_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -472,14 +472,14 @@ jobs:
       # commit phase as its own artifact - the note lands in the commit
       # body, the manifest drives the exact-path staging (never a glob,
       # the same law the lockfiles ride).
-      - name: Upload AXP1-ZnQ address refresh outputs
-        if: steps.axp1-refresh.outputs.addresses_changed == 'true'
+      - name: Upload oQs-BW1 address refresh outputs
+        if: steps.oqsbw1-refresh.outputs.addresses_changed == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: axp1znq-address-refresh
+          name: oqsbw1-address-refresh
           path: |
-            ${{ runner.temp }}/axp1-address-note.txt
-            ${{ runner.temp }}/axp1-address-manifest.txt
+            ${{ runner.temp }}/oqsbw1-address-note.txt
+            ${{ runner.temp }}/oqsbw1-address-manifest.txt
           if-no-files-found: error
 
   # The queue reset (the supersede law's second seat,
@@ -531,7 +531,7 @@ jobs:
         run: bash scripts/ci/lane-janitor.sh
 
   ship:
-    name: Cosmic Dragon Guard - Dependency Ship
+    name: oQs Guard - Dependency Ship
     runs-on: ubuntu-24.04
     needs: validate
     if: needs.validate.outputs.locks_changed == 'true' || needs.validate.outputs.addresses_changed == 'true'
@@ -586,12 +586,12 @@ jobs:
 
       # night-learning-into-darkness-1: the address half - the note
       # feeds the commit body, the manifest feeds the exact-path staging.
-      - name: Download AXP1-ZnQ address refresh outputs
+      - name: Download oQs-BW1 address refresh outputs
         if: needs.validate.outputs.addresses_changed == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: axp1znq-address-refresh
-          path: ${{ runner.temp }}/axp1-refresh
+          name: oqsbw1-address-refresh
+          path: ${{ runner.temp }}/oqsbw1-refresh
 
       # night-zen-1: restore every workspace lockfile the validate job
       # uploaded (the artifact keeps the repo-relative layout).
@@ -621,8 +621,8 @@ jobs:
             fi
           done < /tmp/locks.txt
 
-          MANIFEST="${RUNNER_TEMP}/axp1-refresh/axp1-address-manifest.txt"
-          NOTE="${RUNNER_TEMP}/axp1-refresh/axp1-address-note.txt"
+          MANIFEST="${RUNNER_TEMP}/oqsbw1-refresh/oqsbw1-address-manifest.txt"
+          NOTE="${RUNNER_TEMP}/oqsbw1-refresh/oqsbw1-address-note.txt"
           if [[ -s "${MANIFEST}" ]]; then
             while IFS= read -r rel; do
               if [[ -f "${STAGE}/${rel}" ]]; then
@@ -684,7 +684,7 @@ jobs:
       - name: Write the lane pull request body
         shell: bash
         run: |
-          note_file="${RUNNER_TEMP}/axp1-refresh/axp1-address-note.txt"
+          note_file="${RUNNER_TEMP}/oqsbw1-refresh/oqsbw1-address-note.txt"
           {
             echo "Weekly dependency sweep - the validated lane (auto-merge armed)."
             echo

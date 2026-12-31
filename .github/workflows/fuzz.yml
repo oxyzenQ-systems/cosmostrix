@@ -43,7 +43,7 @@
 # law): the lane rides every push instead of a weekly deep session.
 
 ---
-name: "Cosmic Dragon Guard - Fuzz"
+name: "cosmostrix - Fuzz"
 
 'on':
   push:

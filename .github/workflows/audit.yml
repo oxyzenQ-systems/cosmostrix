@@ -15,7 +15,7 @@
 # night-fly-1 (the owner's push-triggered law: audits ride every
 # push); workflow_dispatch survives unchanged.
 
-name: "Cosmic Dragon Guard - Security Audit"
+name: "oQs Guard - Security Audit"
 
 'on':
   push:
@@ -41,7 +41,7 @@ env:
 
 jobs:
   security-audit:
-    name: "Cosmic Dragon Guard - Security Audit Run"
+    name: "oQs Guard - Security Audit Run"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 

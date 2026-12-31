@@ -3,15 +3,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux, macOS, BSD). CI runs on Linux runners.
 #
-# COSMOSTRIX AXP1-ZnQ PROBE CORE - the shared reachability probe behind
-# the repos-for-ci catalog (Architect's eXecution Protocol 1,
+# COSMOSTRIX oQs-BW1 PROBE CORE - the shared reachability probe behind
+# the repos-for-ci catalog (oxyzenQ-systems Bot Work 1,
 # night-learning-into-darkness-1)
 #
-"""The one probe both AXP1-ZnQ (Architect's eXecution Protocol 1)
+"""The one probe both oQs-BW1 (oxyzenQ-systems Bot Work 1)
 commands ride (night-learning-into-darkness-1): the failover resolver
-(scripts/ci/axp1znq_resolve.py) walks a catalog serially and stops at
+(scripts/dev/oqsbw1_resolve.py) walks a catalog serially and stops at
 the first live address, and the Sunday refresher
-(scripts/ci/axp1znq_refresh.py) probes the whole catalog concurrently
+(scripts/dev/oqsbw1_refresh.py) probes the whole catalog concurrently
 and rewrites it around the survivors. One probe shape keeps the two
 verdicts comparable - a mirror the resolver picks and a mirror the
 refresher keeps are measured the same way, so the failover pick never
@@ -213,7 +213,7 @@ def probe_http(
         started = time.perf_counter()
         try:
             request = urllib.request.Request(
-                url, method="GET", headers={"User-Agent": "AXP1-ZnQ-probe/1"}
+                url, method="GET", headers={"User-Agent": "oQs-BW1-probe/1"}
             )
             with urllib.request.urlopen(request, timeout=total_timeout) as response:
                 latency_ms = int((time.perf_counter() - started) * 1000)

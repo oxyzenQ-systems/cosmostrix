@@ -22,7 +22,7 @@ ignore = []
 # yanked is deny, not warn.
 yanked = "deny"
 # Tier contract with the maintenance lane (night-solid-defense-1):
-# advisory vulnerability gating belongs to the AXP1-ZnQ (Architect's eXecution Protocol 1)
+# advisory vulnerability gating belongs to the oQs-BW1 (oxyzenQ-systems Bot Work 1)
 # supply-chain
 # verdict (scripts/ci/supplychain-verdict.py), which runs upstream of
 # this policy check on the maintenance lane and fails hard on any
@@ -33,7 +33,7 @@ yanked = "deny"
 # level keys (EmbarkStudios/cargo-deny PR #611) and reject them at
 # config validation. This file keeps exactly the schema the CI lane
 # accepts; the advisories check stays hard on every class the
-# current schema gates, and gitbot-audit.yml stays observation-only
+# current schema gates, and audit.yml stays observation-only
 # by design.
 
 [licenses]

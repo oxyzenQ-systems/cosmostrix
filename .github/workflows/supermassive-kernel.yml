@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
 #
-# Cosmic Dragon Guard - Supermassive Kernel (the KVM micro-VM lanes;
+# oQs Guard - Supermassive Kernel (the KVM micro-VM lanes;
 # night-dragon-maintenance-2, the owner's ask: the low-specs test must
 # run on the REAL minimum kernel, not an agreement check - it boots a
 # KVM micro-VM on the exact kernel the docs name as the floor).
@@ -105,7 +105,7 @@
 #
 # =============================================================================
 
-name: Cosmic Dragon Guard - Supermassive Kernel
+name: oQs Guard - Supermassive Kernel
 
 'on':
   push:
@@ -396,7 +396,7 @@ jobs:
           sudo mv /etc/resolv.conf.new /etc/resolv.conf
           echo "resolver front: $(head -2 /etc/resolv.conf | tr '\n' ' ')"
           # night-learning-into-darkness-1: the pool base is not a hardcoded
-          # server anymore - the AXP1-ZnQ (Architect's eXecution Protocol 1)
+          # server anymore - the oQs-BW1 (oxyzenQ-systems Bot Work 1)
           # resolver walks the repos-for-ci ubuntu-old-releases catalog
           # (probed with the era-true intrepid dists index itself) and
           # hands back the first address that actually answers; line 1
@@ -404,7 +404,7 @@ jobs:
           # Paths stay GITHUB_WORKSPACE-absolute: this step already cd'd
           # to /tmp/kfloor, and a relative catalog path died on exactly
           # that (run 46060780157 - instant exit, the honest CI catch).
-          OLD_BASE="$(python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_resolve.py" \
+          OLD_BASE="$(python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_resolve.py" \
             --file "${GITHUB_WORKSPACE}/repos-for-ci/ubuntu-old-releases.txt" --first)"
           POOL="${OLD_BASE}/pool/main/l/linux"
           LISTING="$(curl -fsSL --retry-all-errors --retry 3 --retry-delay 3 --connect-timeout 10 --max-time 60 "$POOL/")"
@@ -462,14 +462,14 @@ jobs:
           # pool + dists index (the zejtron DNS fix in the floor step
           # above already healed this runner's resolver).
           # night-learning-into-darkness-1: the archive base is not a
-          # hardcoded server anymore - the AXP1-ZnQ (Architect's
+          # hardcoded server anymore - the oQs-BW1 (Architect's
           # eXecution Protocol 1) resolver walks the repos-for-ci
           # ubuntu-old-releases catalog (the era-true intrepid dists
           # index IS its probe artifact) and hands back the first
           # address that actually answers; line 1 down, the lane moves
           # on. Nothing alive fails loud here. Paths stay
           # GITHUB_WORKSPACE-absolute (this step cd'd to /tmp/kfloor).
-          OLD_BASE="$(python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_resolve.py" \
+          OLD_BASE="$(python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_resolve.py" \
             --file "${GITHUB_WORKSPACE}/repos-for-ci/ubuntu-old-releases.txt" --first)"
           POOL="${OLD_BASE}/pool/main/b/busybox"
           ERA_DEB="busybox-initramfs_1.10.2-1ubuntu6_amd64.deb"

@@ -20,7 +20,7 @@
 #   - kani-cloud-density-calibration: the calibration tooth (the false
 #     bound that must REFUTE - the red path proven live, night-netrunner-Z2)
 
-name: "Kani - Bounded Model Checking"
+name: "cosmostrix - Kani"
 
 'on':
   push:

@@ -25,7 +25,7 @@
 # exemptions, the DCO pass, the comment pass, the body pass, and
 # the red shapes) rootless - the lane's logic is never vacuous.
 
-name: "Cosmic Dragon Guard - CLA/DCO Gate"
+name: "oQs Guard - CLA/DCO Gate"
 
 'on':
   pull_request:

@@ -14,7 +14,7 @@
 # keep their tag/dispatch gates so a registry or release publish
 # can never ride a blind trigger. Full posture: docs/workflow/ABOUT_CI.md.
 
-name: Cosmic Dragon Guard - CI
+name: oQs Guard - CI
 
 'on':
   push:
@@ -52,7 +52,7 @@ env:
 
 jobs:
   security:
-    name: Cosmic Dragon Guard - Security audit
+    name: oQs Guard - Security audit
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -86,7 +86,7 @@ jobs:
   # so a desync fails the pipeline in ~10s instead of waiting for a full
   # test job. Needs only bash + the repo files; no Rust toolchain, no cache.
   version-sync:
-    name: Cosmic Dragon Guard - Version sync guard
+    name: oQs Guard - Version sync guard
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -119,7 +119,7 @@ jobs:
   # an existing one: cargo package needs the toolchain, and a
   # dedicated timeout keeps the fail-fast shape of version-sync above.
   package_size:
-    name: Cosmic Dragon Guard - Package size cap
+    name: oQs Guard - Package size cap
     runs-on: ubuntu-24.04
     needs: [security, version-sync]
     timeout-minutes: 5
@@ -143,7 +143,7 @@ jobs:
         run: bash scripts/gates/check-package-size.sh
 
   msrv:
-    name: Cosmic Dragon Guard - MSRV
+    name: oQs Guard - MSRV
     runs-on: ubuntu-24.04
     needs: [security, version-sync]
     timeout-minutes: 5
@@ -189,7 +189,7 @@ jobs:
   # status checks key on the display name, so a rename here must be
   # mirrored in any ruleset that pins it.
   build_test:
-    name: Cosmic Dragon Guard - strict debug build + replay oracle
+    name: oQs Guard - strict debug build + replay oracle
     runs-on: ubuntu-24.04
     needs: [security, msrv]
     timeout-minutes: 5
@@ -340,7 +340,7 @@ jobs:
   # build, then runs its half — the run stage halves, and it overlaps
   # with build_test instead of sequencing after it.
   test_partitions:
-    name: Cosmic Dragon Guard - Tests (nextest partition ${{ matrix.partition }}/2)
+    name: oQs Guard - Tests (nextest partition ${{ matrix.partition }}/2)
     runs-on: ubuntu-24.04
     needs: [security, msrv]
     timeout-minutes: 5
@@ -398,7 +398,7 @@ jobs:
   # rebuild from source, which permanently retires the
   # "modified build without a trace" class for the release lane.
   reproducible_build:
-    name: Cosmic Dragon Guard - Reproducible build (host ${{ matrix.host }})
+    name: oQs Guard - Reproducible build (host ${{ matrix.host }})
     runs-on: ubuntu-24.04
     needs: [version-sync]
     timeout-minutes: 10
@@ -475,7 +475,7 @@ jobs:
           retention-days: 3
 
   reproducible_verify:
-    name: Cosmic Dragon Guard - Reproducible verify (byte identity)
+    name: oQs Guard - Reproducible verify (byte identity)
     runs-on: ubuntu-24.04
     needs: [reproducible_build, build_test]
     timeout-minutes: 5
@@ -542,7 +542,7 @@ jobs:
           echo "Cross-libm determinism: PASS — the musl release binary renders the byte-identical pinned sequence as the glibc debug build"
 
   macos_build:
-    name: Cosmic Dragon Guard - Build (macos native)
+    name: oQs Guard - Build (macos native)
     runs-on: ${{ matrix.os }}
     needs: build_test
     # night-depth-hardening-Z1: the cold aarch64 release build needs the
@@ -630,7 +630,7 @@ jobs:
           grep -Fq "click_wave" <<<"${OUT}" || { echo "::error::click_wave missing"; exit 1; }
 
   android_build:
-    name: Cosmic Dragon Guard - Build (android-aarch64)
+    name: oQs Guard - Build (android-aarch64)
     runs-on: ubuntu-24.04
     needs: build_test
     if: github.event_name == 'push'
@@ -728,7 +728,7 @@ jobs:
           grep -Fq "yes" <<<"${TEXT}" || { echo "::error::Expected embedded strip metadata yes"; exit 1; }
 
   windows_aarch64_build:
-    name: Cosmic Dragon Guard - Build (windows aarch64)
+    name: oQs Guard - Build (windows aarch64)
     # NIGHT-runner-pin: the -latest alias migrates silently (the ubuntu-latest ->
     # Ubuntu 26 rollout, the macos-latest -> macOS 26 swap); the estate pins every
     # runner image so an OS bump is always a reviewed commit. windows-2025 is the
@@ -807,7 +807,7 @@ jobs:
   # any FAIL row exactly like the Linux torture twin.
   windows_conpty_torture:
     needs: [version-sync]
-    name: Cosmic Dragon Guard - ConPTY torture (windows truth lane)
+    name: oQs Guard - ConPTY torture (windows truth lane)
     # NIGHT-runner-pin: same pin discipline as windows_build above.
     runs-on: windows-2025
     timeout-minutes: 12
@@ -892,7 +892,7 @@ jobs:
           if-no-files-found: ignore
 
   freebsd_native_build:
-    name: Cosmic Dragon Guard - Build (freebsd native)
+    name: oQs Guard - Build (freebsd native)
     runs-on: ubuntu-24.04
     needs: build_test
     # night-T-2 follow-up 23: the measured runtime here is 4:30
@@ -910,21 +910,21 @@ jobs:
           persist-credentials: false
 
       # night-learning-into-darkness-1: the rustup script address for the
-      # VM below is picked on the host runner - the AXP1-ZnQ (Architect's
+      # VM below is picked on the host runner - the oQs-BW1 (Architect's
       # eXecution Protocol 1) resolver walks the repos-for-ci rustup
       # catalog (each line IS the artifact URL) and the pick rides the
       # workspace sync into the VM; the staging path is the gitignored
       # .auto-update/ dir, so no clean-tree check ever sees it. Fails
       # loud here when nothing answers - before the VM boots, not
       # inside it.
-      - name: Resolve AXP1-ZnQ (Architect's eXecution Protocol 1) rustup address
+      - name: Resolve oQs-BW1 (oxyzenQ-systems Bot Work 1) rustup address
         run: |
           set -euo pipefail
           mkdir -p "${GITHUB_WORKSPACE}/.auto-update"
-          python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_resolve.py" \
+          python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_resolve.py" \
             --file "${GITHUB_WORKSPACE}/repos-for-ci/rustup-mirrors.txt" \
-            --first > "${GITHUB_WORKSPACE}/.auto-update/axp1-freebsd-rustup-url"
-          echo "AXP1-ZnQ rustup pick: $(cat "${GITHUB_WORKSPACE}/.auto-update/axp1-freebsd-rustup-url")"
+            --first > "${GITHUB_WORKSPACE}/.auto-update/oqsbw1-freebsd-rustup-url"
+          echo "oQs-BW1 rustup pick: $(cat "${GITHUB_WORKSPACE}/.auto-update/oqsbw1-freebsd-rustup-url")"
 
       - name: Build on FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -945,11 +945,11 @@ jobs:
             # plain --retry refuses to re-attempt; observed in the owner's
             # fleet: a release-asset URL answering 500 mid-download).
             # night-learning-into-darkness-1: the script address is not a
-            # hardcoded server anymore - the AXP1-ZnQ (Architect's
+            # hardcoded server anymore - the oQs-BW1 (Architect's
             # eXecution Protocol 1) resolver picked it on the host runner
             # from the repos-for-ci rustup catalog, and the pick rode the
             # workspace sync into this VM.
-            RUSTUP_URL="$(cat "$GITHUB_WORKSPACE/.auto-update/axp1-freebsd-rustup-url")"
+            RUSTUP_URL="$(cat "$GITHUB_WORKSPACE/.auto-update/oqsbw1-freebsd-rustup-url")"
             curl --proto '=https' --tlsv1.2 -sSf --retry 6 --retry-all-errors \
               --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
               "$RUSTUP_URL" | sh -s -- -y --default-toolchain ${{ env.RUST_VERSION }}
@@ -1010,7 +1010,7 @@ jobs:
             echo "FreeBSD native: fmt + clippy + test + build + smoke test ALL PASSED."
 
   linux_cpu_variants:
-    name: Cosmic Dragon Guard - Build (linux x86_64 variants)
+    name: oQs Guard - Build (linux x86_64 variants)
     runs-on: ubuntu-24.04
     needs: build_test
     timeout-minutes: 5
@@ -1147,7 +1147,7 @@ jobs:
 
   windows_build:
     needs: [version-sync]
-    name: Cosmic Dragon Guard - Build (windows)
+    name: oQs Guard - Build (windows)
     # NIGHT-runner-pin: the -latest alias migrates silently (the ubuntu-latest ->
     # Ubuntu 26 rollout, the macos-latest -> macOS 26 swap); the estate pins every
     # runner image so an OS bump is always a reviewed commit. windows-2025 is the
@@ -1220,7 +1220,7 @@ jobs:
           }
 
   fmt_clippy:
-    name: Cosmic Dragon Guard - Format + Clippy
+    name: oQs Guard - Format + Clippy
     runs-on: ubuntu-24.04
     needs: build_test
     timeout-minutes: 5
@@ -1248,7 +1248,7 @@ jobs:
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
   deny:
-    name: Cosmic Dragon Guard - Dependency policy (cargo-deny)
+    name: oQs Guard - Dependency policy (cargo-deny)
     runs-on: ubuntu-24.04
     needs: build_test
     timeout-minutes: 5

@@ -105,7 +105,7 @@ inherits its number's truth from
 | [miri.yml](../.github/workflows/miri.yml) | push | no undefined behavior in the audited pointer/alloc families |
 | [kani.yml](../.github/workflows/kani.yml) | push | bounded model checking of the audited proof harnesses, plus the calibration seat that proves the red path live on every push (entry 60) |
 | [fuzz.yml](../.github/workflows/fuzz.yml) | push | the fuzz targets (emission stays safe under adversarial input) |
-| [codeql.yml](../.github/workflows/codeql.yml) + [gitbot-audit.yml](../.github/workflows/gitbot-audit.yml) | push | static security analysis + the security audit lane |
+| [codeql.yml](../.github/workflows/codeql.yml) + [audit.yml](../.github/workflows/audit.yml) | push | static security analysis + the security audit lane |
 | [loom.yml](../.github/workflows/loom.yml) | push | the concurrency proof lane |
 | [gate-keepers.sh](../scripts/gate-keepers.sh) | every push (via CI) | every non-Rust quality gate: headers, permissions, LOC caps, language purity, emoji sweep, hype vocabulary, docs truth audit, unsafe census, the CAS census (the standing NO behind the interleaving-theorem question) |
 

@@ -15,7 +15,7 @@
 # 2026-11-20: the handshake model proves in ~1 minute, so 15 is pure
 # ceiling.
 
-name: "Loom - Concurrency Proof"
+name: "cosmostrix - Loom"
 
 'on':
   push:

@@ -11,7 +11,7 @@
 # The actions-pin health contract's automatic seat (night-improve-8,
 # zelynic NIGHT-improve-39/40 lineage). Two seats, one engine:
 #   - gate-time, automatic: THIS CHECK - gate-keepers.sh check 20
-#     (and the CI mirror, cosmic-dragon-guard.yml, which passes the
+#     (and the CI mirror, gate-keepers.yml, which passes the
 #     run's ephemeral Actions token) reads the pins' freshness
 #     against upstream; current costs one line in warn/strict and
 #     zero in auto, behind prints the classified table

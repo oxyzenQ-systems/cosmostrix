@@ -675,7 +675,7 @@ affected — CI hygiene only.
 
 ### Symptom
 
-The `Cosmic Dragon Guard - Supermassive` lane's
+The `oQs Guard - Supermassive` lane's
 `pty smoke (quit paths and color tiers, x86_64)` job failed its
 "Color tier downgrade battery" once (run 44880951123, attempt 1):
 `MASS-RESULT: term-dumb-4s forbid alt-leave: FAIL` — the capture

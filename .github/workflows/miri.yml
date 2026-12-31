@@ -33,7 +33,7 @@
 #     run dies loudly inside the budget instead of hanging the runner
 #     for half an hour.
 
-name: "Cosmic Dragon Guard - Miri"
+name: "oQs Guard - Miri"
 
 'on':
   push:
@@ -58,7 +58,7 @@ concurrency:
 
 jobs:
   miri:
-    name: Cosmic Dragon Guard - Miri UB verification (6 audited modules)
+    name: oQs Guard - Miri UB verification (6 audited modules)
     runs-on: ubuntu-24.04
     # Sized to the measured record, not inherited: healthy runs on
     # 2026-11-23 landed at 3.4-4.9 min of total job wall clock (206s,

@@ -15,18 +15,18 @@ CI and release pipeline reference. Workflow files live under `.github/workflows/
 | `kani.yml` | every push + manual dispatch (night-fly-1: no schedule) | Bounded model checking over the proof harnesses (`#[cfg(kani)] kani_proofs`): density band, reseed ladder, density calibration (must refute), blend hull - one micro job per harness, 15-minute cap (night-depth-cleanup-2; tightened from the 30-minute cap of NIGHT-depth-hardening-3) |
 | `loom.yml` | every push + manual dispatch (night-fly-1: no schedule) | Exhaustive interleaving model of the two-flag shutdown handshake under `--cfg loom` (NIGHT-depth-hardening-3) |
 | `maintenance.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch | `cargo update` in every committed workspace (root, `fuzz/`, `pgo-runner/` — night-zen-1) + audit + ship if validation passes. The `queue-reset` job (night-master-infra-1, the second seat) runs the lane expiry and branch-sweep passes on every dispatch so the never-linger law holds on a scheduler-silent day. The ship job rides the Actions job token alone (zero-secret law, night-independent-4: the retired `MAINTENANCE_PAT` bypass push is gone with the emptied ruleset bypass list): `scripts/ci/ship-dependency-lane.sh` pushes the dated lane branch (`chore/deps-<date>`), opens the lane pull request, approves the pending pull_request run, dispatches the fast lane on `ci.yml`'s `workflow_dispatch` trigger, arms auto-merge (MERGE), and rides the watchdog — green merges automatically and the branch is deleted seconds after the merge, a red required check closes the pull request and deletes the branch (CALL OWNER) |
-| `gitbot-audit.yml` | every push/PR (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo audit` + `cargo deny` (observation-only) |
+| `audit.yml` | every push/PR (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo audit` + `cargo deny` (observation-only) |
 | `crates-io.yml` | tag push `v*` (stable + pre-release, same CI gate) | Publish the crate to crates.io (`cargo publish --locked`, idempotent) |
 | `miri.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | Undefined behavior detection |
 | `fuzz.yml` | every push (unfiltered) + manual dispatch (night-fly-1: no schedule) | `cargo fuzz` regression net on the terminal-safety sink (`escape_ctrl`, the CWE-150 gate): 60s per push, accumulating corpus cache + committed seed anchors (night-dragon-maintenance-5) |
 | `codeql.yml` | every push + every PR (unfiltered) + manual dispatch (night-fly-1: no schedule) | CodeQL static analysis, auto-detected languages |
-| `cosmic-dragon-guard.yml` | every push + every PR (unfiltered) | `gate-keepers.sh`: shell triad, yamllint, actionlint, TOML, markdownlint, codespell, ruff, naming, SPDX, LOC, version sync, disclaimer, actions-pin health |
+| `gate-keepers.yml` | every push + every PR (unfiltered) | `gate-keepers.sh`: shell triad, yamllint, actionlint, TOML, markdownlint, codespell, ruff, naming, SPDX, LOC, version sync, disclaimer, actions-pin health |
 | `supermassive.yml` | every push (unfiltered) + manual dispatch | Runtime E2E on the five-minute law (night-T-1): one artifact build, then pty smoke (six real-pty legs), 4-shard musl workspace nextest, render soak, hostile torture — every battery leg targets ≤5 minutes |
 | `supermassive-kernel.yml` | every push (unfiltered) + manual dispatch | KVM micro-VM lanes on the five-minute law (night-T-1): two artifact builds (baseline-musl floor payload, pro-v3-musl best payload), then the REAL 2.6.27 minimum-kernel floor battery + the latest-mainline best-specs pty battery (night-dragon-maintenance-2) |
 | `resource-contract.yml` | every push (unfiltered) + manual dispatch | The realtime resource contract test (night-cyber-blade-4): one artifact build, then the compiled release binary measured end to end at 10 Hz - cold start under a real pty, warmup, sustained full-rate benchmark - with every phase verified against the pinned thresholds (peak RSS 8192 KiB, sustained RSS drift 512 KiB, CPU share, threads, fd delta, major faults); the measurement window is capped at 300 s by the harness, the ten-minute ceiling holds per job, and the harness (`scripts/bench/resource_contract.py`) owns the law while this file only schedules and budgets it |
 | `soak.yml` | weekly cron (Sun 03:00 UTC / 10:00 WIB) + manual dispatch (maintenance-class lane, night-fly-1) | The 24h determinism-anchored soak (night-frontier-Z6, S5): one long-lived headless render inside the replay-digest anchor (INNOVATIONS entry 32) + the /proc RSS/fd leak census; hosted profile 150 min, `soak_minutes=1440` dispatches the real 24h window on a self-hosted runner — the harness law lives in `scripts/depth/soak_determinism.sh`, this file only schedules and budgets it |
 | `cla-dco.yml` | every pull request (opened, synchronize, reopened, edited) | The CLA/DCO acceptance gate (night-master-hardening-1, the zelynic estate standard): `scripts/ci/cla-dco-gate.sh` reads the pull request, its commits, and its comments through the REST API on the Actions job token (read-only lane, nothing is written) and fails the pull request unless it carries ONE of the two acceptance options CLA.md section 6 names — a Signed-off-by line on every commit (DCO style) or the author's own "I have read the CLA and I agree" comment. Exemptions: the owner's own PRs, bot-authored PRs, and the `cla-exempt` label. The verdict function is fixture-proven rootless: `cla-dco-gate.sh --self-test` drives an 11-case matrix |
-| `lane-merge-sweep.yml` | every `Cosmic Dragon Guard - CI` completion (workflow_run) + every 10 minutes (schedule) | The lane merge sweep (night-independent-10, the PR #29 lesson; the scheduled seat, the PR #32 lesson, night-master-infra-1): the seat that deletes a merged lane branch within minutes of the merge, whatever outlived the ship's watchdog window — the event path rides the CI run's completion event, re-proves the `chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}` family at the job level (every non-lane CI completion skips in seconds), then `scripts/ci/lane-merge-sweep.sh` deletes the merged branch (idempotent), closes a red lane whose required check concluded non-green with no live ship run, and never races a healthy ship (the watchdog owns the live lane, the expiry pass owns the dark day-scale state); the scheduled path is the deterministic floor — event delivery is not guaranteed (both of PR #32's lane CI completions delivered no sweep run, and a bot-identity merge fires no push lanes on main), so the ten-minute pass runs the janitor's orphan sweep (tip-age guard tightened to ten minutes) and deletes every lane branch no open pull request claims |
+| `lane-merge-sweep.yml` | every `oQs Guard - CI` completion (workflow_run) + every 10 minutes (schedule) | The lane merge sweep (night-independent-10, the PR #29 lesson; the scheduled seat, the PR #32 lesson, night-master-infra-1): the seat that deletes a merged lane branch within minutes of the merge, whatever outlived the ship's watchdog window — the event path rides the CI run's completion event, re-proves the `chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}` family at the job level (every non-lane CI completion skips in seconds), then `scripts/ci/lane-merge-sweep.sh` deletes the merged branch (idempotent), closes a red lane whose required check concluded non-green with no live ship run, and never races a healthy ship (the watchdog owns the live lane, the expiry pass owns the dark day-scale state); the scheduled path is the deterministic floor — event delivery is not guaranteed (both of PR #32's lane CI completions delivered no sweep run, and a bot-identity merge fires no push lanes on main), so the ten-minute pass runs the janitor's orphan sweep (tip-age guard tightened to ten minutes) and deletes every lane branch no open pull request claims |
 | `lane-janitor.yml` | daily cron (03:30 UTC / 10:30 WIB) + manual dispatch | The lane janitor (night-master-infra-1, the zylaxium lane law ported bit-to-bit): two measured hygiene passes on the Actions job token — `scripts/ci/lane-expiry.sh` closes every open lane pull request of the exact dated families `chore/deps-<date>` / `chore/rust-deps-<date>` older than the TTL (default 86400 s, one day; a draft is the owner's parking brake and is never closed; a pull request cannot be deleted through the API, so auto-close plus branch deletion is the honest anti-spam contract), then `scripts/ci/lane-janitor.sh` deletes every lane branch no open pull request claims (merged lanes included — GitHub's auto-delete setting never fires for a job-token merge — via the git refs endpoint, the nested-name law) so the never-linger law holds day-by-day, not week-by-week; the `expiry_sec` dispatch input is the owner's instant lever. The scripts are byte-identical with the zylaxium reference (`cmp`-verified) and `scripts/tests/lane-expiry-family-test.sh` locks the family predicate, the fail-closed age clock, and the expiry-comment JSON |
 
 Job naming: night-focus-1 (2026-11-30) landed the canonical local
@@ -38,8 +38,8 @@ invocation, not a description of it). The estate's branch rulesets
 check on that exact string, so the context, the display name, and the
 local command are one copy-paste-able contract. The older keystone
 job (id `build_test`, the strict debug build gate every downstream
-job depends on) keeps its own descriptive name, "Cosmic Dragon Guard
-- strict debug build + replay oracle", since NIGHT-boost-5's claim
+job depends on) keeps its own descriptive name, "strict
+debug build + replay oracle", since NIGHT-boost-5's claim
 that it mirrored the local command had drifted (its steps run the
 strict build script, not check-all; NIGHT-boost-5, 2026-09-24).
 
@@ -94,7 +94,7 @@ release publish can never ride a blind trigger:
 The scheduled lanes are maintenance-class only (night-fly-1, the
 owner's push-triggered law: every test fires on the commit, no
 schedule — the weekly cron left the fuzz, kani, loom, miri, codeql,
-and gitbot-audit lanes). Two lanes keep the estate-wide Sunday
+and audit lanes). Two lanes keep the estate-wide Sunday
 10:00 WIB slot (night-consistent-1): `maintenance.yml` (dependency
 maintenance) and `soak.yml` (the endurance lane whose long window IS
 the test — one long-lived process that cannot be micro-split into
@@ -202,7 +202,7 @@ Zero hardcoded dependency versions in `.github/*`. The rule is
   `.github/**` under the repo `.yamllint` config (exact CI parity)
   and keeps the relaxed inline config only for `.cargo` (not
   CI-linted). The dedicated workflow-ci.yml was removed in
-  NIGHT-enhanced-hunt-C because `cosmic-dragon-guard.yml` running
+  NIGHT-enhanced-hunt-C because `gate-keepers.yml` running
   `gate-keepers.sh` now covers actionlint + yamllint + TOML syntax
   for every `.github/**` file on every push + PR to main. Lesson
   recorded: after any `.github/*` or policy change, verify the
@@ -366,7 +366,7 @@ class:
    --retry-delay 10 --retry-max-time 300 --connect-timeout 15`, with
    `-f` wherever a response body must not masquerade as a file) rides
    every tool download in the workflows: the shfmt version resolve +
-   binary download (cosmic-dragon-guard.yml), both rustup.rs downloads
+   binary download (gate-keepers.yml), both rustup.rs downloads
    (ci.yml's FreeBSD lane, release.yml's FreeBSD lane), and the
    crates.io idempotency probe (crates-io.yml — a flaky 5xx there
    reads "not published", falls through to `cargo publish`, and dies
@@ -378,7 +378,7 @@ class:
    misleading error.
 2. **apt rides its own retry knob** (`-o Acquire::Retries=5`) on
    every `apt-get update`/`install` in the workflows (ci.yml,
-   release.yml, cosmic-dragon-guard.yml) — a flaky mirror fetch must
+   release.yml, gate-keepers.yml) — a flaky mirror fetch must
    not read as a code failure.
 3. **The ci_gate itself classifies before blocking**
    (`scripts/ci/wait-for-ci.sh`): on a red waited run it fetches
@@ -397,7 +397,7 @@ class:
    `--retry-all-errors`) — a transient GitHub-side 5xx must not fail
    a user's install either.
 5. **The api.github.com resolve rides the run's token**
-   (cosmic-dragon-guard.yml): unauthenticated reads of
+   (gate-keepers.yml): unauthenticated reads of
    `api.github.com` share the 60 req/hour per-IP pool on the
    hosted-runner egress, so a busy pool answers 403 to the shfmt
    version resolve — and a quota outlives the 300 s retry window, so

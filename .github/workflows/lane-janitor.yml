@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: Cosmic Dragon Guard - Lane Janitor
+name: oQs Guard - Lane Janitor
 
 # The daily lane janitor (night-master-infra-1, the zejtron port of
 # night-independent-4 and night-independent-8). Two passes, one run,

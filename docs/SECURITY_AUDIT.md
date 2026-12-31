@@ -89,7 +89,7 @@ Documented **"no new unsafe in renderer/core paths"** policy (`docs/archive/SIMD
 
 **External scripts** (13 in `scripts/`): `uninstall.sh` removes the installed binary and config dirs (sudo only for system paths); `build.sh` runs `cargo` + optional `cargo audit`. All others read-only or write to `target/`, `benchmark/`, `logs/`, or in-repo files. **No script downloads binaries, no script curls to bash, no script pipes network output to a shell.**
 
-**CI/CD** (the workflows in `.github/workflows/`): network calls are the `ci.yml` and `release.yml` FreeBSD VM rustup installs (`curl <picked-url> | sh`, official rustup-init script, TLS 1.2 enforced - the URL is picked at run time by the AXP1-ZnQ (Architect's eXecution Protocol 1) resolver from the probe-verified `repos-for-ci/rustup-mirrors.txt` catalog, never a hardcoded server) and `release.yml` `curl -X POST .../repository_dispatches` (GitHub API to same repo, authenticated, no third-party endpoint). All third-party actions are first-party GitHub Actions or widely-used community actions with pinned major versions. AUR SSH deployment uses pinned host key (`aur.yml`), StrictHostKeyChecking=yes, IdentitiesOnly=yes, SSH key cleaned up in `always()` step. Two-phase privilege separation (`maintenance.yml`): `validate` job uses read-only token; `commit` job uses write token but stages only the workspace `Cargo.lock` walk plus exactly the AXP1-ZnQ (Architect's eXecution Protocol 1) address-refresh manifest (night-learning-into-darkness-1).
+**CI/CD** (the workflows in `.github/workflows/`): network calls are the `ci.yml` and `release.yml` FreeBSD VM rustup installs (`curl <picked-url> | sh`, official rustup-init script, TLS 1.2 enforced - the URL is picked at run time by the oQs-BW1 (oxyzenQ-systems Bot Work 1) resolver from the probe-verified `repos-for-ci/rustup-mirrors.txt` catalog, never a hardcoded server) and `release.yml` `curl -X POST .../repository_dispatches` (GitHub API to same repo, authenticated, no third-party endpoint). All third-party actions are first-party GitHub Actions or widely-used community actions with pinned major versions. AUR SSH deployment uses pinned host key (`aur.yml`), StrictHostKeyChecking=yes, IdentitiesOnly=yes, SSH key cleaned up in `always()` step. Two-phase privilege separation (`maintenance.yml`): `validate` job uses read-only token; `commit` job uses write token but stages only the workspace `Cargo.lock` walk plus exactly the oQs-BW1 (oxyzenQ-systems Bot Work 1) address-refresh manifest (night-learning-into-darkness-1).
 
 **build.rs**: reads `.git/HEAD`, `.git/packed-refs`, `Cargo.toml` only to extract build metadata (git SHA, rustc version, profile). Writes only `cargo:rustc-env=...` and `cargo:rerun-if-changed=...` directives. **No network calls. No file writes outside `OUT_DIR`. No subprocess spawns.**
 
@@ -141,7 +141,7 @@ behavior only.
 
 ## 10. Recommended Ongoing Security Practices
 
-1. Run `cargo audit` (automated in `gitbot-audit.yml` on every push and PR — the earlier weekly-cron wording was retired in night-fly-1).
+1. Run `cargo audit` (automated in `audit.yml` on every push and PR — the earlier weekly-cron wording was retired in night-fly-1).
 2. Run `cargo deny check all` before each release (already in `maintenance.yml`).
 3. Pin transitive deps when upstream `notify` v7 lands (currently 3 duplicate-version warnings, all Windows-only, documented in `deny.toml:47-64`).
 4. Consider replacing `curl` subprocess in `--check-update` with `ureq` (compiled-out by default) so users don't need to trust whatever `curl` binary is on `PATH`. Defense-in-depth, not a vulnerability.
@@ -246,7 +246,7 @@ refusal could break.
 - `docs/ENDURANCE.md` — long-running stability methodology
 - `docs/TERMINAL_COMPATIBILITY.md` — terminal compatibility matrix
 - `deny.toml` — license + advisory policy
-- `.github/workflows/gitbot-audit.yml` — every push and PR: `cargo audit` + optional `cargo deny`
+- `.github/workflows/audit.yml` — every push and PR: `cargo audit` + optional `cargo deny`
 - `.github/workflows/maintenance.yml` — two-phase dep auto-update
 
 <!-- COSMOSTRIX-DISCLAIMER -->

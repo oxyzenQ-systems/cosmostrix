@@ -109,7 +109,7 @@ download/
 
 # garbage stuff in root dir
 *.txt*
-# The AXP1-ZnQ (Architect's eXecution Protocol 1) address catalog
+# The oQs-BW1 (oxyzenQ-systems Bot Work 1) address catalog
 # (night-learning-into-darkness-1): the repos-for-ci family files are
 # tracked on purpose - the tested address pool the failover resolver
 # reads and the Sunday maintenance pass rewrites. Same estate law as

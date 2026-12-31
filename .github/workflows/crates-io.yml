@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
-# Cosmic Dragon Release - crates.io publish.
+# oQs Guard - crates.io publish.
 #
 # Publishes cosmostrix to crates.io on EVERY owner-pushed release tag -
 # stable (vX.Y.Z) and pre-release (vX.Y.Z-<suffix>, the hyphen in the
@@ -26,7 +26,7 @@
 # truth; gate 9 keeps the RUST_VERSION env in sync). See
 # docs/workflow/ABOUT_CI.md (Dependency version policy).
 
-name: Cosmic Dragon Release - crates.io publish
+name: oQs Guard - crates.io publish
 
 'on':
   push:

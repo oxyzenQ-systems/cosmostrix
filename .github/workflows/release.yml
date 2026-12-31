@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-name: "Cosmic Dragon Guard - Release"
+name: "oQs Guard - Release"
 
 'on':
   push:
@@ -31,7 +31,7 @@ jobs:
   # contract: scripts/ci/wait-for-ci.sh. docs/workflow/ABOUT_CI.md
   # documents the serialized release flow.
   ci_gate:
-    name: Cosmic Dragon - CI gate (commit+tag push)
+    name: CI gate (commit+tag push)
     runs-on: ubuntu-24.04
     # Five-minute law exemption (night-T-1 follow-up, 2026-11-11):
     # this seat WAITS on the other lanes' wall clocks
@@ -94,7 +94,7 @@ jobs:
         run: ./scripts/ci/wait-for-ci.sh
 
   build_packages:
-    name: Cosmic Dragon - Build packages (${{ matrix.platform }})
+    name: Build packages (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     needs: ci_gate
     # night-depth-hardening-Z1: same runner-physics law as the ci.yml
@@ -636,7 +636,7 @@ jobs:
           if-no-files-found: error
 
   reproducible_crosscheck:
-    name: Cosmic Dragon - Reproducible crosscheck (published == rebuilt)
+    name: Reproducible crosscheck (published == rebuilt)
     runs-on: ubuntu-24.04
     needs: [build_packages]
     timeout-minutes: 20
@@ -704,7 +704,7 @@ jobs:
           fi
 
   build_android:
-    name: Cosmic Dragon - Build packages (android-aarch64-native)
+    name: Build packages (android-aarch64-native)
     runs-on: ubuntu-24.04
     needs: ci_gate
     timeout-minutes: 5
@@ -913,7 +913,7 @@ jobs:
   # ./scripts/build.sh pgo (instrument -> benchmark -> optimize).
 
   build_freebsd:
-    name: Cosmic Dragon - Build (freebsd native)
+    name: Build (freebsd native)
     runs-on: ubuntu-24.04
     needs: ci_gate
     # night-cyber-blade-6: the same 10-minute budget the ci.yml
@@ -930,21 +930,21 @@ jobs:
           fetch-depth: 0
 
       # night-learning-into-darkness-1: the rustup script address for the
-      # VM below is picked on the host runner - the AXP1-ZnQ (Architect's
+      # VM below is picked on the host runner - the oQs-BW1 (Architect's
       # eXecution Protocol 1) resolver walks the repos-for-ci rustup
       # catalog (each line IS the artifact URL) and the pick rides the
       # workspace sync into the VM; the staging path is the gitignored
       # .auto-update/ dir, so no clean-tree check ever sees it. Fails
       # loud here when nothing answers - before the VM boots, not
       # inside it. Same adoption the ci.yml freebsd lane carries.
-      - name: Resolve AXP1-ZnQ (Architect's eXecution Protocol 1) rustup address
+      - name: Resolve oQs-BW1 (oxyzenQ-systems Bot Work 1) rustup address
         run: |
           set -euo pipefail
           mkdir -p "${GITHUB_WORKSPACE}/.auto-update"
-          python3 "${GITHUB_WORKSPACE}/scripts/ci/axp1znq_resolve.py" \
+          python3 "${GITHUB_WORKSPACE}/scripts/dev/oqsbw1_resolve.py" \
             --file "${GITHUB_WORKSPACE}/repos-for-ci/rustup-mirrors.txt" \
-            --first > "${GITHUB_WORKSPACE}/.auto-update/axp1-release-rustup-url"
-          echo "AXP1-ZnQ rustup pick: $(cat "${GITHUB_WORKSPACE}/.auto-update/axp1-release-rustup-url")"
+            --first > "${GITHUB_WORKSPACE}/.auto-update/oqsbw1-release-rustup-url"
+          echo "oQs-BW1 rustup pick: $(cat "${GITHUB_WORKSPACE}/.auto-update/oqsbw1-release-rustup-url")"
 
       - name: Build on FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -958,11 +958,11 @@ jobs:
             # contract (--retry-all-errors covers the exit-22 5xx class
             # plain --retry refuses to re-attempt).
             # night-learning-into-darkness-1: the script address is not a
-            # hardcoded server anymore - the AXP1-ZnQ (Architect's
+            # hardcoded server anymore - the oQs-BW1 (Architect's
             # eXecution Protocol 1) resolver picked it on the host runner
             # from the repos-for-ci rustup catalog, and the pick rode the
             # workspace sync into this VM.
-            RUSTUP_URL="$(cat "$GITHUB_WORKSPACE/.auto-update/axp1-release-rustup-url")"
+            RUSTUP_URL="$(cat "$GITHUB_WORKSPACE/.auto-update/oqsbw1-release-rustup-url")"
             curl --proto '=https' --tlsv1.2 -sSf --retry 6 --retry-all-errors \
               --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
               "$RUSTUP_URL" | sh -s -- -y --default-toolchain ${{ env.RUST_VERSION }}
@@ -1039,7 +1039,7 @@ jobs:
   # scripts/release/sign-release-artifacts.sh - one implementation,
   # locally provable, no hand-copied gpg incantations.
   sign_artifacts:
-    name: Cosmic Dragon - Isolated signing (SIGN-CI subkey)
+    name: Isolated signing (SIGN-CI subkey)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: [build_packages, build_android, build_freebsd, reproducible_crosscheck]
@@ -1112,7 +1112,7 @@ jobs:
           retention-days: 30
 
   publish_release:
-    name: Cosmic Dragon - Publish GitHub Release
+    name: Publish GitHub Release
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: [build_packages, build_android, build_freebsd, reproducible_crosscheck, sign_artifacts]
