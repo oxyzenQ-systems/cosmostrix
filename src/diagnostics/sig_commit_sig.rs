@@ -134,7 +134,7 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (DepthS
         "unsigned" => (
             DepthStatus::Refused,
             format!(
-                "commit {commit_sha} carries NO GPG signature - the provenance \
+                "commit {commit_sha} carries NO GPG signature — the provenance \
                  chain stops at an unbound commit; bind releases to signed \
                  commits/tags"
             ),
