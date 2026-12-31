@@ -24,7 +24,7 @@
 
 use super::color_enabled_stdout;
 use crate::output::escape_ctrl::escape_ctrl;
-use crate::output::println_safe;
+use crate::output::{print_safe, println_safe};
 use std::collections::HashMap;
 
 // List printers — clean, no alias noise
@@ -216,7 +216,7 @@ pub(crate) fn print_list_colors() {
         println_safe!("Available color themes:");
     }
     println_safe!();
-    print!("{}", crate::theme::compact_list_text());
+    print_safe!("{}", crate::theme::compact_list_text());
     println_safe!();
     println_safe!("{} built-in themes.", crate::theme::theme_count());
 
@@ -287,7 +287,7 @@ pub(crate) fn print_list_scenes() {
         println_safe!("Available scenes:");
     }
     println_safe!();
-    print!("{}", crate::scene::list_scenes_text());
+    print_safe!("{}", crate::scene::list_scenes_text());
 
     // Append custom scenes from config (if any) under a separate heading.
     // NIGHT-cafe-1: the full parse (same memoized load) carries the
@@ -320,7 +320,7 @@ pub(crate) fn print_list_scenes() {
             println_safe!("Custom scenes (from config):");
         }
         println_safe!();
-        print!(
+        print_safe!(
             "{}",
             crate::scene_custom::list_custom_scenes_text(&custom_scenes, &orig_names)
         );
@@ -354,7 +354,7 @@ pub(crate) fn print_show_scene(
         // under it (owner field report 2026-11-30). One targeted pointer
         // beats a doubled generic one; the list printers below keep the
         // trailer because they have no specific pointer of their own.
-        print!("{}", crate::scene::show_scene_text(info));
+        print_safe!("{}", crate::scene::show_scene_text(info));
         return Ok(());
     }
 
@@ -365,7 +365,7 @@ pub(crate) fn print_show_scene(
     if let Some(custom) = custom_scenes.get(&normalized) {
         // NIGHT-dragon-fly-1 (F2): same as above — show_custom_scene_text
         // ends with its own "Use: cosmostrix --scene-custom <name>" pointer.
-        print!(
+        print_safe!(
             "{}",
             crate::scene_custom::show_custom_scene_text(&normalized, custom)
         );

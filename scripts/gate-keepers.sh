@@ -174,6 +174,13 @@ export PYTHONDONTWRITEBYTECODE=1
 #       five-minute floor or over the fifteen-minute micro-split
 #       ceiling outside the publish, soak and maintenance lanes, and
 #       no test lane rides a schedule.
+#  29.  Stdout print guard (night-oQs-1 —
+#       scripts/gates/check-stdout-print.sh): every stdout write rides
+#       println_safe! / print_safe!, never std's print!/println! - a
+#       raw print panics (exit 101) the moment a pipe reader exits
+#       early, because Rust ignores SIGPIPE; found live on
+#       `--list-scenes | head -n 1`. One grep pass over src/, no
+#       exemptions; the gate's fixture matrix runs in --self-test.
 # Exit codes:
 #   0 = all checks passed
 #   1 = one or more checks failed
@@ -974,6 +981,23 @@ if [ -f scripts/gates/check-timeout-caps.py ] && command -v python3 >/dev/null 2
 	fi
 else
 	skip "check-timeout-caps.py or python3 not found — skipping (tree fault: the gate script itself is missing)"
+fi
+
+# ── 29. Stdout Print Guard (night-oQs-1) ───────────────────────────────────
+# A raw print!/println! on stdout panics on EPIPE (exit 101) when a
+# pipe reader exits early; the safe macros truncate silently and keep
+# the intended exit code. The law is one grep pass; the fixture
+# matrix runs first so a gate broken into pass-everything cannot hide
+# behind its own OK.
+header "Stdout Print Guard (check-stdout-print.sh)"
+if [ -f scripts/gates/check-stdout-print.sh ]; then
+	if bash scripts/gates/check-stdout-print.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-stdout-print.sh 2>&1; then
+		PASS=$((PASS + 1))
+	else
+		fail "a raw stdout print! survives under src/ (see the rows above)"
+	fi
+else
+	skip "check-stdout-print.sh not found — skipping (tree fault: the gate script itself is missing)"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

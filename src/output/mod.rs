@@ -590,6 +590,24 @@ macro_rules! println_safe {
 }
 pub(crate) use println_safe;
 
+/// Like `print!` but never panics on a broken/closed stdout.
+///
+/// The no-newline twin of [`println_safe!`], for a fragment that
+/// already carries its own line breaks (a pre-rendered list, a
+/// report body). Same law, same remedy: the write error is discarded,
+/// so a reader that exits early truncates the output at the pipe
+/// boundary instead of turning the next write into a panic
+/// (night-oQs-1: eight raw `print!` calls survived the 2026-09-04
+/// hunt and panicked under `--list-scenes | head -n 1`).
+macro_rules! print_safe {
+    ($($arg:tt)*) => {{
+        use std::io::Write;
+        let _ = std::io::stdout().write_fmt(format_args!($($arg)*));
+        let _ = std::io::stdout().flush();
+    }};
+}
+pub(crate) use print_safe;
+
 // ── Print helpers (stderr) ───────────────────────────────────────────────────
 
 /// Print a labeled error to stderr: "error: <msg>" in red.

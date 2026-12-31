@@ -70,6 +70,8 @@
 #                       floor or over the fifteen-minute ceiling outside
 #                       the exempt lanes, no schedule on a test lane
 #                       (check-timeout-caps.py)
+#                       + stdout print guard: no raw print!/println!
+#                       on stdout under src/ (check-stdout-print.sh)
 #
 # Every tool listed above is installed below - a check that silently skips
 # because its tool is missing is a check that does not exist (incident:

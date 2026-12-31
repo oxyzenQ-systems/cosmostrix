@@ -79,7 +79,7 @@ use crate::configfile;
 use crate::doctor;
 use crate::help_detail;
 use crate::info;
-use crate::output::println_safe;
+use crate::output::{print_safe, println_safe};
 use crate::platform::root_guard;
 use crate::platform::update;
 use crate::safepath::validate_config_path;
@@ -309,7 +309,7 @@ pub(crate) fn handle_pre_config_returns(args: &mut Args) -> Option<std::io::Resu
                         ));
                     }
                 }
-                print!("{}", configfile::dump_config_with_header());
+                print_safe!("{}", configfile::dump_config_with_header());
                 return Some(Ok(()));
             }
             // Path argument given: validate whitelist + .toml extension.

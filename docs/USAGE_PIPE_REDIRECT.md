@@ -60,7 +60,12 @@ issued during terminal setup and the intro sequence (before the loop
 starts) propagate their error directly, which is why a reader that
 dies within the first moments produces the branded
 `error: Broken pipe (os error 32)` exit instead of the recovery
-notice. Both layers are panic-free.
+notice. Both layers are panic-free. The non-interactive surfaces
+(`--list-*`, `--show-*`, `--dump-config`, `--help`, the reports) never
+enter the frame loop: they ride the pipe-safe stdout law instead
+([docs/RULES.md](RULES.md), "Pipe-safe stdout"), so a reader that
+exits early truncates them silently at the pipe boundary with the
+intended exit code.
 
 ### P5: proactive stdout-health probe (`probe_stdout_health`)
 

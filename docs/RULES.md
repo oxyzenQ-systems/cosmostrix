@@ -56,6 +56,14 @@ Every workflow job declares `timeout-minutes` — an uncapped job is a lane that
 - clippy lints are the same law on their own lane: every clippy invocation carries `-- -D warnings` (`build.sh` and CI agree).
 - A dependency crate that starts warning at a future toolchain bump fails the build loudly — that is the law working, not a regression: pin the crate or fix forward, never build on a warning.
 
+## Pipe-safe stdout
+
+Every byte the binary writes to stdout rides `println_safe!` (a line) or `print_safe!` (a bare fragment) from `src/output/mod.rs` — never std's `print!` / `println!`. Rust ignores SIGPIPE by design, so a reader that exits early (`--list-scenes | head -n 1`) turns the next stdout write into EPIPE; std's macro panics on a failed write (exit 101), the safe macros discard the error and the process keeps its intended exit code. `build.rs` is the one exemption: its `println!` calls are cargo directives, the build-script protocol itself.
+
+### Enforcement
+
+`scripts/gates/check-stdout-print.sh` (`scripts/gate-keepers.sh` section 29) fails on any raw stdout `print!` / `println!` under `src/`, with no exemptions; its fixture matrix runs first (`--self-test`).
+
 ## Validation
 
 Behavior-preserving refactors must pass the full validation suite:

@@ -14,12 +14,13 @@
 //! layout from here.
 
 use super::help_text::HELP_TEXT;
+use crate::output::print_safe;
 
 pub(crate) fn print_help() {
     if crate::config::color_enabled_stdout() {
-        print!("{}", crate::config::colorize_help(&HELP_TEXT));
+        print_safe!("{}", crate::config::colorize_help(&HELP_TEXT));
     } else {
-        print!("{}", HELP_TEXT.as_str());
+        print_safe!("{}", HELP_TEXT.as_str());
     }
 }
 
