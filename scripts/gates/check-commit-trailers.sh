@@ -38,6 +38,9 @@
 #     an owner name (the oQs- agent family, the owner's handles), so
 #     an owner token is anchored at the head of the value and never
 #     shields a vendor name: "Z CLI <noreply@z.ai> (oxyzenQ)" fails.
+#     Runs of blanks inside the value collapse to one space before the
+#     name match: git's parser keeps the value verbatim, so a widened
+#     separator ("Z  CLI", "Z<TAB>CLI") is the same vendor name.
 #
 # Seats (one implementation, every place a commit could slip through):
 #   - commit time: .githooks/commit-msg (core.hooksPath=.githooks,
@@ -82,6 +85,7 @@ VENDOR_DOMAINS=(
 VENDOR_NAMES=(
 	'Z[ ._-]?CLI'
 	'Z[.]?ai[ ._-]?CLI'
+	'Z[ ._-]?Code'
 	'Copilot'
 	'GitHub Copilot'
 	'Gemini'
@@ -132,9 +136,11 @@ is_vendor_domain() {
 }
 
 is_vendor_name() {
-	local fragment
+	local fragment norm
+
+	norm="$(printf '%s' "$1" | tr -s '[:blank:]' ' ')"
 	for fragment in "${VENDOR_NAMES[@]}"; do
-		if grep -qiE "^${fragment}([^A-Za-z0-9]|$)" <<<"$1"; then
+		if grep -qiE "^${fragment}([^A-Za-z0-9]|$)" <<<"$norm"; then
 			matched="${fragment//\\/}"
 			return 0
 		fi
@@ -331,6 +337,15 @@ The first draft came out of Z CLI and was reworked by hand;
 no vendor identity rides the trailer block.
 
 ${owner_sob}"
+
+	add "widened separator and the sibling product name" 1 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Z  CLI <198982749+u@users.noreply.github.com>
+Co-Authored-By: Z$(printf '\t')CLI <198982749+u@users.noreply.github.com>
+Co-Authored-By: ZCode <198982749+u@users.noreply.github.com>
+Co-Authored-By: GitHub  Copilot <198982749+Copilot@users.noreply.github.com>"
 
 	add "human co-author" 0 \
 		"Internal research: night-x. do the thing
