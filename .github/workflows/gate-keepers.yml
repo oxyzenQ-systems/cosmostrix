@@ -66,6 +66,10 @@
 #                       every commit of this run's range
 #                       (scripts/gates/check-commit-trailers.sh,
 #                       night-cybermaster-1)
+#  28.  CI runtime caps - every job capped, no cap under the five-minute
+#                       floor or over the fifteen-minute ceiling outside
+#                       the exempt lanes, no schedule on a test lane
+#                       (check-timeout-caps.py)
 #
 # Every tool listed above is installed below - a check that silently skips
 # because its tool is missing is a check that does not exist (incident:

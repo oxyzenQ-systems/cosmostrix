@@ -167,6 +167,13 @@ export PYTHONDONTWRITEBYTECODE=1
 #       TRAILER_GATE_RANGE — the wholesale arm behind the
 #       .githooks/commit-msg shim, the one that still sees a commit
 #       made with --no-verify or on an unwired clone.
+#  28.  CI runtime caps (night-cybermaster-1 —
+#       scripts/gates/check-timeout-caps.py): the ten-minute CI law
+#       of docs/workflow/ABOUT_CI.md, machine-enforced — every job
+#       declares a timeout-minutes cap, no cap sits under the
+#       five-minute floor or over the fifteen-minute micro-split
+#       ceiling outside the publish, soak and maintenance lanes, and
+#       no test lane rides a schedule.
 # Exit codes:
 #   0 = all checks passed
 #   1 = one or more checks failed
@@ -951,6 +958,22 @@ if [ -f scripts/gates/check-commit-trailers.sh ]; then
 	fi
 else
 	skip "check-commit-trailers.sh not found — skipping"
+fi
+
+# ── 28. CI Runtime Caps (night-cybermaster-1) ─────────────────────────────
+# The ten-minute CI law of docs/workflow/ABOUT_CI.md as a gate: an
+# uncapped job hangs to the platform default, a cap past the
+# micro-split ceiling is the hang shape the owner outlawed, and a
+# scheduled test lane is a lane that does not fire on the commit.
+header "CI Runtime Caps (check-timeout-caps.py)"
+if [ -f scripts/gates/check-timeout-caps.py ] && command -v python3 >/dev/null 2>&1; then
+	if python3 scripts/gates/check-timeout-caps.py 2>&1; then
+		PASS=$((PASS + 1))
+	else
+		fail "a workflow job breaks the CI runtime law (see the rows above)"
+	fi
+else
+	skip "check-timeout-caps.py or python3 not found — skipping (tree fault: the gate script itself is missing)"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

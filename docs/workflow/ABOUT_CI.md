@@ -69,7 +69,13 @@ as the model-checking jobs, never above it: its runtime IS the local
 contract the required check names, so splitting it would break the
 single context the estate's branch rulesets key on — if it ever
 exceeds 15 minutes, the fix is caching or splitting the local
-contract itself, exactly what the law prescribes.
+contract itself, exactly what the law prescribes. The cap and
+schedule halves of the law are machine-enforced since
+night-cybermaster-1: `scripts/gates/check-timeout-caps.py`
+(gate-keepers section 28) fails the push on a job without a cap, on
+a cap under five minutes or over the fifteen-minute micro-split
+ceiling outside the publish, soak and maintenance lanes, and on a
+schedule anywhere but the maintenance-class lanes.
 
 ## Unfiltered triggers (what fires a CI run)
 
