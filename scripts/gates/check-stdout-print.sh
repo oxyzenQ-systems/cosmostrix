@@ -161,13 +161,13 @@ case "${1:-}" in
 	;;
 *)
 	mapfile -t files < <(find src -name '*.rs' -type f | sort)
-rows="$(scan_paths "${files[@]}")"
-total="$(printf '%s' "$rows" | count_rows)"
-if [ "$total" -gt 0 ]; then
-	printf '%s\n' "$rows" | print_with_remedy
-	echo "FAIL: ${total} raw stdout print! call(s) under src/ - every stdout write rides println_safe! / print_safe! (night-oQs-1)"
-	exit 1
-fi
-echo "OK: no raw stdout print! under src/ - every stdout write rides the safe print macros"
-;;
+	rows="$(scan_paths "${files[@]}")"
+	total="$(printf '%s' "$rows" | count_rows)"
+	if [ "$total" -gt 0 ]; then
+		printf '%s\n' "$rows" | print_with_remedy
+		echo "FAIL: ${total} raw stdout print! call(s) under src/ - every stdout write rides println_safe! / print_safe! (night-oQs-1)"
+		exit 1
+	fi
+	echo "OK: no raw stdout print! under src/ - every stdout write rides the safe print macros"
+	;;
 esac
