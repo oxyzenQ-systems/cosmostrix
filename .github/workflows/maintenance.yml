@@ -675,17 +675,29 @@ jobs:
           fi
 
           # The one weekly commit carries both halves by the owner's
-          # contract; the subject names which half moved, the body
-          # carries the refresher's per-family summaries when the
-          # catalog moved.
-          message="chore(deps): maintenance deps weekly"
+          # contract, in the house style the zenictra dependency lane
+          # set: a descriptive subject, a body that says what the lane
+          # proved and what the pull request decides, and the oQs-BW1
+          # sign-off. Authored as the owner, committed by the bot. The
+          # subject names which half moved; the refresher's per-family
+          # summaries join the body when the catalog moved.
+          subject="chore(deps): the weekly lock refresh"
           if [[ -s "${MANIFEST}" ]] && ! git diff --cached --name-only | grep -qE '(^|/)Cargo\.lock$'; then
-            message="chore(addresses): maintenance address refresh"
+            subject="chore(addresses): the weekly address refresh"
           fi
+          body="update-all-workspaces.sh refreshed every tracked Cargo.lock and the validate job" \
+            " proved each one before it was staged; the oQs-BW1 refresher re-probed the" \
+            " repos-for-ci address catalog when it moved. The pull_request triggers give every" \
+            " oQs Guard lane the full verdict; the required check green merges this lane" \
+            " automatically, red closes it with one decision left to the owner."
           if [[ -s "${NOTE}" ]]; then
-            message="${message}"$'\n\n'"$(cat "${NOTE}")"
+            body+=$'\n\n'"$(cat "${NOTE}")"
           fi
-          git commit -m "${message}"
+          git commit \
+            --author="oxyzenQ <130107241+oxyzenQ@users.noreply.github.com>" \
+            -m "${subject}" \
+            -m "${body}" \
+            -m "Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
 
       - name: Write the lane pull request body
         shell: bash
@@ -721,7 +733,7 @@ jobs:
           ./scripts/ci/ship-dependency-lane.sh \
             --head "chore/deps-$(date -u +%Y-%m-%d)" \
             --base "${DEFAULT_BRANCH}" \
-            --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
+            --title "chore(deps): the weekly lock refresh ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"
 
 concurrency:

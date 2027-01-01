@@ -125,6 +125,25 @@ at seven window sizes (80x24, 120x30, 240x32, 100x56, 480x60, 40x12,
 the reference grid lit with the exact brand color, no block outside
 the grid, 97 to 109 distinct shades across the fade.
 
+### ci: night-engrave-1 - the dependency lane commits in the house style: the weekly lock refresh (2027-01-01)
+
+The maintenance workflow's weekly bot commit follows the zenictra
+dependency lane's shape: the subject `chore(deps): the weekly lock
+refresh` (or `chore(addresses): the weekly address refresh` when only
+the address catalog moved), a body that states what the lane proved
+(every tracked Cargo.lock refreshed and validated before staging, the
+repos-for-ci catalog re-probed when it moved) and what the pull
+request decides (the pull_request triggers give every oQs Guard lane
+the verdict; a green required check merges automatically, a red one
+closes the lane with one decision left to the owner), and the trailer
+`Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>`.
+The commit is authored as oxyzenQ and committed by github-actions[bot];
+the refresher's per-family summaries still join the body when the
+catalog moved, and the pull request title carries the same subject. A
+throwaway-clone probe replayed the exact commit command: author and
+committer as above, the three-paragraph message, no vendor attribution
+line, and the commit-msg hook plus the trailer range scan accept it.
+
 ### fix: night-oQs-1 - baseline save keeps its missing-directory contract on every platform (2027-01-01)
 
 The atomic writer behind --save-baseline also creates a missing parent
