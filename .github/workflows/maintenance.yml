@@ -609,6 +609,7 @@ jobs:
       # unchanged from the retired commit phase; only the landing
       # moved - the direct push became the ship script's pull request.
       - name: Commit the validated dependency and address lane
+        id: lane-commit
         shell: bash
         run: |
           set -euo pipefail
@@ -685,6 +686,11 @@ jobs:
           if [[ -s "${MANIFEST}" ]] && ! git diff --cached --name-only | grep -qE '(^|/)Cargo\.lock$'; then
             subject="chore(addresses): the weekly address refresh"
           fi
+          # The pull request title names the same lane as the commit it
+          # carries: the ship step reads this output, so an
+          # addresses-only week never opens a pull request titled as a
+          # lock refresh.
+          echo "subject=${subject}" >> "${GITHUB_OUTPUT}"
           # The body is appended piece by piece: a bare assignment
           # followed by more quoted words on continuation lines is not
           # a concatenation in bash (the second word becomes a command
@@ -738,7 +744,7 @@ jobs:
           ./scripts/ci/ship-dependency-lane.sh \
             --head "chore/deps-$(date -u +%Y-%m-%d)" \
             --base "${DEFAULT_BRANCH}" \
-            --title "chore(deps): the weekly lock refresh ($(date -u +%Y-%m-%d))" \
+            --title "${{ steps.lane-commit.outputs.subject || 'chore(deps): the weekly lock refresh' }} ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"
 
 concurrency:
