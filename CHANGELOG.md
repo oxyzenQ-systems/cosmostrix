@@ -92,6 +92,25 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - update checker bounds the fetch and ignores fetcher rc files (2027-01-01)
+
+The release check spawned curl or wget through Command::output, which
+buffers everything the child prints and waits however long the child
+runs, and both tools read their startup rc files. curl now starts with
+--disable (the only argument position curl honors for it) and wget
+runs with WGETRC on an empty owner-only file created for the run, so a
+hostile ~/.curlrc or ~/.wgetrc cannot add a URL, an output file or
+switch TLS verification off (GNU wget refuses /dev/null and a missing
+path as WGETRC; both were verified live on wget 1.25). The parent keeps
+at most 1 MiB of the response and kills the child at 20 s whatever it
+is doing, which also closes the documented wget retry gap. The latest
+tag shown on the report is reduced to its numeric core plus a
+pre-release suffix made of version characters, so the network-supplied
+string that reaches the terminal always has a version shape. Tests run
+the bounded runner against real children (plain, oversized, timed out,
+missing tool, non-zero exit, environment) and pin the tag shaping; a
+local echo server confirmed the rc-file isolation for both tools.
+
 ### security: night-oQs-1 - report renderer escapes control bytes in every field value (2027-01-01)
 
 --doctor prints environment variables and the --config path through
