@@ -1,20 +1,73 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! oQs intro style tests (wordmark, centering, brightness curve,
-//! colors). Included from `oqs.rs` via `#[path = "oqs_tests.rs"]`.
+//! oQs intro style tests (font, adaptive size tiers, centering,
+//! brightness curve, colors). Included from `oqs.rs` via
+//! `#[path = "oqs_tests.rs"]`.
 
 use super::*;
 use crossterm::style::Color;
 
+/// Lit font pixels of a glyph.
+fn ink(bitmap: &Bitmap) -> usize {
+    bitmap
+        .iter()
+        .map(|row| row.bytes().filter(|b| *b == b'#').count())
+        .sum()
+}
+
+fn rgb_of(cell: &Cell) -> (u8, u8, u8) {
+    match cell.fg {
+        Some(Color::Rgb { r, g, b }) => (r, g, b),
+        other => panic!("expected an RGB color, got {other:?}"),
+    }
+}
+
+/// Width and height of a layout's shape in cells.
+fn extent(lay: &Layout) -> (u16, u16) {
+    if lay.scale == 0 {
+        (lay.text.chars().count() as u16, 1)
+    } else {
+        measure(lay.text, lay.scale)
+    }
+}
+
+/// Count the lit block cells by color and check that every one sits
+/// inside the layout box.
+fn census(frame: &Frame, lay: &Layout) -> (usize, usize) {
+    let (mut purple, mut white) = (0, 0);
+    let (width, height) = extent(lay);
+    for y in 0..frame.height {
+        for x in 0..frame.width {
+            let Some(cell) = frame.get(x, y) else {
+                continue;
+            };
+            if cell.ch != BLOCK {
+                continue;
+            }
+            assert!(
+                x >= lay.x && x < lay.x + width && y >= lay.y && y < lay.y + height,
+                "block outside the layout box at ({x}, {y})"
+            );
+            if rgb_of(cell) == LOGO_COLOR_RGB {
+                purple += 1;
+            } else {
+                assert_eq!(rgb_of(cell), WHITE_RGB, "non-accent block at ({x}, {y})");
+                white += 1;
+            }
+        }
+    }
+    (purple, white)
+}
+
 #[test]
 fn wordmark_is_ascii_with_one_capital_q() {
-    assert!(WORDMARK.is_ascii(), "every glyph must be one cell wide");
+    assert!(WORDMARK.is_ascii(), "every glyph is a font glyph");
     assert!(COMPACT_MARK.is_ascii());
     assert_eq!(WORDMARK, "oxyzenQ-systems");
     assert_eq!(WORDMARK.chars().count(), 15);
     assert_eq!(WORDMARK.matches('Q').count(), 1);
-    // The accent follows the glyph: o-x-y-z-e-n-Q puts the Q at column 6.
+    // The accent follows the glyph: o-x-y-z-e-n-Q puts the Q at index 6.
     assert_eq!(WORDMARK_ACCENT, 6);
     assert_eq!(COMPACT_ACCENT, 1);
 }
@@ -26,29 +79,121 @@ fn accent_is_the_brand_purple() {
 }
 
 #[test]
-fn layout_is_centered_on_every_terminal_size() {
-    for w in 10..=300u16 {
-        for h in 5..=100u16 {
+fn glyphs_are_well_formed() {
+    for ch in WORDMARK.chars().chain(COMPACT_MARK.chars()) {
+        let (bitmap, width) = glyph(ch).unwrap_or_else(|| panic!("no glyph for {ch}"));
+        assert_eq!(bitmap.len(), GLYPH_ROWS as usize, "{ch}: twelve rows");
+        for row in bitmap {
+            assert_eq!(
+                row.len(),
+                width as usize,
+                "{ch}: every row as wide as the glyph"
+            );
+            assert!(
+                row.bytes().all(|b| b == b'#' || b == b'.'),
+                "{ch}: only ink and empty"
+            );
+        }
+        assert!(ink(bitmap) > 0, "{ch}: some ink");
+    }
+    assert!(
+        glyph('a').is_none(),
+        "the font carries the wordmark glyphs only"
+    );
+}
+
+#[test]
+fn glyphs_share_one_baseline_and_x_height() {
+    // Lowercase letters without a descender sit on rows 3..=9: ink
+    // there, none above row 3 and none below the baseline.
+    for ch in "oxzensm".chars() {
+        let (bitmap, _) = glyph(ch).unwrap();
+        for (row, line) in bitmap.iter().enumerate() {
+            let lit = line.contains('#');
+            assert_eq!(lit, (3..=9).contains(&row), "{ch}: row {row}");
+        }
+    }
+    // t rises one row higher; y descends two rows; Q is a capital.
+    assert!(G_T[2].contains('#') && !G_T[1].contains('#'));
+    assert!(G_Y[11].contains('#') && !G_Y[2].contains('#'));
+    assert!(G_Q[0].contains('#') && G_Q[11].chars().all(|c| c == '.'));
+    // The hyphen sits in the middle of the x-height.
+    assert!(G_HYPHEN[6].contains('#') && !G_HYPHEN[5].contains('#'));
+}
+
+#[test]
+fn measure_matches_the_hand_arithmetic() {
+    // Twelve seven-wide glyphs, a three-wide hyphen, a five-wide t and
+    // a ten-wide m, plus fourteen one-column gaps: 116 font pixels.
+    assert_eq!(measure(WORDMARK, 1), (116, 12));
+    assert_eq!(measure(COMPACT_MARK, 1), (23, 12));
+    assert_eq!(measure(WORDMARK, 2), (232, 24));
+    assert_eq!(measure(WORDMARK, 4), (464, 48));
+    assert_eq!(measure(COMPACT_MARK, 4), (92, 48));
+}
+
+#[test]
+fn size_tiers_follow_the_terminal() {
+    // 80x24: the wordmark needs 120 columns at 12 rows, so the compact
+    // mark plays at 12 rows, centered.
+    let lay = layout(80, 24);
+    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 1));
+    assert_eq!((lay.x, lay.y), (28, 6));
+    // 120x30: the wordmark at 12 rows fits exactly with its margin.
+    let lay = layout(120, 30);
+    assert_eq!((lay.text, lay.scale), (WORDMARK, 1));
+    assert_eq!((lay.x, lay.y, extent(&lay)), (2, 9, (116, 12)));
+    // 240x32: 24-row letters.
+    let lay = layout(240, 32);
+    assert_eq!((lay.text, lay.scale), (WORDMARK, 2));
+    assert_eq!((lay.x, lay.y, extent(&lay)), (4, 4, (232, 24)));
+    // 480x60: 48-row letters.
+    let lay = layout(480, 60);
+    assert_eq!((lay.text, lay.scale), (WORDMARK, 4));
+    assert_eq!((lay.x, lay.y, extent(&lay)), (8, 6, (464, 48)));
+    // 40x12: too short for twelve rows plus the margin; the plain
+    // one-line wordmark plays.
+    let lay = layout(40, 12);
+    assert_eq!((lay.text, lay.scale, extent(&lay).1), (WORDMARK, 0, 1));
+    // 10x5: the plain one-line compact mark.
+    let lay = layout(10, 5);
+    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 0));
+    assert_eq!((lay.x, lay.y), (3, 2));
+}
+
+#[test]
+fn every_terminal_size_gets_the_largest_fitting_shape() {
+    for w in 10..=520u16 {
+        for h in 5..=64u16 {
             let lay = layout(w, h);
-            let len = lay.text.chars().count() as u16;
-            assert_eq!(lay.y, h / 2, "row on {w}x{h}");
-            assert!(lay.x + len <= w, "text must fit on {w}x{h}");
-            let right = w - lay.x - len;
+            let (width, height) = extent(&lay);
+            assert!(
+                lay.x + width <= w && lay.y + height <= h,
+                "shape must fit on {w}x{h}: {lay:?}",
+            );
+            let right = w - lay.x - width;
             assert!(
                 lay.x.abs_diff(right) <= 1,
                 "margins must balance on {w}x{h}"
             );
-            let expected = if w >= 19 { WORDMARK } else { COMPACT_MARK };
-            assert_eq!(lay.text, expected, "text choice on {w}x{h}");
+            // Largest tier: no larger scale fits the chosen text.
+            for &scale in &SCALES {
+                if scale > lay.scale {
+                    assert!(
+                        !fits(lay.text, scale, w, h),
+                        "{w}x{h}: scale {scale} would fit"
+                    );
+                }
+            }
+            // The wordmark is left out only when it fits at no tier.
+            if lay.text == COMPACT_MARK {
+                for &scale in &SCALES {
+                    assert!(!fits(WORDMARK, scale, w, h), "{w}x{h}: the wordmark fits");
+                }
+            }
         }
     }
-    // Spot checks: 80 columns puts a 16-cell wordmark at column 32.
-    let lay = layout(80, 24);
-    assert_eq!((lay.x, lay.y), (32, 12));
-    // The smallest playable terminal shows the compact mark, centered.
-    let tiny = layout(10, 5);
-    assert_eq!((tiny.text, tiny.x, tiny.y), (COMPACT_MARK, 3, 2));
-    // Zero-size input is total: no panic, text clipped by the painter.
+    // Zero-size input is total: no panic.
     let zero = layout(0, 0);
     assert_eq!((zero.x, zero.y), (0, 0));
 }
@@ -91,12 +236,55 @@ fn brightness_curve_is_symmetric_bounded_and_monotonic() {
 }
 
 #[test]
-fn paint_colors_the_capital_q_purple_and_the_rest_white() {
+fn paint_fills_each_font_pixel_with_the_accent_on_q() {
+    let total: usize = WORDMARK.chars().map(|ch| ink(glyph(ch).unwrap().0)).sum();
+    let q_ink = ink(&G_Q);
+
+    // 120x30: the wordmark at one cell per font pixel.
+    let (w, h) = (120, 30);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!(lay.scale, 1);
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    assert_eq!(census(&frame, &lay), (q_ink, total - q_ink));
+
+    // 240x32: two cells per font pixel.
+    let (w, h) = (240, 32);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!(lay.scale, 2);
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    assert_eq!(census(&frame, &lay), (q_ink * 4, (total - q_ink) * 4));
+
+    // 480x60: four cells per font pixel.
+    let (w, h) = (480, 60);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!(lay.scale, 4);
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    assert_eq!(census(&frame, &lay), (q_ink * 16, (total - q_ink) * 16));
+
+    // 80x24: the compact mark at one cell per font pixel.
     let (w, h) = (80, 24);
     let mut frame = Frame::new(w, h, None);
-    paint_wordmark(&mut frame, w, h, 1.0, None, (0, 0, 0));
     let lay = layout(w, h);
-    for (i, ch) in lay.text.chars().enumerate() {
+    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 1));
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    let compact_total: usize = COMPACT_MARK
+        .chars()
+        .map(|ch| ink(glyph(ch).unwrap().0))
+        .sum();
+    assert_eq!(census(&frame, &lay), (q_ink, compact_total - q_ink));
+}
+
+#[test]
+fn plain_line_paint_colors_the_q_purple_and_the_rest_white() {
+    let (w, h) = (40, 12);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!(lay.scale, 0);
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    for (i, ch) in WORDMARK.chars().enumerate() {
         let cell = frame.get(lay.x + i as u16, lay.y).expect("wordmark cell");
         assert_eq!(cell.ch, ch);
         let expected = if i == lay.accent {
@@ -104,56 +292,53 @@ fn paint_colors_the_capital_q_purple_and_the_rest_white() {
         } else {
             WHITE_RGB
         };
-        assert_eq!(
-            cell.fg,
-            Some(Color::Rgb {
-                r: expected.0,
-                g: expected.1,
-                b: expected.2
-            }),
-            "glyph {ch} at column {i}"
-        );
+        assert_eq!(rgb_of(cell), expected, "glyph {ch} at column {i}");
         assert!(!cell.bold);
     }
-    assert_eq!(
-        frame.get(lay.x + lay.accent as u16, lay.y).map(|c| c.ch),
-        Some('Q')
-    );
-    // Cells off the wordmark row stay blank.
+    // Cells off the text row stay blank.
     assert_eq!(frame.get(lay.x, 0).map(|c| c.ch), Some(' '));
-    assert_eq!(frame.get(lay.x, h - 1).map(|c| c.ch), Some(' '));
 }
 
 #[test]
 fn paint_at_zero_brightness_writes_nothing() {
-    let (w, h) = (80, 24);
+    let (w, h) = (120, 30);
     let mut frame = Frame::new(w, h, None);
-    paint_wordmark(&mut frame, w, h, 0.0, None, (0, 0, 0));
     let lay = layout(w, h);
-    assert_eq!(frame.get(lay.x, lay.y).map(|c| c.ch), Some(' '));
+    paint_shape(&mut frame, w, h, &lay, 0.0, None, (0, 0, 0));
+    assert_eq!(census(&frame, &lay), (0, 0));
 }
 
 #[test]
 fn mid_fade_lands_between_background_and_target() {
-    let (w, h) = (80, 24);
+    let (w, h) = (120, 30);
     let mut frame = Frame::new(w, h, None);
-    paint_wordmark(&mut frame, w, h, 0.5, None, (0, 0, 0));
     let lay = layout(w, h);
-    for i in [0usize, lay.accent] {
-        let Some(Color::Rgb { r, g, b }) = frame.get(lay.x + i as u16, lay.y).unwrap().fg else {
-            panic!("mid-fade glyph must carry an RGB color");
-        };
-        assert!(
-            r > 0 && r < 255 && g > 0 && g < 255 && b > 0 && b < 255,
-            "glyph {i}: {r},{g},{b}"
-        );
+    paint_shape(&mut frame, w, h, &lay, 0.5, None, (0, 0, 0));
+    let mut seen = 0;
+    let (width, height) = extent(&lay);
+    for y in lay.y..lay.y + height {
+        for x in lay.x..lay.x + width {
+            let Some(cell) = frame.get(x, y) else {
+                continue;
+            };
+            if cell.ch != BLOCK {
+                continue;
+            }
+            seen += 1;
+            let (r, g, b) = rgb_of(cell);
+            assert!(
+                r > 0 && r < 255 && g > 0 && g < 255 && b > 0 && b < 255,
+                "({x}, {y})"
+            );
+        }
     }
+    assert!(seen > 100, "the mid-fade frame must be lit");
 }
 
 #[test]
 fn paint_clips_safely_on_a_zero_size_terminal() {
     // The dispatcher never passes a zero size; the painter stays total.
     let mut frame = Frame::new(1, 1, None);
-    paint_wordmark(&mut frame, 0, 0, 1.0, None, (0, 0, 0));
+    paint_shape(&mut frame, 0, 0, &layout(0, 0), 1.0, None, (0, 0, 0));
     assert_eq!(frame.get(0, 0).map(|c| c.ch), Some(' '));
 }

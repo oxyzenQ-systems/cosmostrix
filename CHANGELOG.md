@@ -92,6 +92,39 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### change: night-engrave-1 - the intro value is spelled oQs; the ident scales 12, 24 or 48 rows with the terminal (2027-01-01)
+
+The intro selector value is `oQs` (capital Q), not the all-lowercase
+`oqs` the first cut shipped with: `--intro oQs` on the command line and
+`intro = "oQs"` in config.toml. The command line is exact-match as
+before (`--intro oqs` is rejected with the possible values listed); the
+config validator keeps its case-insensitive match, so an existing
+lowercase config value still loads.
+
+The ident is adaptive. The wordmark is drawn in a twelve-row pixel
+font (one block cell per font pixel) at one of three scales, so the
+letter height follows the terminal: 48 rows where the wordmark fits
+with its two-cell margin, 24 rows from 240 columns, 12 rows from 120
+columns. A narrower terminal plays the compact mark `oQs` at the
+largest of the same three sizes that fits (80x24 shows it at 12 rows).
+A terminal under sixteen rows cannot hold the smallest tier, so the
+plain one-line wordmark plays there, and the one-line compact mark
+under nineteen columns; the name is never clipped. The capital Q keeps
+the brand purple #a855f7 at every size, every other block is white,
+the fade is unchanged (about 3.5 seconds) and the frame stays a pure
+function of size and time.
+
+Proof: the unit suite pins the font (twelve rows, equal row widths, a
+shared baseline), the hand arithmetic of the measure (116 font pixels
+for the wordmark, 23 for the compact mark), the tier chosen for
+reference sizes, and for every terminal from 10x5 to 520x64 that the
+shape fits with balanced margins, is the largest tier that fits, and
+never drops the wordmark while it fits. A run under a pseudo-terminal
+at seven window sizes (80x24, 120x30, 240x32, 100x56, 480x60, 40x12,
+10x5) replayed the emitted escape stream cell by cell: every block of
+the reference grid lit with the exact brand color, no block outside
+the grid, 97 to 109 distinct shades across the fade.
+
 ### fix: night-oQs-1 - baseline save keeps its missing-directory contract on every platform (2027-01-01)
 
 The atomic writer behind --save-baseline also creates a missing parent

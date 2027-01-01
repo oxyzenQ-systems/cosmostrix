@@ -245,9 +245,12 @@ Common options:
                 that spiral outward. The particles slow and morph
                 into Matrix rain.
         oQs     oQs ident (~3.5s). The oxyzenQ-systems wordmark fades
-                in at the center of the terminal (any size), holds,
-                and fades out. The capital Q carries the brand purple,
-                the rest is white.
+                in at the center of the terminal, holds, and fades
+                out. The capital Q carries the brand purple, the rest
+                is white. The wordmark follows the terminal size:
+                48-row letters on large, 24 on medium, 12 on small
+                terminals; below 120 columns the compact mark \"oQs\"
+                plays instead, at the same sizes.
         none    Skip the intro entirely.
       Press q (or Q) to skip the intro mid-animation. No other key
       skips — stray keypresses can't cut the cinematic short. Auto-
