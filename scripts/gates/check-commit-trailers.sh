@@ -170,6 +170,15 @@ test_trailer() {
 	[ -n "${seen["${key}|${value}"]:-}" ] && return 0
 	seen["${key}|${value}"]=1
 
+	# night-oQs-1: an attribution value is ASCII printable text. A
+	# zero-width or non-ASCII separator (Z<U+200B>CLI) must not slip
+	# past the name rules below; prose lines are not attribution values
+	# and may carry any UTF-8.
+	if [ -z "${domain_only}" ] && LC_ALL=C grep -q '[^ -~]' <<<"$value"; then
+		printf '    %s: %s  <- non-ASCII or control character in attribution\n' "$key" "$value"
+		return 1
+	fi
+
 	if is_vendor_domain "$value"; then
 		rule="vendor domain (${matched})"
 	elif [ -z "$domain_only" ] && is_vendor_name "$value" && ! leads_with_owner_name "$value"; then
@@ -368,6 +377,12 @@ Co-Authored-By: Mallory <x@z.ai.evil.example>"
 
 Co-authored-by: OpenAI Codex <codex@openai.com>
 ${owner_sob}"
+
+	add "zero-width separator in a vendor name" 1 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Z$(printf '\u200b')CLI <198982749+u@users.noreply.github.com>"
 
 	add "vendor riding the sign-off slot" 1 \
 		"Internal research: night-x. do the thing

@@ -92,6 +92,17 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - commit trailer gate rejects non-ASCII attribution values; new branches are scanned whole (2027-01-01)
+
+The vendor-name rule accepts space, dot, underscore and hyphen as the
+separator inside a name such as "Z CLI", so a zero-width or non-ASCII
+separator could slip a vendor name past it; an attribution value that
+carries any byte outside printable ASCII is now rejected outright
+(fixture added, matrix 27/27). A push that creates a new branch made
+the gate-keepers trailer scan look at the tip alone, because the push
+range was empty; it now scans the branch's own commits, everything
+after its merge base with the default branch.
+
 ### stability: night-oQs-1 - intro drain bounded, reclaim repaint forced, idle path honours an armed re-emit (2027-01-01)
 
 The intro's event drain had no time budget and kept looping on a read

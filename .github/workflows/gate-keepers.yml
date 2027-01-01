@@ -177,7 +177,16 @@ jobs:
           if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
             echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
           else
-            echo "range=" >> "${GITHUB_OUTPUT}"
+            # night-oQs-1: a new branch (before is all zeroes) used to
+            # scan the tip alone. Scan the branch's own commits instead:
+            # everything after its merge base with the default branch.
+            default_ref="origin/${GITHUB_EVENT_REPOSITORY_DEFAULT_BRANCH:-main}"
+            base="$(git merge-base "${after}" "${default_ref}" 2>/dev/null || true)"
+            if [ -n "${base}" ]; then
+              echo "range=${base}..${after}" >> "${GITHUB_OUTPUT}"
+            else
+              echo "range=${after}" >> "${GITHUB_OUTPUT}"
+            fi
           fi
 
       - name: Run gate-keepers.sh
