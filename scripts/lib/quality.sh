@@ -152,7 +152,7 @@ run_cross_platform_check() {
 	for t in "${CROSS_CHECK_TARGETS[@]}"; do
 		if ! rustup target list --installed 2>/dev/null | grep -qx "${t}"; then
 			rustup target add "${t}" &>/dev/null || {
-				log_warn "  ${t}: not installed and rustup add failed — skipping"
+				log_warning "  ${t}: not installed and rustup add failed — skipping"
 				continue
 			}
 		fi
