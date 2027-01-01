@@ -5,7 +5,7 @@ use crate::output::spinner::{Spinner, Style};
 use crate::output::{brand_bold, ok_bold, println_safe, warn_bold};
 use std::io::Read;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
@@ -222,7 +222,9 @@ fn run_tool_capped(
             FetchError::Spawn(e)
         }
     };
-    let mut command = Command::new(tool);
+    // Spelled std::process::Command on purpose: the scope census pins the
+    // child-process sites by that pattern, and this is one of them.
+    let mut command = std::process::Command::new(tool);
     command
         .args(args)
         .stdin(Stdio::null())

@@ -92,6 +92,17 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-engrave-1 - testconf tests list the oqs style; update checker keeps its census site (2027-01-01)
+
+Two testconf tests still asserted the pre-oqs error text
+(cosmic/logo/none) and failed once the validation message named the
+new style; they assert cosmic/logo/oqs/none now. The scope census
+counts process::Command lines per file to pin the child-process
+surface; the bounded update-check runner spells the type at its one
+real spawn line and its test no longer spawns a child, so the
+platform/update.rs pin is re-landed from 2 to 1 (the capability is
+unchanged: one spawn site).
+
 ### security: night-oQs-1 - build script bounds its children, isolates its keyring, stamps a dirty tree (2027-01-01)
 
 The build-time git and gpg calls ran without a timeout (a hung child

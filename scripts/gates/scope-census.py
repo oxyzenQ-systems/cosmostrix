@@ -155,7 +155,10 @@ CAPABILITY_MARKERS: dict[str, re.Pattern[str]] = {
 # the generic escape hatch every identity above would ride through.
 PINNED_COMMAND_CENSUS: dict[str, int] = {
     "engine/cosmic_dragon_engine/terminal/restore.rs": 1,
-    "platform/update.rs": 2,
+    # night-oQs-1: was 2 (the import line plus a test-only
+    # std::process::Command); the bounded runner now spells the
+    # type at its one real spawn line and the test no longer spawns.
+    "platform/update.rs": 1,
 }
 
 COMMAND_RE = re.compile(r"\bprocess::Command\b")
