@@ -330,6 +330,12 @@ EXTERNAL_TOOL_FLAGS = {
     "--max-time",
     "--header",
     "--server-response",
+    # curl's first argument in the same argv (night-oQs-1): it stops
+    # curl from reading a .curlrc, and the two comments explaining
+    # that hardening name it. It is curl's flag, never a cosmostrix
+    # one (the retired cosmostrix spelling is --disable-effects,
+    # which the REMOVED_FLAGS registry owns).
+    "--disable",
 }
 
 # night-depth-cleanup-Z-2: subcommand-scoped flags the clap surface
