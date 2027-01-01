@@ -92,6 +92,18 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - gate tools are checksum-verified; API tokens leave curl argv (2027-01-01)
+
+gate-keepers.yml installed shellcheck, shfmt and actionlint from their
+release downloads without checking the bytes; each download is now
+verified against a pinned sha256 before it is extracted and installed
+(the actionlint pin is the publisher's own checksums value, the other
+two were computed from the official release assets). The actions-pin
+gate and the version sweep passed the GitHub token to curl as an -H
+argument, where other local users could read it from /proc/<pid>/cmdline;
+the shared curl_auth helper in scripts/lib/github_token.sh feeds the same
+header to curl through a config file on stdin instead.
+
 ### security: night-oQs-1 - config path whitelist sees symlinks; baselines write atomically (2027-01-01)
 
 is_safe_path compared the normalized path against the whitelist

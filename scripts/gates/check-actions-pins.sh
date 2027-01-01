@@ -617,10 +617,7 @@ preflight() {
 	PREFLIGHT_NOTE=""
 	local args=(-sS --connect-timeout 5 --max-time 8 -w '\n%{http_code}')
 	args+=("${API_ROOT}/rate_limit")
-	if [ -n "${GITHUB_TOKEN:-}" ]; then
-		args+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-	fi
-	body="$(curl "${args[@]}" 2>/dev/null || true)"
+	body="$(curl_auth "${args[@]}" 2>/dev/null || true)"
 	status="${body##*$'\n'}"
 	status="${status:-000}"
 	# The unreachable note names the shape: "no HTTP answer" is a

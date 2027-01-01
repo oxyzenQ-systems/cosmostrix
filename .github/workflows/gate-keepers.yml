@@ -109,11 +109,15 @@ jobs:
       # the next release disagree on two files of this tree. The pins
       # are also the versions the owner's local gate is verified with,
       # so a local run and a CI run read the same tree the same way.
+      # night-oQs-1: every download is checked against its pinned
+      # sha256 before it is extracted or installed, so a re-uploaded
+      # release asset cannot execute on the runner.
       - name: Install shellcheck (pinned v0.10.0)
         run: |
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
             -o /tmp/shellcheck.tar.xz \
             https://github.com/koalaman/shellcheck/releases/download/v0.10.0/shellcheck-v0.10.0.linux.x86_64.tar.xz
+          echo "6c881ab0698e4e6ea235245f22832860544f17ba386442fe7e9d629f8cbedf87  /tmp/shellcheck.tar.xz" | sha256sum -c -
           tar -xf /tmp/shellcheck.tar.xz -C /tmp
           sudo install -m755 /tmp/shellcheck-v0.10.0/shellcheck /usr/local/bin/shellcheck
           shellcheck --version | head -2
@@ -123,6 +127,7 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
             -o /tmp/shfmt \
             https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64
+          echo "1f57a384d59542f8fac5f503da1f3ea44242f46dff969569e80b524d64b71dbc  /tmp/shfmt" | sha256sum -c -
           sudo install -m755 /tmp/shfmt /usr/local/bin/shfmt
           shfmt --version
 
@@ -138,6 +143,7 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
             -o /tmp/actionlint.tgz \
             https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  /tmp/actionlint.tgz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
           sudo install -m755 /tmp/actionlint /usr/local/bin/actionlint
           actionlint -version | head -1

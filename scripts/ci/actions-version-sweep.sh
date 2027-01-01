@@ -137,10 +137,7 @@ api_get() {
 		--connect-timeout 15 --max-time 60
 		-w '\n%{http_code}' "${API_ROOT}${path}"
 	)
-	if [ -n "${GITHUB_TOKEN:-}" ]; then
-		args+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-	fi
-	raw="$(curl "${args[@]}" 2>/dev/null || true)"
+	raw="$(curl_auth "${args[@]}" 2>/dev/null || true)"
 	status="${raw##*$'\n'}"
 	API_STATUS="${status:-000}"
 	printf -v "$outvar" '%s' "${raw%$'\n'*}"

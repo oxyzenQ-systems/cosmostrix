@@ -65,3 +65,18 @@ resolve_github_token() {
 	fi
 	return 0
 }
+
+# curl_auth - run curl with the resolved token as a config file on
+# stdin, never on argv. A bearer token passed with -H is readable by
+# every local user from /proc/<pid>/cmdline for the life of the request
+# (night-oQs-1); curl's -K - reads the same header from a pipe instead.
+# With no token resolved the call is a plain anonymous curl. Usage:
+#   curl_auth <curl args...>
+curl_auth() {
+	if [ -z "${GITHUB_TOKEN:-}" ]; then
+		curl "$@"
+		return $?
+	fi
+	printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" |
+		curl -K - "$@"
+}
