@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Liquid matrix rain for the flux scene (task-19, fourth rain style

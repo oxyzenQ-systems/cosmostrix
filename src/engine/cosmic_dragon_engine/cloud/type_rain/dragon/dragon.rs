@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 // LOC_EXEMPT: NIGHT-enhanced-4 added the entry-reveal animation
 // (entry_progress + target_heading fields, activate_dragon top-down

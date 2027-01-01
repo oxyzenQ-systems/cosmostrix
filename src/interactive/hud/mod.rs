@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 // LOC_EXEMPT: HudState struct + 24-row cached_lines + setters + refresh_colors
 // + DirtyCellTracker — the HUD is a single cohesive dashboard with 24 coupled

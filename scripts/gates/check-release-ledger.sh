@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux, macOS, BSD). Uses awk, grep, sed and
 #   the sourced ledger probes. Not for Windows cmd.exe / PowerShell

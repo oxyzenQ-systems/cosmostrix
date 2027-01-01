@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # LOC_EXEMPT: self-contained LTS depth-bore tool (single probe file; the five bug-class probes share one harness state); tracked as migration debt by scripts/gates/check-scripts-loc.sh (NIGHT-lts-1).
 # PLATFORM: UNIX-only (Linux, macOS, BSD). Optimal for Unix-like

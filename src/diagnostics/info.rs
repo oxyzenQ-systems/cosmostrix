@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Build information, memory estimation, CPU feature detection, and
@@ -462,7 +462,7 @@ mod tests {
             "no -V surface may carry the trailing year. Report:\n{report}"
         );
         assert!(
-            report.contains("Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)"),
+            report.contains("Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)"),
             "Copyright line must materialize the Masterclass format \
              (night-ux-orion-2: no colon, the year range, the short \
              authors form). Report:\n{report}"

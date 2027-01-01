@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -88,7 +88,7 @@ Nothing here reduces the AGPL-3.0-only rights you hold under
 **Contact:** [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
 **Last Updated:** 2026-12-16
 
-Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
+Copyright (c) 2025-2027 rezky_nightky (oxyzenQ). All rights reserved.
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--

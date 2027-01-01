@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # PLATFORM: UNIX-only (Linux, macOS, BSD).
@@ -508,7 +508,7 @@ run_sweep() {
 		# --> into the parsed expression and the gate calls it malformed
 		# (the 2026-11-28 sweep md trip).
 		echo "<!--"
-		echo "  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
+		echo "  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)"
 		echo "  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 		echo "-->"
 		echo ""

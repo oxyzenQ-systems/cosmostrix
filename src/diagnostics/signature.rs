@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Provenance depth matrix — the embedded, masked build signature.
@@ -215,10 +215,10 @@ pub(crate) const DEPTH_ANCHOR: [u8; 32] = [
 /// The Copyright line's year range (night-ux-orion-2, the Masterclass
 /// -V format: `Copyright (c) <COPYRIGHT_YEAR> <authors>`). The single
 /// telling: bump the back year when a release lands in a new calendar
-/// year (2025-2026 becomes 2025-2027); freeze the whole range forever
+/// year (2025-2027 becomes 2025-2028); freeze the whole range forever
 /// if the project is sold or retired — the acquisition year is the
 /// last year the copyright grows.
-pub(crate) const COPYRIGHT_YEAR: &str = "2025-2026";
+pub(crate) const COPYRIGHT_YEAR: &str = "2025-2027";
 
 /// The license expression displayed by the version report matches Cargo.toml.
 pub(crate) const LICENSE_LINE: &str = "AGPL-3.0-only OR LicenseRef-Commercial";
@@ -357,7 +357,7 @@ pub(crate) fn identity_core(manifest: &str) -> Option<&str> {
 /// the frozen embedded claim carries the trailing year
 /// ("... (oxyzenQ) 2026"), the rendered line carries the identity
 /// without it. The Masterclass year order puts the year in FRONT —
-/// the Copyright line's `2025-2026` range — never behind the handle,
+/// the Copyright line's `2025-2027` range — never behind the handle,
 /// and the `sig` identity block already renders the yearless core.
 /// `identity_core` strips the same year for the bare core; this
 /// strips it for the whole line, brand prose included. A manifest

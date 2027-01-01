@@ -1,6 +1,6 @@
 # Changelog
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -91,6 +91,23 @@ v100.0.8
 The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
+
+### license: night-engrave-1 - copyright year range grows to 2025-2027 (2027-01-01)
+
+The first release year since the range was written is 2027, so the
+back year moves per the rule documented at COPYRIGHT_YEAR in
+src/diagnostics/signature.rs: the -V report now renders
+Copyright (c) 2025-2027, and the 983 SPDX headers plus 18 in-body
+copyright footers across the tree carry the same range. Two kinds of
+files stay byte-identical on purpose: the hash-anchored evidence
+(IP-EVIDENCE/, whose manifests cover every file inside it, and
+BRAND_ORIGIN.md with its sha256 sidecar and OpenTimestamp stamp) and
+the two older CHANGELOG entries that quote the previous range as
+history. The masked provenance words are untouched because the
+embedded manifest carries its own frozen year, which -V never
+renders. Verified on a build: cosmostrix -V prints the new range with
+status=verified, the diagnostics tests pass, and the evidence hash
+gate stays green.
 
 ### hygiene: night-oQs-1 - seventeen byte-identical rain-style helpers become two shared functions (2026-12-31)
 
@@ -2395,7 +2412,7 @@ identity and contact line, fmt/clippy clean. Version untouched
 - The estate-wide SPDX header standard: all 919 tracked header-bearing
   files (.rs, .sh, .py, .toml, .yml, .yaml, .md, .c, .gitattributes,
   .markdownlint.yaml) now carry the Masterclass pair —
-  `SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)` +
+  `SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)` +
   `SPDX-License-Identifier: AGPL-3.0-only OR Commercial` (markdown in
   the owner's HTML-comment block form). The header gate enforces the
   full expression (substring law: a file still declaring the bare

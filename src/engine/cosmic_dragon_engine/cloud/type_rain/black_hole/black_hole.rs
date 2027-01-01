@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 // LOC_EXEMPT: NIGHT-special-1 stages 2.1/2.2 added the rim spin
 // (spin_phase + conveyor bookkeeping), the entry spiral gate and the

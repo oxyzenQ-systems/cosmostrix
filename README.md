@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -874,7 +874,7 @@ Support is optional. The project remains open-source.
 
 For trademark licensing or written permission, contact **rezky_nightky (oxyzenQ)** — <https://github.com/oxyzenQ>.
 
-Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
+Copyright (c) 2025-2027 rezky_nightky (oxyzenQ). All rights reserved.
 
 ## What You're Actually Licensing
 

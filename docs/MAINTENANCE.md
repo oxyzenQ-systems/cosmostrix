@@ -1,6 +1,6 @@
 # Maintenance Guide
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -178,7 +178,7 @@ but must not change or remove existing API surface.
 - [`docs/archive/audits/UNSAFE_SOUNDNESS_AUDIT.md`](archive/audits/UNSAFE_SOUNDNESS_AUDIT.md) — unsafe block soundness audit + Miri methodology
 - [`docs/README.md`](README.md) — docs index with source module map
 
-Copyright (c) 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
+Copyright (c) 2025-2027 rezky_nightky (oxyzenQ). All rights reserved.
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--
