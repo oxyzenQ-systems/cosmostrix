@@ -343,6 +343,32 @@ pub(crate) fn exit_clap_error(mut e: clap::Error, cmd: &mut Command) -> ! {
     let real_usage = real_usage_styled(cmd);
     e.insert(ContextKind::Usage, ContextValue::StyledStr(real_usage));
 
+    // night-oQs-1: clap renders the offending argument or value
+    // verbatim, and a control byte in argv would reach the terminal raw
+    // (the same injection class escape_ctrl closes everywhere else).
+    // Every plain string context is escaped before formatting; the
+    // formatter's own styling is left untouched.
+    let contexts: Vec<(ContextKind, ContextValue)> = e
+        .context()
+        .map(|(kind, value)| (kind, value.clone()))
+        .collect();
+    for (kind, value) in contexts {
+        let escaped = match value {
+            ContextValue::String(text) => Some(ContextValue::String(
+                crate::output::escape_ctrl::escape_ctrl(&text).into_owned(),
+            )),
+            ContextValue::Strings(list) => Some(ContextValue::Strings(
+                list.iter()
+                    .map(|text| crate::output::escape_ctrl::escape_ctrl(text).into_owned())
+                    .collect(),
+            )),
+            _ => None,
+        };
+        if let Some(value) = escaped {
+            e.insert(kind, value);
+        }
+    }
+
     // Re-render with the command's styles applied, then print to the
     // error's own stream (stderr for error kinds). Broken pipe is
     // swallowed, matching clap's own `exit()` behavior.

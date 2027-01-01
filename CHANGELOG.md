@@ -92,6 +92,16 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - clap error contexts escape control bytes (2027-01-01)
+
+clap renders the offending argument or value verbatim in its error
+output, so a control byte in argv (cosmostrix --fps followed by an
+OSC 52 payload) reached the terminal raw while every cosmostrix-rendered
+diagnostic already escaped it. The string contexts of a clap error now
+pass through escape_ctrl before formatting; the formatter's own styling
+is untouched. Verified live: the payload prints as escaped text and the
+error stream carries no ESC byte.
+
 ### fix: night-oQs-1 - lorenz caps its integration step; physarum wraps in one step (2027-01-01)
 
 The lorenz scene took one uncapped RK4 step per frame; the interactive
