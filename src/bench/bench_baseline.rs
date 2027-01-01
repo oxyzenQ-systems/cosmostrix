@@ -35,7 +35,20 @@ const COMPARE_METRICS: &[(&str, &str, f64)] = &[
 /// Save benchmark JSON to a file.
 pub(crate) fn save_baseline(path: &str, json: &str) -> Result<(), String> {
     // night-oQs-1: temp-file + rename instead of a blind write, so a
-    // symlink planted at `path` is replaced, never followed.
+    // symlink planted at `path` is replaced, never followed. The shared
+    // atomic writer also creates a missing parent directory (right for a
+    // first --dump-config); a baseline keeps its older contract, where a
+    // missing directory IS the unwritable path - checked first, so the
+    // answer does not depend on whether the process may create it.
+    let parent_missing = std::path::Path::new(path)
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .is_some_and(|parent| !parent.is_dir());
+    if parent_missing {
+        return Err(format!(
+            "cannot save baseline to '{path}': No such file or directory (os error 2)"
+        ));
+    }
     crate::config::config_io::write_config_atomic(path, json)
         .map_err(|e| format!("cannot save baseline to '{path}': {e}"))
 }

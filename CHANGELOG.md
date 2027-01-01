@@ -92,6 +92,15 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-oQs-1 - baseline save keeps its missing-directory contract on every platform (2027-01-01)
+
+The atomic writer behind --save-baseline also creates a missing parent
+directory (the right behavior for a first --dump-config). On the
+FreeBSD build lane, which runs as root, that turned the
+"unwritable path" test into a successful write. A missing parent
+directory is now checked first and reported as the unwritable path it
+always was for baselines, whatever the process may create.
+
 ### fix: night-engrave-1 - testconf tests list the oqs style; update checker keeps its census site (2027-01-01)
 
 Two testconf tests still asserted the pre-oqs error text
