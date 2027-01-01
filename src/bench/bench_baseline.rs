@@ -34,7 +34,10 @@ const COMPARE_METRICS: &[(&str, &str, f64)] = &[
 
 /// Save benchmark JSON to a file.
 pub(crate) fn save_baseline(path: &str, json: &str) -> Result<(), String> {
-    std::fs::write(path, json).map_err(|e| format!("cannot save baseline to '{path}': {e}"))
+    // night-oQs-1: temp-file + rename instead of a blind write, so a
+    // symlink planted at `path` is replaced, never followed.
+    crate::config::config_io::write_config_atomic(path, json)
+        .map_err(|e| format!("cannot save baseline to '{path}': {e}"))
 }
 
 /// Compare current benchmark JSON against a saved baseline JSON.
@@ -80,7 +83,12 @@ pub(crate) fn compare_with_baseline(baseline_path: &str, current_json: &str) -> 
     // calm grey tier — secondary context never renders plain white.
     println_safe!("{}", brand_bold("Baseline comparison"));
     println_safe!("{}───────────────────{}", grey_open(), reset());
-    println_safe!("{}  baseline:{} {baseline_path}", grey_open(), reset());
+    println_safe!(
+        "{}  baseline:{} {}",
+        grey_open(),
+        reset(),
+        crate::output::escape_ctrl::escape_ctrl(baseline_path)
+    );
 
     // Check if screen sizes match
     let base_cols = baseline.get("cols").or_else(|| baseline.get("config.cols"));

@@ -58,8 +58,19 @@
 //! file outside the whitelist after the OS follows the `..` components.
 //! After normalization, the path is checked again — if it escapes the
 //! whitelist prefix, it is rejected.
+//!
+//! ## Symlink hardening (night-oQs-1)
+//!
+//! The lexical check cannot see symlinks. After a path passes it, the
+//! longest existing ancestor is resolved through symlinks and the
+//! result must sit inside the same whitelisted root. A file or
+//! subdirectory inside a cosmostrix directory that links outside the
+//! directory (`~/.config/cosmostrix/leak.toml` pointing at
+//! `/etc/shadow`, a linked subdirectory pointing at `~/.ssh`) is
+//! rejected; a cosmostrix directory that is itself a symlink to where
+//! the user keeps it stays accepted.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Expand Windows-style environment variables like `%APPDATA%`, `%USERPROFILE%`,
 /// `%ProgramData%` in a path string. On non-Windows, returns the path unchanged.
@@ -311,22 +322,61 @@ pub(crate) fn is_safe_path(path: &str) -> bool {
     // On Windows, path comparison must be case-insensitive (NTFS is
     // case-insensitive by default, and env vars like APPDATA may return
     // a different casing than what the user typed on the command line).
-    for prefix in &allowed_prefixes {
-        #[cfg(windows)]
-        {
-            if check_str.to_lowercase().starts_with(&prefix.to_lowercase()) {
-                return true;
-            }
-        }
-        #[cfg(not(windows))]
-        {
-            if check_str.starts_with(prefix.as_str()) {
-                return true;
-            }
+    #[cfg(windows)]
+    let lexical_root = allowed_prefixes
+        .iter()
+        .find(|prefix| check_str.to_lowercase().starts_with(&prefix.to_lowercase()));
+    #[cfg(not(windows))]
+    let lexical_root = allowed_prefixes
+        .iter()
+        .find(|prefix| check_str.starts_with(prefix.as_str()));
+
+    // night-oQs-1: the lexical pass cannot see symlinks. A link inside
+    // an allowed directory (`~/.config/cosmostrix/leak.toml` pointing at
+    // `/etc/shadow`, or a linked subdirectory pointing at `~/.ssh`) used
+    // to pass the prefix check, and the open that followed read or wrote
+    // the link's target. The path's existing ancestors are resolved and
+    // the result must sit inside the same root once more.
+    lexical_root.is_some_and(|root| resolves_inside_root(Path::new(check_str), root))
+}
+
+/// Symlink-aware re-check of a path that already passed the lexical
+/// whitelist. `root` is the whitelist entry it matched (with its trailing
+/// separator). The longest existing ancestor of `path` is resolved
+/// through symlinks, the missing tail is appended unchanged, and the
+/// result must sit inside the resolved root. A root that does not exist
+/// on disk keeps the lexical verdict: nothing under it can exist either,
+/// and the open that follows reports the missing file.
+fn resolves_inside_root(path: &Path, root: &str) -> bool {
+    let root_path = Path::new(root.trim_end_matches(['/', '\\']));
+    let Ok(resolved_root) = std::fs::canonicalize(root_path) else {
+        return true;
+    };
+    match resolve_through_missing(path) {
+        Some(resolved) => resolved.starts_with(&resolved_root),
+        // Nothing resolves: a dangling link or an unreadable ancestor.
+        // Refuse rather than guess where the open would land.
+        None => false,
+    }
+}
+
+/// Resolve `path` through symlinks even when its last components do not
+/// exist yet: walk up to the longest ancestor that exists, canonicalize
+/// it, and append the missing tail unchanged.
+fn resolve_through_missing(path: &Path) -> Option<PathBuf> {
+    let mut ancestor = path.to_path_buf();
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    while std::fs::symlink_metadata(&ancestor).is_err() {
+        tail.push(std::ffi::OsString::from(ancestor.file_name()?));
+        if !ancestor.pop() {
+            return None;
         }
     }
-
-    false
+    let mut resolved = std::fs::canonicalize(&ancestor).ok()?;
+    for segment in tail.iter().rev() {
+        resolved.push(segment);
+    }
+    Some(resolved)
 }
 
 /// Lexically normalize a Unix-style path by resolving `.` and `..` segments
@@ -540,7 +590,9 @@ pub(crate) fn validate_config_path(path_str: &str, verbose: bool) -> Result<Stri
     let safe = is_safe_path(&resolved);
     if verbose {
         crate::output::eprintln_verbose_raw(&format!(
-            "config path: {path_str} (resolved: {resolved}, safe: {safe})"
+            "config path: {} (resolved: {}, safe: {safe})",
+            crate::output::escape_ctrl::escape_ctrl(path_str),
+            crate::output::escape_ctrl::escape_ctrl(&resolved)
         ));
     }
     if !safe {

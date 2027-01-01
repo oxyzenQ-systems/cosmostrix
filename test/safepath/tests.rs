@@ -707,3 +707,72 @@ mod windows_tests {
         let _ = is_safe_path("~/.config/cosmostrix/config.toml");
     }
 }
+
+// --- Symlink hardening (night-oQs-1) ---
+
+/// A unique scratch directory under the system temp root.
+#[cfg(unix)]
+fn scratch_dir(tag: &str) -> std::path::PathBuf {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static COUNTER: AtomicU32 = AtomicU32::new(0);
+    let unique = format!(
+        "cosmostrix-safepath-{tag}-{}-{}",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    );
+    let dir = std::env::temp_dir().join(unique);
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    dir
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinks_leaving_the_config_dir_are_rejected() {
+    let home = scratch_dir("home");
+    let outside = scratch_dir("outside");
+    let config_dir = home.join(".config/cosmostrix");
+    std::fs::create_dir_all(&config_dir).unwrap();
+    let secret = outside.join("secret.toml");
+    std::fs::write(&secret, "leak = true").unwrap();
+    // A file inside the config dir that links outside the whitelist.
+    std::os::unix::fs::symlink(&secret, config_dir.join("leak.toml")).unwrap();
+    // A subdirectory inside the config dir that links outside the whitelist.
+    std::os::unix::fs::symlink(&outside, config_dir.join("linked")).unwrap();
+
+    with_test_home(home.to_str().unwrap(), || {
+        let leak = config_dir.join("leak.toml");
+        assert!(
+            !super::is_safe_path(leak.to_str().unwrap()),
+            "a file symlink to outside the whitelist must be rejected"
+        );
+        let through_dir = config_dir.join("linked").join("config.toml");
+        assert!(
+            !super::is_safe_path(through_dir.to_str().unwrap()),
+            "a path through a linked directory must be rejected"
+        );
+        // Plain paths inside the directory stay accepted, present or not.
+        let absent = config_dir.join("config.toml");
+        assert!(super::is_safe_path(absent.to_str().unwrap()));
+        let present = config_dir.join("present.toml");
+        std::fs::write(&present, "k = 1").unwrap();
+        assert!(super::is_safe_path(present.to_str().unwrap()));
+    });
+    let _ = std::fs::remove_dir_all(&home);
+    let _ = std::fs::remove_dir_all(&outside);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlinked_config_dir_stays_accepted() {
+    let home = scratch_dir("home-link");
+    let real = scratch_dir("real");
+    std::fs::create_dir_all(real.join("cosmostrix")).unwrap();
+    std::fs::create_dir_all(home.join(".config")).unwrap();
+    std::os::unix::fs::symlink(real.join("cosmostrix"), home.join(".config/cosmostrix")).unwrap();
+    with_test_home(home.to_str().unwrap(), || {
+        let inside = home.join(".config/cosmostrix/config.toml");
+        assert!(super::is_safe_path(inside.to_str().unwrap()));
+    });
+    let _ = std::fs::remove_dir_all(&home);
+    let _ = std::fs::remove_dir_all(&real);
+}

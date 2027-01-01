@@ -120,7 +120,10 @@ pub(crate) fn emit_report_output(
             baseline_ok = false;
         } else {
             match crate::bench_baseline::save_baseline(path, json) {
-                Ok(()) => eprintln_safe!("[baseline] saved to {path}"),
+                Ok(()) => eprintln_safe!(
+                    "[baseline] saved to {}",
+                    crate::output::escape_ctrl::escape_ctrl(path)
+                ),
                 Err(e) => {
                     crate::output::eprintln_error_labeled(&e);
                     baseline_ok = false;

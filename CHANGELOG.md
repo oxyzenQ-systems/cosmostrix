@@ -92,6 +92,21 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - config path whitelist sees symlinks; baselines write atomically (2027-01-01)
+
+is_safe_path compared the normalized path against the whitelist
+lexically, so a symlink inside a cosmostrix directory (a file linking
+to /etc/shadow, a linked subdirectory pointing at ~/.ssh) passed the
+check and the open that followed reached the link's target. The path's
+longest existing ancestor is now resolved through symlinks and must
+sit inside the same whitelisted root; a cosmostrix directory that is
+itself a symlink stays accepted. --save-baseline writes through a temp
+file and rename instead of a blind write, so a symlink planted between
+the check and the write is replaced rather than followed. The baseline
+and config paths the bench and the verbose log echo on screen pass
+through escape_ctrl like every other diagnostic value. Two tests cover
+the rejected and the accepted symlink shapes.
+
 ### security: night-oQs-1 - update checker bounds the fetch and ignores fetcher rc files (2027-01-01)
 
 The release check spawned curl or wget through Command::output, which
