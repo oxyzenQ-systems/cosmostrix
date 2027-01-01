@@ -929,7 +929,9 @@ bought. See
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)
 for the payment process, the pricing philosophy,
 and full terms. For licensing inquiries contact
-[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). The official channels,
+and the solicitations declined by design, are stated once in
+[PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).
 
 Warning: taking cosmostrix — or any fork, copy, or derivative of it — into
 a closed-source commercial product without contacting the owner and paying

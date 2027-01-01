@@ -117,7 +117,7 @@ through on an unwired clone still fails the push.
 - **Contribution forks** (PRs back to upstream): allowed without permission. Keep the cosmostrix name/logo/branding unchanged. See [TRADEMARK.md §2.3](TRADEMARK.md).
 - **Non-contribution forks** (rebrand, relaunch, derivative product): require owner discussion first. See [TRADEMARK.md §3.1](TRADEMARK.md).
 
-Community interactions in every project space follow the [Code of Conduct](CODE_OF_CONDUCT.md) — the "Boring and Serious" rules. Enforcement reports go to the maintainer privately.
+Community interactions in every project space follow the [Code of Conduct](CODE_OF_CONDUCT.md) — the "Boring and Serious" rules. Enforcement reports go to the maintainer privately. Inbound business contact (licensing, offers, visits) follows the official channels listed in [PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).
 
 ## 5. Architecture Quick Reference
 

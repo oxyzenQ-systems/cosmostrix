@@ -110,6 +110,7 @@ The atmosphere engine subsystem was eliminated at commit `07b44b5` (2026-08-05).
 | [../CLA.md](../CLA.md) | Contributor License Agreement — DCO sign-off acceptance, dual-license grant |
 | [LICENSING_FAQ.md](LICENSING_FAQ.md) | Short FAQ — who needs which license, tier selection, payment flow |
 | [../TRADEMARK.md](../TRADEMARK.md) | Trademark and IP policy, fork categories, brand permission |
+| [../PUBLICATION_POLICY.md](../PUBLICATION_POLICY.md) | Official channels, and the solicitations the owner declines by design (investment offers, visits, DMs) |
 | [MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) | The asset-governance standard — the frozen master logo, its provenance, the triple-hash manifests |
 
 ## Build, Release & CI
