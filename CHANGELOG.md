@@ -92,6 +92,17 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-oQs-1 - lorenz caps its integration step; physarum wraps in one step (2027-01-01)
+
+The lorenz scene took one uncapped RK4 step per frame; the interactive
+loop clamps the frame delta but the bench drivers do not, and at
+--fps 1 --speed 100 the step reaches about 0.5, where the integrator
+diverges and the non-finite motes were cast to the top-left corner. The
+step is capped at 0.02 and a non-finite mote is not drawn. The physarum
+scene wrapped a particle's position with one add or subtract per
+frame, which left a fast particle out of range on a tiny viewport; it
+now uses rem_euclid.
+
 ### fix: night-oQs-1 - three type_rain scenes stop erasing their own output (2027-01-01)
 
 The neural, murmuration and quasar scenes size their generation-tag

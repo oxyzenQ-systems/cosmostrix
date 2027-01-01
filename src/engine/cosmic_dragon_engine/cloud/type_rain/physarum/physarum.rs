@@ -557,15 +557,14 @@ impl PhysarumRain {
             // the torus. The trail field is also indexed with
             // wraparound in sample_trail, so sensing and motion
             // are consistent across edges.
-            if p.x < 0.0 {
-                p.x += cols_f;
-            } else if p.x >= cols_f {
-                p.x -= cols_f;
+            // night-oQs-1: rem_euclid wraps in one step however far the
+            // particle travelled; the old single add/subtract left a
+            // fast particle out of range on a tiny viewport.
+            if cols_f > 0.0 {
+                p.x = p.x.rem_euclid(cols_f);
             }
-            if p.y < 0.0 {
-                p.y += lines_f;
-            } else if p.y >= lines_f {
-                p.y -= lines_f;
+            if lines_f > 0.0 {
+                p.y = p.y.rem_euclid(lines_f);
             }
 
             // ── 4. Deposit ────────────────────────────────────────

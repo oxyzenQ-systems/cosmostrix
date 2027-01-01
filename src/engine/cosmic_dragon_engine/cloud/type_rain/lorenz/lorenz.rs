@@ -446,7 +446,11 @@ impl LorenzRain {
             if !m.active {
                 continue;
             }
-            let dt = dt_lorenz_base * m.pace;
+            // night-oQs-1: RK4 on the Lorenz system diverges at dt >= 0.15.
+            // The interactive loop clamps the frame delta, the bench
+            // drivers do not (--fps 1 --speed 100 reaches dt near 0.5) and
+            // a non-finite mote then projected to the top-left corner.
+            let dt = (dt_lorenz_base * m.pace).min(0.02);
             // RK4 step (classical 4th-order Runge-Kutta).
             let (k1x, k1y, k1z) = lorenz_deriv(m.x, m.y, m.z, sigma, rho, beta);
             let (k2x, k2y, k2z) = lorenz_deriv(
@@ -529,6 +533,10 @@ impl LorenzRain {
             // y grows downward, so we flip the sign of y to make
             // "positive y" point up on screen (matches mathematical
             // convention and makes the butterfly visually upright).
+            if !m.x.is_finite() || !m.y.is_finite() || !m.z.is_finite() {
+                // A diverged mote casts to (0, 0); it is not drawn.
+                continue;
+            }
             let col_f = cx + m.x * x_scale;
             let line_f = cy - m.y * y_scale;
             let col = col_f.round() as i32;
