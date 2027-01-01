@@ -325,8 +325,12 @@ impl NeuralRain {
         // array).
         self.drawn_gen_counter = self.drawn_gen_counter.wrapping_add(1);
         let r#gen = self.drawn_gen_counter;
-        let total = self.nodes.len() + self.synapses.len() + self.pulses.len();
-        let need_len = total
+        // night-oQs-1: the grid is indexed as col * lines + line below, so
+        // it must cover the viewport. Sizing it from the pool totals left
+        // every column at or above the pool count untagged, and this
+        // cleanup pass then erased those cells on the frame after they
+        // were painted.
+        let need_len = (ctx.cols.max(1) as usize)
             .saturating_mul(lines_us.max(1))
             .max(8)
             .saturating_add(self.synapses.len().saturating_mul(4));

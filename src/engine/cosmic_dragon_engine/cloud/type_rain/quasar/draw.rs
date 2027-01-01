@@ -343,8 +343,12 @@ impl QuasarRain {
         // pattern: u32 counter bump instead of clearing the array).
         self.drawn_gen_counter = self.drawn_gen_counter.wrapping_add(1);
         let r#gen = self.drawn_gen_counter;
-        let total = self.disk.len() + self.jets.len() + self.halo.len() + self.infall.len();
-        let need_len = total.saturating_mul(lines_us.max(1)).max(8);
+        // night-oQs-1: indexed as col * lines + line, so sized from the
+        // viewport; the old pool-total sizing erased every column at or
+        // above the pool count on the frame after it was painted.
+        let need_len = (ctx.cols.max(1) as usize)
+            .saturating_mul(lines_us.max(1))
+            .max(8);
         if self.drawn_gen.len() != need_len {
             self.drawn_gen.resize(need_len, 0);
         }

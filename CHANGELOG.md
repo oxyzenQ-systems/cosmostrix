@@ -92,6 +92,18 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-oQs-1 - three type_rain scenes stop erasing their own output (2027-01-01)
+
+The neural, murmuration and quasar scenes size their generation-tag
+cleanup grid from the pool totals but index it as col * lines + line.
+Every cell at a column at or above the pool count was painted, left
+untagged, and erased by the cleanup on the very next frame, so on a
+wide terminal the scene rendered blank apart from first-frame
+flickers (murmuration at density 0.3 on 80 columns lost every column
+from 50 on; quasar lost everything right of its pool count on wide
+terminals). The three grids are now sized from the viewport, as the
+vortex and dragon scenes already did.
+
 ### security: night-oQs-1 - gate tools are checksum-verified; API tokens leave curl argv (2027-01-01)
 
 gate-keepers.yml installed shellcheck, shfmt and actionlint from their

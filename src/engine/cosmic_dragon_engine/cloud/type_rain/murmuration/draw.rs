@@ -121,7 +121,10 @@ impl MurmurationRain {
         // pattern: u32 counter bump instead of clearing the array).
         self.drawn_gen_counter = self.drawn_gen_counter.wrapping_add(1);
         let r#gen = self.drawn_gen_counter;
-        let need_len = self.birds.len().saturating_mul(lines_us.max(1));
+        // night-oQs-1: indexed as col * lines + line, so sized from the
+        // viewport; the old pool-total sizing erased every column at or
+        // above the bird count on the frame after it was painted.
+        let need_len = (ctx.cols.max(1) as usize).saturating_mul(lines_us.max(1));
         if self.drawn_gen.len() != need_len {
             self.drawn_gen.resize(need_len, 0);
         }
