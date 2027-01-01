@@ -92,6 +92,61 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### fix: night-cleaning-1 - the dependency lane commit step builds its body by append (2027-01-01)
+
+The weekly lane's commit step (night-engrave-1, the house commit
+style) assigned its body as one quoted string followed by four more
+quoted words on continuation lines. Bash does not concatenate those:
+the second word ran as a command name, and under set -e the step
+exited 127 on every ship, so no dependency lane could land. A dry-run
+that extracts the exact step block from the workflow and executes it
+in a scratch copy of the tree proved the failure and, after the fix
+(body+= per piece), proved the three lane shapes: locks with the
+address catalog, locks alone, and the catalog alone. Each commit is
+authored as the owner, committed by the platform bot, carries the
+oQs-BW1 sign-off, and passes the commit trailer gate. The same step
+now publishes its subject as a step output and the ship step titles
+the lane pull request from it, so a catalog-only week no longer opens
+a pull request titled as a lock refresh.
+
+### docs: night-cleaning-1 - one truth per anchor, per flag and per figure in the living corpus (2027-01-01)
+
+A depth sweep over the living documents and the comment tree (the
+dated records under docs/archive, docs/research and docs/audits stay
+frozen) ran the repository's own engines plus a link, anchor, flag
+and count hunt. Findings and fixes: the documentation index linked
+the README chroma engine section through an anchor the engine rename
+had left behind; the stale-reference hunter flagged curl's
+--disable first argument in two update-checker comments as a
+cosmostrix flag, and the flag now sits in the hunter's external-tool
+table with its reason, so the hunter's verdict reads zero stale
+references with a negative control that still reports the two hits
+without the entry; the measurable figures in COMMERCIAL_LICENSE.md's
+pricing-philosophy section had moved with the tree's growth and were
+re-measured with cloc 2.12 under the exclusions the document states.
+Verified clean without change: no commented-out code and no
+TODO-class marker in the source, scripts or tests; no retired bot or
+engine name in any living surface; no current-tense test or file
+count outside the dated recount records.
+
+### license: night-twilight-1 - a publication policy names the official channels (2027-01-01)
+
+PUBLICATION_POLICY.md states what the estate's documents already
+implied and none said in one place: which channel owns which inbound
+request, and which solicitations are declined by design. Channel
+ownership is routed, not restated: commercial licensing to the
+commercial license's contact section, security reports to
+SECURITY.md, conduct reports to CODE_OF_CONDUCT.md, trademark
+inquiries to TRADEMARK.md section 6 (which accepts a GitHub issue,
+so the policy never lists issues as an ignored channel), and every
+other business matter to the owner's Proton Mail address. Declined
+by design: unsolicited investment, acquisition or equity offers;
+physical visits, lab tours and location inquiries; partnership or
+representation claims made outside the channels; and business
+solicitations through DMs, Telegram, Discord or social media. The
+README, CONTRIBUTING.md and the documentation index point at it
+once each.
+
 ### change: night-engrave-1 - the ident tiers are 6, 12 and 24 rows (2027-01-01)
 
 The owner revised the size ladder: the smallest ident is 6 rows, the
