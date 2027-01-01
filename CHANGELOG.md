@@ -115,6 +115,23 @@ machine, and the fresh `.asc` lands as its own commit. The
 verification, regeneration and lineage claims in this entry were
 recomputed mechanically before landing.
 
+### branding: night-roundmaster-1 - the active master carries the current year in its name (2027-01-01)
+
+The owner corrected the year marker on the refreshed master's name:
+the active asset is `assets/cosmostrix-original-logo-2027.png` (its
+evidence mirror in `IP-EVIDENCE/02-selected-master/` renamed with it)
+- a pure rename, blob `6abde57e5ef4c5090383ac58deac2469d0a357c8`
+unchanged. Every living reference moved with it: the README's logo
+render and frozen-master sentence, the trademark policy's signature
+clause, the branding doc's official-logo path, the governance table,
+the signature registry's digest row, the evidence gate's selected and
+active constants, and the regenerated sidecar and manifests. The 2026
+spelling stays where it is history: the three archived states, the
+dated records, and the lineage table - and the retired 2026 active
+name joined the archive law's sentinel list, so the old name can never
+reappear in `assets/` unnoticed. The fresh detached signature the
+owner cuts locally will carry the refreshed name.
+
 ### fix: night-cleaning-1 - the dependency lane commit step builds its body by append (2027-01-01)
 
 The weekly lane's commit step (night-engrave-1, the house commit

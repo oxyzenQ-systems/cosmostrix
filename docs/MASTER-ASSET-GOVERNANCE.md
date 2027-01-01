@@ -38,7 +38,7 @@ platform.
 
 | Asset | Role in this project |
 |---|---|
-| Original master | The immutable source of truth (`assets/cosmostrix-original-logo-2026.png`, mirrored byte-identically in `IP-EVIDENCE/02-selected-master/`) |
+| Original master | The immutable source of truth (`assets/cosmostrix-original-logo-2027.png`, mirrored byte-identically in `IP-EVIDENCE/02-selected-master/`) |
 | High-resolution PNG | Primary visual deployment (the README artwork and demo imagery) |
 | Showcase media | The README demo loop (`assets/cosmostrix-video.webp`) and the 4-scene capture, pinned in `assets/signature.b3sum` |
 | Source master | Long-term archival and reproducibility (`IP-EVIDENCE/00-original-master/` plus the production facts in `05-source-files/`) |

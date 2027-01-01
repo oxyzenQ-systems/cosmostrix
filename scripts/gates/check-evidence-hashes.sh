@@ -46,9 +46,15 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${REPO_ROOT}"
 
 EVIDENCE_DIR="IP-EVIDENCE"
-SELECTED="02-selected-master/cosmostrix-original-logo-2026.png"
-ACTIVE_ASSET="assets/cosmostrix-original-logo-2026.png"
-RETIRED_ASSET="assets/cosmostrix-original-logo-2026-old.png"
+SELECTED="02-selected-master/cosmostrix-original-logo-2027.png"
+ACTIVE_ASSET="assets/cosmostrix-original-logo-2027.png"
+# Superseded states that must never reappear in assets/: the archived
+# iteration name, and the pre-2027 active name the 2027 rename retired
+# (the archive law covers the rename's own predecessor too).
+RETIRED_ASSETS=(
+	"assets/cosmostrix-original-logo-2026-old.png"
+	"assets/cosmostrix-original-logo-2026.png"
+)
 
 FAILED=0
 
@@ -176,9 +182,14 @@ fi
 
 # 6. The archive law: the active asset directory holds the one master,
 # not a heritage display of superseded states.
-if [ -f "${RETIRED_ASSET}" ]; then
-	fail_line "a superseded logo state lives in assets/ (${RETIRED_ASSET}) - superseded states belong under IP-EVIDENCE/01-design-iterations/"
-else
+retired_found=""
+for retired in "${RETIRED_ASSETS[@]}"; do
+	if [ -f "${retired}" ]; then
+		fail_line "a superseded logo state lives in assets/ (${retired}) - superseded states belong under IP-EVIDENCE/01-design-iterations/"
+		retired_found=1
+	fi
+done
+if [ -z "${retired_found}" ]; then
 	echo "  archive law: no superseded state in the active asset directory"
 fi
 

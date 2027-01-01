@@ -87,7 +87,7 @@ wrapped form (night-cybermaster-1 found two residuals that way).
 
 ## 3. Logo
 
-The official logo is at [`assets/cosmostrix-original-logo-2026.png`](../assets/cosmostrix-original-logo-2026.png). Usage rules:
+The official logo is at [`assets/cosmostrix-original-logo-2027.png`](../assets/cosmostrix-original-logo-2027.png). Usage rules:
 
 - **Minimum size**: 64px width for print, 32px for digital.
 - **Clear space**: padding equal to at least 25% of logo height on all sides.
