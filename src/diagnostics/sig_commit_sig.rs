@@ -131,6 +131,14 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (DepthS
                  cryptographic check"
             ),
         ),
+        "dirty" => (
+            DepthStatus::Refused,
+            format!(
+                "commit {commit_sha} is signed by the maintainer but the build tree \
+                 carried uncommitted changes to tracked files - the built bytes are \
+                 not the signed commit"
+            ),
+        ),
         "unsigned" => (
             DepthStatus::Refused,
             format!(

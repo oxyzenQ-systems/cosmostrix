@@ -520,14 +520,15 @@ page binary replayed its own claims and passed — D5 binds the binary
 to a commit the pinned key signed, so with the key verified
 out-of-band and releases cut from signed tags, the chain runs key to
 tag to commit to binary with no silent channel left. Fail-closed is
-the law: unsigned, wrong-key, no-key, bad-signature, no-vcs,
+the law: unsigned, wrong-key, no-key, bad-signature, dirty (a
+signed HEAD with uncommitted changes to tracked files), no-vcs,
 unavailable and the unstamped default all REFUSE by name (the
 three-state word since night-independent-9, the zejtron parity pass:
 pass / unavailable / refused, never a boolean) — since
 night-hit-2 a tree on an unsigned HEAD reads
 `SIGNATURE: UNSIGNED (5/6 depths verified)` with exit 1 (a missing
 provenance link, not a modification: every integrity depth above
-verifies), an anomalous stamp (wrong-key, no-key, bad-signature,
+verifies), an anomalous stamp (wrong-key, no-key, bad-signature, dirty,
 no-vcs, unavailable, unstamped) keeps the fail-closed
 `SIGNATURE: TAMPERED` verdict, and neither is ever a silent pass.
 D3 blake3-hashes the running executable image (~10 MB in tens of

@@ -92,6 +92,22 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - build script bounds its children, isolates its keyring, stamps a dirty tree (2027-01-01)
+
+The build-time git and gpg calls ran without a timeout (a hung child
+hung every build); each now runs under a 10 s cap and a missing answer
+stays a missing answer. git was found by walking up from the manifest
+directory, so a registry tarball unpacked under a git-managed home
+borrowed an unrelated repository's sha and signature state; the search
+now stops at the manifest directory's parent. The throwaway GNUPGHOME
+used a predictable PID-only name and adopted whatever sat there; it
+now has an unpredictable name and is created exclusively. A verified
+signature binds HEAD, not the tree being built: when tracked files
+carry uncommitted changes the stamp now reads dirty, the sig report
+refuses it by name, and build.rs reruns on source changes so the stamp
+describes the tree it was built from (untracked files are not counted;
+compiling one needs a tracked change that declares it).
+
 ### security: night-oQs-1 - release gates fail closed; third-party rustup mirror removed; tool installs pinned (2027-01-01)
 
 scripts/ci/wait-for-ci.sh passed any tagged SHA for which no ci.yml run

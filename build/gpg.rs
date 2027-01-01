@@ -111,18 +111,99 @@ fn classify_head_signature(manifest_dir: &std::path::Path) -> String {
     };
     let verdict = verify_in_keyring(manifest_dir, &home);
     let _ = std::fs::remove_dir_all(&home);
+    // night-oQs-1: a verified signature binds HEAD, not this tree. When
+    // tracked files carry uncommitted changes the built bytes are not
+    // the signed commit, and the stamp says so. Untracked files are not
+    // counted: compiling one needs a tracked change that declares it.
+    if verdict.starts_with("verified:") && has_tracked_changes(manifest_dir) {
+        return "dirty".to_string();
+    }
     verdict
+}
+
+/// `git status --porcelain --untracked-files=no` is non-empty: the
+/// tracked sources differ from HEAD. A status that cannot be read is
+/// not treated as a change.
+fn has_tracked_changes(dir: &std::path::Path) -> bool {
+    git_stdout(dir, &["status", "--porcelain", "--untracked-files=no"])
+        .is_some_and(|out| !out.trim().is_empty())
+}
+
+/// Wall-clock cap on every build-time child (git, gpg). A child still
+/// running at the cap is killed and its answer is a missing answer.
+const SPAWN_CAP: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// One reader thread per piped stream, so a child that fills either
+/// pipe never blocks on the other.
+fn spawn_reader<R: std::io::Read + Send + 'static>(
+    mut reader: R,
+) -> std::sync::mpsc::Receiver<Vec<u8>> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = reader.read_to_end(&mut buffer);
+        let _ = tx.send(buffer);
+    });
+    rx
+}
+
+/// Run a command to completion with its output captured, giving up at
+/// [`SPAWN_CAP`]: a hung or lingering git or gpg then costs this build
+/// its verdict (`None`) instead of hanging every build.
+pub(super) fn output_with_timeout(
+    mut command: std::process::Command,
+) -> Option<std::process::Output> {
+    command
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let mut child = command.spawn().ok()?;
+    let stdout = spawn_reader(child.stdout.take()?);
+    let stderr = spawn_reader(child.stderr.take()?);
+    let started = std::time::Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {}
+            Err(_) => return None,
+        }
+        if started.elapsed() >= SPAWN_CAP {
+            let _ = child.kill();
+            let _ = child.wait();
+            return None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    };
+    // The child is gone, so both pipes end; the bound only covers a
+    // grandchild that inherited one and keeps it open.
+    let grace = std::time::Duration::from_secs(2);
+    Some(std::process::Output {
+        status,
+        stdout: stdout.recv_timeout(grace).ok()?,
+        stderr: stderr.recv_timeout(grace).ok()?,
+    })
+}
+
+/// A git command run in `dir` whose repository search stops at `dir`'s
+/// parent: a source tree that is not itself a repository (a registry
+/// tarball unpacked under a git-managed home) no longer borrows the
+/// signature state and sha of an unrelated repository above it.
+pub(super) fn git_command(dir: &std::path::Path) -> std::process::Command {
+    let mut command = std::process::Command::new("git");
+    command.current_dir(dir);
+    if let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) {
+        command.env("GIT_CEILING_DIRECTORIES", parent);
+    }
+    command
 }
 
 /// Run one git command in the manifest dir, `None` when git is
 /// absent or the command fails (a missing answer is a missing
 /// answer, never a guess).
 fn git_stdout(dir: &std::path::Path, args: &[&str]) -> Option<String> {
-    let out = std::process::Command::new("git")
-        .current_dir(dir)
-        .args(args)
-        .output()
-        .ok()?;
+    let mut command = git_command(dir);
+    command.args(args);
+    let out = output_with_timeout(command)?;
     if !out.status.success() {
         return None;
     }
@@ -133,9 +214,18 @@ fn git_stdout(dir: &std::path::Path, args: &[&str]) -> Option<String> {
 /// public key. `None` when gpg is absent or refuses the import —
 /// the verifier's own honest "cannot verify" state.
 fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
-    let home = std::env::temp_dir().join(format!("cosmostrix-sig-verify-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&home);
-    std::fs::create_dir_all(&home).ok()?;
+    // night-oQs-1: an unpredictable name plus an exclusive create. The
+    // old PID-only name was predictable, and remove_dir_all followed by
+    // create_dir_all adopted whatever another user had placed there.
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos());
+    let home = std::env::temp_dir().join(format!(
+        "cosmostrix-sig-verify-{:x}-{:x}",
+        std::process::id(),
+        nonce
+    ));
+    std::fs::create_dir(&home).ok()?;
     // 0700 on unix (gpg refuses a group/world-readable GNUPGHOME);
     // a no-op on windows, where the throwaway dir under the per-user
     // temp root carries the ACL of its parent and gpg does not check
@@ -149,12 +239,12 @@ fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
     }
     let key_file = home.join("pinned.asc");
     std::fs::write(&key_file, key_bytes).ok()?;
-    let import = std::process::Command::new("gpg")
+    let mut command = std::process::Command::new("gpg");
+    command
         .args(["--homedir", home.to_str()?, "--batch", "--quiet"])
         .arg("--import")
-        .arg(&key_file)
-        .output()
-        .ok()?;
+        .arg(&key_file);
+    let import = output_with_timeout(command)?;
     if !import.status.success() {
         let _ = std::fs::remove_dir_all(&home);
         return None;
@@ -179,14 +269,14 @@ fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
 ///     [GNUPG:] NO_PUBKEY <keyid>
 ///   (unsigned never reaches here — cat-file answered first)
 fn verify_in_keyring(dir: &std::path::Path, home: &std::path::Path) -> String {
-    let out = std::process::Command::new("git")
-        .current_dir(dir)
+    let mut command = git_command(dir);
+    command
         .env("GNUPGHOME", home)
-        .args(["verify-commit", "--raw", "HEAD"])
-        .output();
+        .args(["verify-commit", "--raw", "HEAD"]);
+    let out = output_with_timeout(command);
     let out = match out {
-        Ok(out) => out,
-        Err(_) => return "unavailable".to_string(),
+        Some(out) => out,
+        None => return "unavailable".to_string(),
     };
     let stderr = String::from_utf8_lossy(&out.stderr);
     let mut validsig_signer = None;

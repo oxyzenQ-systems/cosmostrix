@@ -79,6 +79,11 @@ fn main() {
         .unwrap_or_default();
     println!("cargo:rustc-env=COSMOSTRIX_GIT_SHA={sha}");
     println!("cargo:rerun-if-changed=.cargo_vcs_info.json");
+    // night-oQs-1: the commit-signature stamp below also reads the working
+    // tree (a signed HEAD with uncommitted changes stamps "dirty"), so the
+    // script must run again whenever a source file changes, or the stamp
+    // would describe an older tree than the one being built.
+    println!("cargo:rerun-if-changed=src");
 
     let rustc_version = detect_rustc_version();
     println!("cargo:rustc-env=COSMOSTRIX_RUSTC_VERSION={rustc_version}");
@@ -621,10 +626,17 @@ fn packaged_vcs_sha() -> Option<String> {
 fn git_short_sha() -> Option<String> {
     use std::process::Command;
 
-    let out = Command::new("git")
-        .args(["rev-parse", "--short=7", "HEAD"])
-        .output()
-        .ok()?;
+    // night-oQs-1: bounded like every build-time child, and the repository
+    // search stops at the manifest dir's parent (see gpg::git_command).
+    let mut command = Command::new("git");
+    command.args(["rev-parse", "--short=7", "HEAD"]);
+    if let Ok(manifest_dir) = std::env::var("CARGO_MANIFEST_DIR") {
+        let manifest_dir = std::path::PathBuf::from(manifest_dir);
+        if let Some(parent) = manifest_dir.parent() {
+            command.env("GIT_CEILING_DIRECTORIES", parent);
+        }
+    }
+    let out = gpg::output_with_timeout(command)?;
 
     if !out.status.success() {
         return None;
@@ -707,10 +719,9 @@ fn infer_build_id(features: &HashSet<String>) -> String {
 fn detect_rustc_version() -> String {
     use std::process::Command;
 
-    Command::new("rustc")
-        .arg("--version")
-        .output()
-        .ok()
+    let mut command = Command::new("rustc");
+    command.arg("--version");
+    gpg::output_with_timeout(command)
         .and_then(|out| {
             if out.status.success() {
                 String::from_utf8(out.stdout)
