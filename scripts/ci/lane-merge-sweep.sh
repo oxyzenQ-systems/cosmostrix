@@ -190,10 +190,10 @@ while :; do
 	merged_pr="$(printf '%s' "$prs_json" | python3 -c '
 import json, sys
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"] == sys.argv[1] and pr.get("merged_at"):
+    if pr["head"]["ref"] == sys.argv[1] and pr["head"]["repo"]["full_name"] == sys.argv[2] and pr.get("merged_at"):
         print(pr["number"])
         break
-' "${RUN_HEAD_BRANCH}")"
+' "" "")"
 	if [[ -n "$merged_pr" ]]; then
 		# The git refs endpoint owns the nested-name law (the
 		# janitor's header documents the fact; proven live on the
@@ -223,10 +223,10 @@ echo "no merged lane pull request within ${SWEEP_MERGE_WAIT_SEC}s - judging the 
 open_pr="$(printf '%s' "$prs_json" | python3 -c '
 import json, sys
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"] == sys.argv[1] and pr["state"] == "open":
+    if pr["head"]["ref"] == sys.argv[1] and pr["head"]["repo"]["full_name"] == sys.argv[2] and pr["state"] == "open":
         print(pr["number"])
         break
-' "${RUN_HEAD_BRANCH}")"
+' "" "")"
 if [[ -z "$open_pr" ]]; then
 	echo "no open lane pull request on ${RUN_HEAD_BRANCH} - the expiry pass owns the dark states"
 	exit 0
@@ -236,10 +236,10 @@ if [[ -z "$head_sha" ]]; then
 	head_sha="$(printf '%s' "$prs_json" | python3 -c '
 import json, sys
 for pr in json.load(sys.stdin):
-    if pr["head"]["ref"] == sys.argv[1]:
+    if pr["head"]["ref"] == sys.argv[1] and pr["head"]["repo"]["full_name"] == sys.argv[2]:
         print(pr["head"]["sha"])
         break
-' "${RUN_HEAD_BRANCH}")"
+' "" "")"
 fi
 if [[ -z "$head_sha" ]]; then
 	echo "no head commit to judge on ${RUN_HEAD_BRANCH} - the expiry pass owns the dark states"

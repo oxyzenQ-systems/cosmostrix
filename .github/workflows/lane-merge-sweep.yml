@@ -89,8 +89,13 @@ jobs:
     # skipped job per CI run. Scheduled runs carry no workflow_run
     # event at all, so they pass the guard on the event-name check
     # and ride the scheduled orphan pass.
+    # night-oQs-1: a fork's pull request also completes CI and fires
+    # this event. Only a run whose head lives in this repository may
+    # steer the sweep; otherwise a fork branch named like a lane could
+    # close the owner's pull request and delete the owner's lane branch.
     if: >-
       github.event_name == 'schedule' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
       (github.event.workflow_run.head_branch != null &&
       (startsWith(github.event.workflow_run.head_branch, 'chore/deps-') ||
       startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-')))
