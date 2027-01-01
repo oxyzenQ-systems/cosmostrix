@@ -224,7 +224,7 @@ Common options:
       differs (two sub-frame scheduling details only).
       cosmostrix --screensaver
 
-  --intro [cosmic|logo|oqs|none]
+  --intro [cosmic|logo|oQs|none]
       Cinematic intro played before the rain engine starts. Pick one
       of three modes (default: logo). The intro plays automatically
       when cosmostrix starts; pass --intro none to skip it entirely.
@@ -244,7 +244,7 @@ Common options:
                 bursts into cosmic particles (gold, purple, cyan)
                 that spiral outward. The particles slow and morph
                 into Matrix rain.
-        oqs     oQs ident (~3.5s). The oxyzenQ-systems wordmark fades
+        oQs     oQs ident (~3.5s). The oxyzenQ-systems wordmark fades
                 in at the center of the terminal (any size), holds,
                 and fades out. The capital Q carries the brand purple,
                 the rest is white.

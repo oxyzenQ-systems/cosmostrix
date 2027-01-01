@@ -210,7 +210,7 @@ pub struct Args {
         value_enum,
         num_args = 0..=1,
         default_missing_value = "logo",
-        help = "Show cinematic intro before rain begins (cosmic|logo|oqs|none, default: logo)"
+        help = "Show cinematic intro before rain begins (cosmic|logo|oQs|none, default: logo)"
     )]
     pub intro: Option<IntroType>,
 

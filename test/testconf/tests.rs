@@ -43,7 +43,7 @@ fn intro_typo_is_rejected() {
     assert!(msg.is_some(), "'logoo' (typo) must be rejected for intro");
     let msg = msg.expect("checked Some above");
     assert!(
-        msg.contains("cosmic/logo/oqs/none"),
+        msg.contains("cosmic/logo/oQs/none"),
         "error must list valid intro types: {msg}"
     );
     assert!(
@@ -847,7 +847,7 @@ fn intro_end_to_end_via_validate_config_strictly() {
     );
     let err = result.unwrap_err();
     assert!(
-        err.contains("cosmic/logo/oqs/none"),
+        err.contains("cosmic/logo/oQs/none"),
         "error must list valid intro types, got: {err}"
     );
     assert!(

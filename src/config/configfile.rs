@@ -74,7 +74,7 @@ pub(crate) const USER_CONFIG_KEYS: &[&str] = &[
     // stored and never applied at runtime — zero warning at startup, only
     // `--testconf` caught it. Now the bare key falls into `unknown_keys`
     // and triggers the startup rejection at `config_apply.rs:149-163`.
-    // v20: Cinematic intro selector. Values: "logo" | "cosmic" | "oqs" | "none".
+    // v20: Cinematic intro selector. Values: "logo" | "cosmic" | "oQs" | "none".
     // Default: "logo". CLI --intro flag wins over this config key.
     "intro",
     // v50: Intro color override. Values: any builtin theme name or custom

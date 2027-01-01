@@ -239,15 +239,16 @@ pub(crate) fn validate_field_value(key: &str, value: &str) -> Option<String> {
         // `color-bg` — startup, --testconf, and live-reload all reject
         // uniformly.
         "intro" => {
-            // Phase 5 closure (P1-#4 + P2-6): case-insensitive to match CLI
-            // clap ValueEnum (which is case-insensitive by default). Previously
-            // strict-lowercase only — `--intro Logo` worked on CLI but
-            // `intro = "Logo"` was rejected by --testconf. Now all 3 paths agree.
+            // Phase 5 closure (P1-#4 + P2-6): case-insensitive — `intro = "Logo"`
+            // and `intro = "oQs"` both load — the same leniency the other
+            // config enums carry. (The CLI's clap ValueEnum is exact-match:
+            // `--intro logo`, `--intro oQs`.) Startup, --testconf and
+            // live-reload all apply this one validator.
             let lower = v.trim().to_ascii_lowercase();
             match lower.as_str() {
                 "cosmic" | "logo" | "oqs" | "none" => None,
                 _ => Some(format!(
-                    "expected cosmic/logo/oqs/none, got '{v}' (run `cosmostrix --help` for valid intro types)"
+                    "expected cosmic/logo/oQs/none, got '{v}' (run `cosmostrix --help` for valid intro types)"
                 )),
             }
         }

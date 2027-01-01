@@ -11,7 +11,7 @@
 //! | Style    | Animation                                             | Length |
 //! |----------|-------------------------------------------------------|--------|
 //! | `logo`   | cosmostrix Logo: laser charge → ignition glow → dissolve → rain | ~4.5 s |
-//! | `oqs`    | oQs ident: wordmark fade in → hold → fade out          | ~3.5 s |
+//! | `oQs`    | oQs ident: wordmark fade in → hold → fade out          | ~3.5 s |
 //! | `cosmic` | Cosmic Burst: singularity → burst → morph → rain  | ~5 s   |
 //! | `none`   | No intro; skip straight to the rain engine.           | 0 s    |
 //!
@@ -115,7 +115,7 @@ pub enum IntroType {
     Cosmic,
     #[value(name = "logo")]
     Logo,
-    #[value(name = "oqs")]
+    #[value(name = "oQs")]
     Oqs,
     #[value(name = "none")]
     None,
