@@ -98,7 +98,7 @@ jobs:
       (github.event.workflow_run.head_repository.full_name == github.repository &&
       (github.event.workflow_run.head_branch != null &&
       (startsWith(github.event.workflow_run.head_branch, 'chore/deps-') ||
-      startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-')))
+      startsWith(github.event.workflow_run.head_branch, 'chore/rust-deps-'))))
     name: Sweep the lane branch (event verdict, scheduled orphan pass)
     runs-on: ubuntu-24.04
     # The sweep is a handful of REST calls over seconds plus the

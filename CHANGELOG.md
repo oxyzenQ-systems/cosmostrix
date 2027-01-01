@@ -92,6 +92,34 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - report renderer escapes control bytes in every field value (2027-01-01)
+
+--doctor prints environment variables and the --config path through
+the shared Report renderer, which passed section names, field values
+and advice through unchanged; a control byte in LANG, TERM or a path
+reached the terminal raw (verified live with an OSC 52 clipboard
+payload). The renderer now passes all three through escape_ctrl,
+covering every Report consumer at once.
+
+### security: night-oQs-1 - lane merge sweep ignores pull requests from forks (2027-01-01)
+
+The sweep runs on workflow_run and judged any completed CI run whose
+head branch carried a lane name, matching pull requests by head ref
+alone; a fork pull request on a branch named like a lane could steer
+it to close the owner's pull request and delete the owner's lane
+branch. The job now requires the run's head repository to be this
+repository, and the script matches pull requests by head ref AND head
+repository before any close or delete. The job condition as first
+pushed lacked one closing parenthesis and failed actionlint in CI;
+this commit also fixes that.
+
+### fix: night-oQs-1 - cross-platform check calls the defined log_warning helper (2027-01-01)
+
+scripts/lib/quality.sh called log_warn, a name no library defines, so
+the rustup-target warning was replaced by a shell command-not-found
+line and the message never reached the user. The call now uses
+log_warning from scripts/lib/common.sh.
+
 ### feat: night-engrave-1 - the oQs intro plays the oxyzenQ-systems wordmark (2027-01-01)
 
 --intro oqs (also intro = "oqs" in config.toml) adds a third intro
