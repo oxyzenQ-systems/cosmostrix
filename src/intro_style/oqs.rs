@@ -18,19 +18,24 @@
 //!
 //! ## Adaptive size
 //!
-//! The wordmark is drawn in a twelve-row pixel font (one `█` block per
-//! font pixel) at one of three scales, so the letter height follows
-//! the terminal: 48 rows on a large terminal, 24 on a medium one, 12
-//! on a small one. The layout is computed from the terminal size on
-//! every frame, so the ident stays centered on any terminal.
+//! The wordmark is drawn in a twelve-row pixel font at one of three
+//! tiers, so the letter height follows the terminal: 24 rows on a
+//! large terminal, 12 on a medium one, 6 on a small one. The 6-row
+//! tier packs two font rows into one cell through the half-block
+//! glyphs (`▀` upper half, `▄` lower half, `█` where both rows are
+//! lit), so the same letterforms play at every size and the font
+//! pixels come out square on a real terminal (a cell is roughly twice
+//! as tall as it is wide). The layout is computed from the terminal
+//! size on every frame, so the ident stays centered on any terminal.
 //!
-//! The largest scale at which the full wordmark fits with a two-cell
-//! margin plays first. On a terminal too narrow for it (the twelve-row
-//! wordmark is 116 cells wide) the compact mark `oQs` plays at the
-//! largest scale that fits. A terminal too short for even that (under
-//! sixteen rows) falls back to the plain one-line wordmark, and one
-//! narrower than nineteen columns to the one-line compact mark, so the
-//! name is never clipped. Terminals below
+//! The largest tier at which the full wordmark fits with a two-cell
+//! margin plays first: the wordmark needs 120 columns at 6 or 12 rows
+//! and 236 columns at 24 rows. A narrower terminal plays the compact
+//! mark `oQs` at the largest tier that fits. A terminal too small for
+//! even the 6-row compact mark (under 27 columns or 10 rows) falls
+//! back to the plain one-line wordmark, and one narrower than
+//! nineteen columns to the one-line compact mark, so the name is
+//! never clipped. Terminals below
 //! [`super::MIN_INTRO_COLS`] × [`super::MIN_INTRO_LINES`] skip every
 //! intro before this module runs.
 //!
@@ -39,8 +44,8 @@
 //! * Deterministic: the frame is a pure function of `(w, h, elapsed
 //!   ms)` — no randomness, so the same millisecond always paints the
 //!   same frame.
-//! * Zero per-frame heap allocation; the largest shape (the 48-row
-//!   wordmark) writes under twenty-three thousand cells per frame.
+//! * Zero per-frame heap allocation; the largest shape (the 24-row
+//!   wordmark) writes under two thousand cells per frame.
 //! * Colors blend through the oQs-ZADC OKLab pipeline (`lerp_rgb`), the
 //!   same blend the other intro styles use, so the fade is perceptually
 //!   even.
@@ -88,12 +93,16 @@ const GLYPH_ROWS: u16 = 12;
 /// Blank font columns between two glyphs.
 const GLYPH_GAP: u16 = 1;
 
-/// Cells per font pixel, largest first: 4 gives 48-row letters, 2 gives
-/// 24, 1 gives 12.
-const SCALES: [u16; 3] = [4, 2, 1];
-
-/// The cell a lit font pixel paints.
+/// The cell a lit font pixel paints at the 12- and 24-row tiers, and
+/// at the 6-row tier when both of its font rows are lit.
 const BLOCK: char = '█';
+
+/// Upper-half block: the top font row of the cell is lit, the bottom
+/// one is not.
+const HALF_TOP: char = '▀';
+
+/// Lower-half block: the bottom font row of the cell is lit.
+const HALF_BOTTOM: char = '▄';
 
 /// Byte index of the first capital `Q` in an ASCII text. Compile-time
 /// checked: the accent follows the glyph, so editing the wordmark can
@@ -192,22 +201,66 @@ fn glyph(ch: char) -> Option<(&'static Bitmap, u16)> {
     Some((bitmap, bitmap[0].len() as u16))
 }
 
-/// Width and height, in cells, of `text` at `scale` cells per font
-/// pixel.
-fn measure(text: &str, scale: u16) -> (u16, u16) {
-    let font_pixels: u16 = text
-        .chars()
+// ─────────────────────────────────────────────────────────────────────────────
+// Size tiers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The three size tiers, largest first. Each tier names the letter
+/// height in cell rows: 24 on a large terminal, 12 on a medium one,
+/// 6 on a small one. The 6-row tier renders two font rows per cell
+/// through the half-block glyphs, so the same twelve-row letterforms
+/// play at every size.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Tier {
+    /// 24 rows: a 2×2 block of cells per font pixel.
+    Rows24,
+    /// 12 rows: one cell per font pixel.
+    Rows12,
+    /// 6 rows: one cell per font-pixel column, two font rows per cell
+    /// (half-block rendering).
+    Rows6,
+}
+
+const TIERS: [Tier; 3] = [Tier::Rows24, Tier::Rows12, Tier::Rows6];
+
+impl Tier {
+    /// Letter height in cell rows.
+    fn rows(self) -> u16 {
+        match self {
+            Tier::Rows24 => 2 * GLYPH_ROWS,
+            Tier::Rows12 => GLYPH_ROWS,
+            Tier::Rows6 => GLYPH_ROWS / 2,
+        }
+    }
+
+    /// Cells per font pixel horizontally (and, except at the 6-row
+    /// tier, vertically).
+    fn cell_scale(self) -> u16 {
+        match self {
+            Tier::Rows24 => 2,
+            _ => 1,
+        }
+    }
+}
+
+/// Width of `text` in font pixels (glyph widths plus the gaps).
+fn font_pixels(text: &str) -> u16 {
+    text.chars()
         .filter_map(glyph)
         .map(|(_, width)| width + GLYPH_GAP)
         .sum::<u16>()
-        .saturating_sub(GLYPH_GAP);
-    (font_pixels * scale, GLYPH_ROWS * scale)
+        .saturating_sub(GLYPH_GAP)
 }
 
-/// Whether `text` at `scale` fits on a `w` × `h` terminal with the
+/// Width and height, in cells, of `text` at `tier`.
+fn measure(text: &str, tier: Tier) -> (u16, u16) {
+    (font_pixels(text) * tier.cell_scale(), tier.rows())
+}
+
+/// Whether `text` at `tier` fits on a `w` × `h` terminal with the
 /// margin on every side.
-fn fits(text: &str, scale: u16, w: u16, h: u16) -> bool {
-    let (width, height) = measure(text, scale);
+fn fits(text: &str, tier: Tier, w: u16, h: u16) -> bool {
+    let (width, height) = measure(text, tier);
     width + 2 * MARGIN <= w && height + 2 * MARGIN <= h
 }
 
@@ -215,27 +268,27 @@ fn fits(text: &str, scale: u16, w: u16, h: u16) -> bool {
 // Pure layout + brightness (unit-tested without a terminal)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// What and where to paint for one frame. `scale` is the cells per
-/// font pixel; zero means the plain one-line text one row high.
+/// What and where to paint for one frame. A `tier` of `None` means
+/// the plain one-line text one row high.
 #[derive(Clone, Copy, Debug)]
 struct Layout {
     text: &'static str,
     /// Glyph (relative to `text`) that carries the brand purple.
     accent: usize,
-    scale: u16,
+    tier: Option<Tier>,
     /// Leftmost column and topmost row of the shape on the terminal.
-    /// The extent follows from `measure(text, scale)`.
+    /// The extent follows from `measure(text, tier)`.
     x: u16,
     y: u16,
 }
 
 impl Layout {
-    fn centered(text: &'static str, accent: usize, scale: u16, w: u16, h: u16) -> Self {
-        let (width, height) = measure(text, scale);
+    fn centered(text: &'static str, accent: usize, tier: Tier, w: u16, h: u16) -> Self {
+        let (width, height) = measure(text, tier);
         Self {
             text,
             accent,
-            scale,
+            tier: Some(tier),
             x: w.saturating_sub(width) / 2,
             y: h.saturating_sub(height) / 2,
         }
@@ -243,18 +296,18 @@ impl Layout {
 }
 
 /// Center the ident on a `w` × `h` terminal at the largest size that
-/// fits: the wordmark at 48, 24 or 12 rows, else the compact mark at
-/// 48, 24 or 12 rows, else a plain one-line text. Total for every
+/// fits: the wordmark at 24, 12 or 6 rows, else the compact mark at
+/// 24, 12 or 6 rows, else a plain one-line text. Total for every
 /// input, including zero.
 fn layout(w: u16, h: u16) -> Layout {
-    for &scale in &SCALES {
-        if fits(WORDMARK, scale, w, h) {
-            return Layout::centered(WORDMARK, WORDMARK_ACCENT, scale, w, h);
+    for &tier in &TIERS {
+        if fits(WORDMARK, tier, w, h) {
+            return Layout::centered(WORDMARK, WORDMARK_ACCENT, tier, w, h);
         }
     }
-    for &scale in &SCALES {
-        if fits(COMPACT_MARK, scale, w, h) {
-            return Layout::centered(COMPACT_MARK, COMPACT_ACCENT, scale, w, h);
+    for &tier in &TIERS {
+        if fits(COMPACT_MARK, tier, w, h) {
+            return Layout::centered(COMPACT_MARK, COMPACT_ACCENT, tier, w, h);
         }
     }
     let (text, accent) = if w >= WORDMARK.len() as u16 + 2 * MARGIN {
@@ -266,7 +319,7 @@ fn layout(w: u16, h: u16) -> Layout {
     Layout {
         text,
         accent,
-        scale: 0,
+        tier: None,
         x: w.saturating_sub(width) / 2,
         y: h / 2,
     }
@@ -318,7 +371,9 @@ fn paint_shape(
         Some(Color::Rgb { r, g, b })
     };
 
-    if lay.scale == 0 {
+    // Plain one-line fallback: the terminal cannot hold the 6-row
+    // compact mark.
+    if lay.tier.is_none() {
         if lay.y >= h {
             return;
         }
@@ -341,30 +396,36 @@ fn paint_shape(
         return;
     }
 
-    let scale = lay.scale;
     let mut pen = lay.x;
     for (i, ch) in lay.text.chars().enumerate() {
         let Some((bitmap, glyph_width)) = glyph(ch) else {
             continue;
         };
         let fg = color_of(i == lay.accent);
-        for (row, line) in bitmap.iter().enumerate() {
-            for (col, cell) in line.bytes().enumerate() {
-                if cell != b'#' {
-                    continue;
-                }
-                let ink_x = pen + col as u16 * scale;
-                let ink_y = lay.y + row as u16 * scale;
-                for dy in 0..scale {
-                    for dx in 0..scale {
-                        let x = ink_x + dx;
-                        let y = ink_y + dy;
+        match lay.tier {
+            // 6 rows: two font rows share one cell. Both lit paints
+            // the full block, one lit paints its half. The two font
+            // rows of a cell always belong to one glyph, so one
+            // foreground color per cell is exact.
+            Some(Tier::Rows6) => {
+                for cell_row in 0..GLYPH_ROWS / 2 {
+                    let top = bitmap[(2 * cell_row) as usize].as_bytes();
+                    let bottom = bitmap[(2 * cell_row + 1) as usize].as_bytes();
+                    for col in 0..glyph_width as usize {
+                        let ch = match (top[col] == b'#', bottom[col] == b'#') {
+                            (true, true) => BLOCK,
+                            (true, false) => HALF_TOP,
+                            (false, true) => HALF_BOTTOM,
+                            (false, false) => continue,
+                        };
+                        let x = pen + col as u16;
+                        let y = lay.y + cell_row;
                         if x < w && y < h {
                             frame.set_force(
                                 x,
                                 y,
                                 Cell {
-                                    ch: BLOCK,
+                                    ch,
                                     fg,
                                     bg,
                                     bold: false,
@@ -374,8 +435,41 @@ fn paint_shape(
                     }
                 }
             }
+            // 12 and 24 rows: one full block per font pixel, `scale`
+            // cells on a side.
+            Some(tier) => {
+                let scale = tier.cell_scale();
+                for (row, line) in bitmap.iter().enumerate() {
+                    for (col, cell) in line.bytes().enumerate() {
+                        if cell != b'#' {
+                            continue;
+                        }
+                        let ink_x = pen + col as u16 * scale;
+                        let ink_y = lay.y + row as u16 * scale;
+                        for dy in 0..scale {
+                            for dx in 0..scale {
+                                let x = ink_x + dx;
+                                let y = ink_y + dy;
+                                if x < w && y < h {
+                                    frame.set_force(
+                                        x,
+                                        y,
+                                        Cell {
+                                            ch: BLOCK,
+                                            fg,
+                                            bg,
+                                            bold: false,
+                                        },
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            None => unreachable!("the plain-line path returned above"),
         }
-        pen += (glyph_width + GLYPH_GAP) * scale;
+        pen += (glyph_width + GLYPH_GAP) * lay.tier.map_or(1, Tier::cell_scale);
     }
 }
 

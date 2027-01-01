@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! oQs intro style tests (font, adaptive size tiers, centering,
-//! brightness curve, colors). Included from `oqs.rs` via
-//! `#[path = "oqs_tests.rs"]`.
+//! oQs intro style tests (font, 6/12/24-row size tiers, half-block
+//! rendering, centering, brightness curve, colors). Included from
+//! `oqs.rs` via `#[path = "oqs_tests.rs"]`.
 
 use super::*;
 use crossterm::style::Color;
@@ -23,16 +23,21 @@ fn rgb_of(cell: &Cell) -> (u8, u8, u8) {
     }
 }
 
+/// The block-family glyphs the ident paints (the 6-row tier uses the
+/// half-blocks).
+fn is_block(ch: char) -> bool {
+    matches!(ch, '█' | '▀' | '▄')
+}
+
 /// Width and height of a layout's shape in cells.
 fn extent(lay: &Layout) -> (u16, u16) {
-    if lay.scale == 0 {
-        (lay.text.chars().count() as u16, 1)
-    } else {
-        measure(lay.text, lay.scale)
+    match lay.tier {
+        None => (lay.text.chars().count() as u16, 1),
+        Some(tier) => measure(lay.text, tier),
     }
 }
 
-/// Count the lit block cells by color and check that every one sits
+/// Count the block-family cells by color and check that every one sits
 /// inside the layout box.
 fn census(frame: &Frame, lay: &Layout) -> (usize, usize) {
     let (mut purple, mut white) = (0, 0);
@@ -42,7 +47,7 @@ fn census(frame: &Frame, lay: &Layout) -> (usize, usize) {
             let Some(cell) = frame.get(x, y) else {
                 continue;
             };
-            if cell.ch != BLOCK {
+            if !is_block(cell.ch) {
                 continue;
             }
             assert!(
@@ -125,46 +130,64 @@ fn glyphs_share_one_baseline_and_x_height() {
 fn measure_matches_the_hand_arithmetic() {
     // Twelve seven-wide glyphs, a three-wide hyphen, a five-wide t and
     // a ten-wide m, plus fourteen one-column gaps: 116 font pixels.
-    assert_eq!(measure(WORDMARK, 1), (116, 12));
-    assert_eq!(measure(COMPACT_MARK, 1), (23, 12));
-    assert_eq!(measure(WORDMARK, 2), (232, 24));
-    assert_eq!(measure(WORDMARK, 4), (464, 48));
-    assert_eq!(measure(COMPACT_MARK, 4), (92, 48));
+    // The 6- and 12-row tiers keep one column per font pixel; the
+    // 24-row tier doubles both axes.
+    assert_eq!(measure(WORDMARK, Tier::Rows6), (116, 6));
+    assert_eq!(measure(WORDMARK, Tier::Rows12), (116, 12));
+    assert_eq!(measure(WORDMARK, Tier::Rows24), (232, 24));
+    assert_eq!(measure(COMPACT_MARK, Tier::Rows6), (23, 6));
+    assert_eq!(measure(COMPACT_MARK, Tier::Rows12), (23, 12));
+    assert_eq!(measure(COMPACT_MARK, Tier::Rows24), (46, 24));
+    // The tier ladder is exactly the owner's spec: 6, 12, 24.
+    assert_eq!(TIERS.map(Tier::rows), [24, 12, 6]);
 }
 
 #[test]
 fn size_tiers_follow_the_terminal() {
-    // 80x24: the wordmark needs 120 columns at 12 rows, so the compact
-    // mark plays at 12 rows, centered.
+    // 80x24: the wordmark needs 120 columns at every tier, so the
+    // compact mark plays at 12 rows, centered.
     let lay = layout(80, 24);
-    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 1));
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows12)));
     assert_eq!((lay.x, lay.y), (28, 6));
     // 120x30: the wordmark at 12 rows fits exactly with its margin.
     let lay = layout(120, 30);
-    assert_eq!((lay.text, lay.scale), (WORDMARK, 1));
+    assert_eq!((lay.text, lay.tier), (WORDMARK, Some(Tier::Rows12)));
     assert_eq!((lay.x, lay.y, extent(&lay)), (2, 9, (116, 12)));
     // 240x32: 24-row letters.
     let lay = layout(240, 32);
-    assert_eq!((lay.text, lay.scale), (WORDMARK, 2));
+    assert_eq!((lay.text, lay.tier), (WORDMARK, Some(Tier::Rows24)));
     assert_eq!((lay.x, lay.y, extent(&lay)), (4, 4, (232, 24)));
-    // 480x60: 48-row letters.
+    // 480x60: still 24 rows — the ladder caps there by design.
     let lay = layout(480, 60);
-    assert_eq!((lay.text, lay.scale), (WORDMARK, 4));
-    assert_eq!((lay.x, lay.y, extent(&lay)), (8, 6, (464, 48)));
-    // 40x12: too short for twelve rows plus the margin; the plain
-    // one-line wordmark plays.
+    assert_eq!((lay.text, lay.tier), (WORDMARK, Some(Tier::Rows24)));
+    assert_eq!((lay.x, lay.y, extent(&lay)), (124, 18, (232, 24)));
+    // 100x56: too narrow for the wordmark at any tier; the compact
+    // mark plays at 24 rows.
+    let lay = layout(100, 56);
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows24)));
+    assert_eq!((lay.x, lay.y), (27, 16));
+    // 120x12: too short for the 12-row wordmark; 6 rows play.
+    let lay = layout(120, 12);
+    assert_eq!((lay.text, lay.tier), (WORDMARK, Some(Tier::Rows6)));
+    assert_eq!((lay.x, lay.y), (2, 3));
+    // 61x13 and 40x12: the 6-row compact mark.
+    let lay = layout(61, 13);
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows6)));
+    assert_eq!((lay.x, lay.y), (19, 3));
     let lay = layout(40, 12);
-    assert_eq!((lay.text, lay.scale, extent(&lay).1), (WORDMARK, 0, 1));
-    // 10x5: the plain one-line compact mark.
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows6)));
+    assert_eq!((lay.x, lay.y), (8, 3));
+    // 10x5: too small for the 6-row compact mark; the plain one-line
+    // compact mark.
     let lay = layout(10, 5);
-    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 0));
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, None));
     assert_eq!((lay.x, lay.y), (3, 2));
 }
 
 #[test]
 fn every_terminal_size_gets_the_largest_fitting_shape() {
-    for w in 10..=520u16 {
-        for h in 5..=64u16 {
+    for w in 10..=300u16 {
+        for h in 5..=70u16 {
             let lay = layout(w, h);
             let (width, height) = extent(&lay);
             assert!(
@@ -176,19 +199,27 @@ fn every_terminal_size_gets_the_largest_fitting_shape() {
                 lay.x.abs_diff(right) <= 1,
                 "margins must balance on {w}x{h}"
             );
-            // Largest tier: no larger scale fits the chosen text.
-            for &scale in &SCALES {
-                if scale > lay.scale {
-                    assert!(
-                        !fits(lay.text, scale, w, h),
-                        "{w}x{h}: scale {scale} would fit"
-                    );
+            // Largest tier: no larger tier fits the chosen text.
+            if let Some(chosen) = lay.tier {
+                for &tier in &TIERS {
+                    if tier.rows() > chosen.rows() {
+                        assert!(!fits(lay.text, tier, w, h), "{w}x{h}: {tier:?} would fit");
+                    }
                 }
             }
-            // The wordmark is left out only when it fits at no tier.
+            // The wordmark is left out only when it fits at no tier;
+            // the one-line fallback only when no pixel tier fits.
             if lay.text == COMPACT_MARK {
-                for &scale in &SCALES {
-                    assert!(!fits(WORDMARK, scale, w, h), "{w}x{h}: the wordmark fits");
+                for &tier in &TIERS {
+                    assert!(!fits(WORDMARK, tier, w, h), "{w}x{h}: the wordmark fits");
+                }
+                if lay.tier.is_none() {
+                    for &tier in &TIERS {
+                        assert!(
+                            !fits(COMPACT_MARK, tier, w, h),
+                            "{w}x{h}: a pixel tier fits"
+                        );
+                    }
                 }
             }
         }
@@ -244,31 +275,23 @@ fn paint_fills_each_font_pixel_with_the_accent_on_q() {
     let (w, h) = (120, 30);
     let mut frame = Frame::new(w, h, None);
     let lay = layout(w, h);
-    assert_eq!(lay.scale, 1);
+    assert_eq!(lay.tier, Some(Tier::Rows12));
     paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
     assert_eq!(census(&frame, &lay), (q_ink, total - q_ink));
 
-    // 240x32: two cells per font pixel.
+    // 240x32: a 2x2 block of cells per font pixel.
     let (w, h) = (240, 32);
     let mut frame = Frame::new(w, h, None);
     let lay = layout(w, h);
-    assert_eq!(lay.scale, 2);
+    assert_eq!(lay.tier, Some(Tier::Rows24));
     paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
     assert_eq!(census(&frame, &lay), (q_ink * 4, (total - q_ink) * 4));
-
-    // 480x60: four cells per font pixel.
-    let (w, h) = (480, 60);
-    let mut frame = Frame::new(w, h, None);
-    let lay = layout(w, h);
-    assert_eq!(lay.scale, 4);
-    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
-    assert_eq!(census(&frame, &lay), (q_ink * 16, (total - q_ink) * 16));
 
     // 80x24: the compact mark at one cell per font pixel.
     let (w, h) = (80, 24);
     let mut frame = Frame::new(w, h, None);
     let lay = layout(w, h);
-    assert_eq!((lay.text, lay.scale), (COMPACT_MARK, 1));
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows12)));
     paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
     let compact_total: usize = COMPACT_MARK
         .chars()
@@ -277,12 +300,109 @@ fn paint_fills_each_font_pixel_with_the_accent_on_q() {
     assert_eq!(census(&frame, &lay), (q_ink, compact_total - q_ink));
 }
 
+/// The exact (column, row, character, is-accent) cell set the 6-row
+/// tier must paint: two font rows per cell, mapped onto the
+/// block-family glyphs.
+fn half_block_reference(lay: &Layout) -> std::collections::HashSet<(u16, u16, char, bool)> {
+    let mut want = std::collections::HashSet::new();
+    let mut pen = lay.x;
+    for (i, ch) in lay.text.chars().enumerate() {
+        let (bitmap, width) = glyph(ch).unwrap();
+        let is_accent = i == lay.accent;
+        for cell_row in 0..GLYPH_ROWS / 2 {
+            let top = bitmap[(2 * cell_row) as usize].as_bytes();
+            let bottom = bitmap[(2 * cell_row + 1) as usize].as_bytes();
+            for col in 0..width as usize {
+                let cell = match (top[col] == b'#', bottom[col] == b'#') {
+                    (true, true) => BLOCK,
+                    (true, false) => HALF_TOP,
+                    (false, true) => HALF_BOTTOM,
+                    (false, false) => continue,
+                };
+                want.insert((pen + col as u16, lay.y + cell_row, cell, is_accent));
+            }
+        }
+        pen += width + GLYPH_GAP;
+    }
+    want
+}
+
 #[test]
-fn plain_line_paint_colors_the_q_purple_and_the_rest_white() {
-    let (w, h) = (40, 12);
+fn half_block_tier_paints_two_font_rows_per_cell() {
+    // The wordmark at 6 rows on a short 120-column terminal.
+    let (w, h) = (120, 12);
     let mut frame = Frame::new(w, h, None);
     let lay = layout(w, h);
-    assert_eq!(lay.scale, 0);
+    assert_eq!((lay.text, lay.tier), (WORDMARK, Some(Tier::Rows6)));
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    let want = half_block_reference(&lay);
+    assert!(want.len() > 200, "the reference must cover the wordmark");
+    for &(x, y, cell, is_accent) in &want {
+        let got = frame
+            .get(x, y)
+            .unwrap_or_else(|| panic!("wordmark cell ({x}, {y})"));
+        assert_eq!(got.ch, cell, "cell ({x}, {y})");
+        let expected = if is_accent { LOGO_COLOR_RGB } else { WHITE_RGB };
+        assert_eq!(rgb_of(got), expected, "cell ({x}, {y})");
+    }
+    // Nothing outside the reference: every block-family cell in the
+    // frame was expected, with the exact same character.
+    let (width, height) = extent(&lay);
+    for y in 0..frame.height {
+        for x in 0..frame.width {
+            let Some(got) = frame.get(x, y) else {
+                continue;
+            };
+            if !is_block(got.ch) {
+                continue;
+            }
+            assert!(
+                x >= lay.x && x < lay.x + width && y >= lay.y && y < lay.y + height,
+                "stray block at ({x}, {y})"
+            );
+            let key = (x, y, got.ch, rgb_of(got) == LOGO_COLOR_RGB);
+            assert!(
+                want.contains(&key),
+                "unexpected cell ({x}, {y}, {}, {})",
+                got.ch,
+                rgb_of(got) == LOGO_COLOR_RGB
+            );
+        }
+    }
+
+    // The compact mark at 6 rows.
+    let (w, h) = (61, 13);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!((lay.text, lay.tier), (COMPACT_MARK, Some(Tier::Rows6)));
+    paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
+    let want = half_block_reference(&lay);
+    for &(x, y, cell, is_accent) in &want {
+        let got = frame
+            .get(x, y)
+            .unwrap_or_else(|| panic!("compact cell ({x}, {y})"));
+        assert_eq!(got.ch, cell, "compact cell ({x}, {y})");
+        let expected = if is_accent { LOGO_COLOR_RGB } else { WHITE_RGB };
+        assert_eq!(rgb_of(got), expected, "compact cell ({x}, {y})");
+    }
+    // The half-blocks really appear (the mapping is exercised, not
+    // just the full block).
+    let chars: std::collections::HashSet<char> = want.iter().map(|&(_, _, c, _)| c).collect();
+    assert!(
+        chars.contains(&HALF_TOP) && chars.contains(&HALF_BOTTOM) && chars.contains(&BLOCK),
+        "all three block glyphs must appear: {chars:?}"
+    );
+}
+
+#[test]
+fn plain_line_paint_colors_the_q_purple_and_the_rest_white() {
+    // 25x8: too small for the 6-row compact mark (it needs 27 columns
+    // and 10 rows), so the one-line wordmark plays.
+    let (w, h) = (25, 8);
+    let mut frame = Frame::new(w, h, None);
+    let lay = layout(w, h);
+    assert_eq!((lay.text, lay.tier), (WORDMARK, None));
+    assert_eq!((lay.x, lay.y), (5, 4));
     paint_shape(&mut frame, w, h, &lay, 1.0, None, (0, 0, 0));
     for (i, ch) in WORDMARK.chars().enumerate() {
         let cell = frame.get(lay.x + i as u16, lay.y).expect("wordmark cell");
@@ -321,7 +441,7 @@ fn mid_fade_lands_between_background_and_target() {
             let Some(cell) = frame.get(x, y) else {
                 continue;
             };
-            if cell.ch != BLOCK {
+            if !is_block(cell.ch) {
                 continue;
             }
             seen += 1;

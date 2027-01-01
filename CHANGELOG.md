@@ -92,6 +92,25 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### change: night-engrave-1 - the ident tiers are 6, 12 and 24 rows (2027-01-01)
+
+The owner revised the size ladder: the smallest ident is 6 rows, the
+medium one 12, the large one 24 (the first cut had 12/24/48). The
+6-row tier renders the same twelve-row letterforms two font rows per
+cell through the half-block glyphs (U+2580 upper half, U+2584 lower
+half, the full block where both rows are lit), so every size shows
+the same letters and the font pixels come out square on a real
+terminal (a cell is roughly twice as tall as it is wide). The
+wordmark fits from 120 columns at the 6- and 12-row tiers and 236
+columns at the 24-row tier; narrower terminals play the compact mark
+oQs at the largest tier that fits, and a terminal too small for the
+6-row compact mark (under 27 columns or 10 rows) falls back to the
+one-line text. Unit tests pin the half-block cell pattern against
+the font bitmaps for the wordmark and the compact mark, the tier
+chosen for nine reference sizes, and the largest-fit rule over
+10x5..300x70; a pseudo-terminal replay at nine window sizes confirmed
+every cell, character and color, against the reference grid.
+
 ### change: night-engrave-1 - the intro value is spelled oQs; the ident scales 12, 24 or 48 rows with the terminal (2027-01-01)
 
 The intro selector value is `oQs` (capital Q), not the all-lowercase
