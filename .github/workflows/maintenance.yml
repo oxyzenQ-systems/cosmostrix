@@ -685,11 +685,16 @@ jobs:
           if [[ -s "${MANIFEST}" ]] && ! git diff --cached --name-only | grep -qE '(^|/)Cargo\.lock$'; then
             subject="chore(addresses): the weekly address refresh"
           fi
-          body="update-all-workspaces.sh refreshed every tracked Cargo.lock and the validate job" \
-            " proved each one before it was staged; the oQs-BW1 refresher re-probed the" \
-            " repos-for-ci address catalog when it moved. The pull_request triggers give every" \
-            " oQs Guard lane the full verdict; the required check green merges this lane" \
-            " automatically, red closes it with one decision left to the owner."
+          # The body is appended piece by piece: a bare assignment
+          # followed by more quoted words on continuation lines is not
+          # a concatenation in bash (the second word becomes a command
+          # name and set -e ends the step with status 127), which is
+          # how the first cut of this shape failed its dry-run.
+          body="update-all-workspaces.sh refreshed every tracked Cargo.lock and the validate job"
+          body+=" proved each one before it was staged; the oQs-BW1 refresher re-probed the"
+          body+=" repos-for-ci address catalog when it moved. The pull_request triggers give every"
+          body+=" oQs Guard lane the full verdict; the required check green merges this lane"
+          body+=" automatically, red closes it with one decision left to the owner."
           if [[ -s "${NOTE}" ]]; then
             body+=$'\n\n'"$(cat "${NOTE}")"
           fi
