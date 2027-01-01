@@ -256,6 +256,11 @@ pub(crate) fn reclaim_frame_cells(
     // helper doc for why every model-side cleanup is blind to a
     // non-normalized zeroed cell.
     frame.normalize_reclaimed_cells();
+    // night-oQs-1: normalize writes the cells directly, so no generation
+    // is bumped and the dirty list stays empty — the terminal's shadow
+    // still held the pre-reclaim glyph and the diff never re-emitted the
+    // blank. Force the repaint the helper doc already promised.
+    frame.force_repaint();
     reclaim_state.mark_reclaimed(now);
 }
 

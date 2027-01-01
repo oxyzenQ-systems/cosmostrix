@@ -134,6 +134,11 @@ pub(crate) const MIN_INTRO_LINES: u16 = 5;
 /// particle motion, so 30 FPS is smooth without burning CPU.
 pub(crate) const INTRO_FRAME_PERIOD: Duration = Duration::from_millis(33);
 
+/// Wall-clock budget for draining terminal events at a frame boundary,
+/// the same bound the main event loop uses. A paste or an event flood
+/// is drained across frames instead of in one unbounded pass.
+pub(crate) const INTRO_DRAIN_BUDGET: Duration = Duration::from_millis(2);
+
 /// Particle pool capacity. Pre-allocated once; reused via free-list.
 /// 512 × 48 B = 24 KiB — negligible. Both Cosmic Burst and Logo intros
 /// share this pool size; peak concurrent particle counts stay well below
@@ -495,7 +500,14 @@ pub(crate) fn should_skip() -> std::io::Result<bool> {
     if GRACEFUL_SHUTDOWN.load(Ordering::Acquire) {
         return Ok(true);
     }
+    // night-oQs-1: the drain is bounded like the main loop's (2 ms), and a
+    // read error that is not a terminal-gone condition ends the drain
+    // instead of spinning on a queue that keeps reporting readable.
+    let deadline = Instant::now() + INTRO_DRAIN_BUDGET;
     loop {
+        if Instant::now() >= deadline {
+            return Ok(false);
+        }
         match Terminal::poll_event(Duration::from_millis(0)) {
             Ok(false) => return Ok(false),
             Ok(true) => {}
@@ -512,7 +524,7 @@ pub(crate) fn should_skip() -> std::io::Result<bool> {
             }
             Ok(_) => {}
             Err(e) if is_terminal_gone(&e) => return Ok(true),
-            Err(_) => {}
+            Err(_) => return Ok(false),
         }
         // Defensive: re-check the signal flag each iteration so a SIGHUP
         // arriving mid-drain breaks the loop within one iteration rather

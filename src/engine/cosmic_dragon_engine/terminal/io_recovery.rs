@@ -101,6 +101,12 @@ impl super::Terminal {
                 // masks itself: no write → stale latency → no
                 // perf_pressure → self-healer never fires).
                 self.last_flush_suppressed = true;
+                // night-oQs-1: these bytes never reach the terminal; the
+                // written-bytes and flush counters taken at the top of
+                // this function are handed back (last_frame_bytes stays:
+                // it is the reader-cost model's input, by design).
+                self.total_ansi_bytes = self.total_ansi_bytes.saturating_sub(frame_bytes);
+                self.flush_count = self.flush_count.saturating_sub(1);
                 self.ansi_buf.clear();
                 // NIGHT-hunter-34 (shadow honesty, sibling fix): the
                 // callers updated the LastFrame shadow BEFORE flushing,

@@ -140,7 +140,11 @@ impl Terminal {
         // a cell. Without the gen bump, cells dirty in the last non-idle
         // frame would be incorrectly skipped on the next frame. See INV-17 in
         // test/cosmic_dragon_incubator/tests/lock.rs for the contract test.
-        if can_reuse_last && dirty_count == 0 && !frame.is_dirty_all() {
+        // night-oQs-1: a suppressed flush or an RIS reset arms a full
+        // re-emit on the shadow; an idle frame must not return early and
+        // leave it waiting until a cell changes.
+        let full_emit_armed = self.last.as_ref().is_some_and(|l| l.force_full_emit);
+        if can_reuse_last && dirty_count == 0 && !frame.is_dirty_all() && !full_emit_armed {
             frame.clear_dirty();
             return Ok(());
         }

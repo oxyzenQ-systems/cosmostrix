@@ -92,6 +92,22 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### stability: night-oQs-1 - intro drain bounded, reclaim repaint forced, idle path honours an armed re-emit (2027-01-01)
+
+The intro's event drain had no time budget and kept looping on a read
+error that was not a terminal-gone condition; it now runs under the
+main loop's 2 ms budget and ends on such an error. Page reclaim
+(MADV_DONTNEED) re-blanks the zeroed cells directly in the frame
+model without bumping any generation, so the dirty list stayed empty
+and the terminal shadow kept the pre-reclaim glyph until a droplet
+happened to pass over it; the reclaim now forces the repaint its doc
+already promised. The idle fast path in the terminal diff returned
+early even when a suppressed flush or an RIS reset had armed a full
+re-emit, which then waited for the next cell change; the armed flag
+is now honoured. Backpressure-suppressed frames are no longer counted
+in the written-bytes and flush statistics (--perf-stats), while the
+reader-cost model keeps receiving the frame volume by design.
+
 ### security: night-oQs-1 - clap error contexts escape control bytes (2027-01-01)
 
 clap renders the offending argument or value verbatim in its error
