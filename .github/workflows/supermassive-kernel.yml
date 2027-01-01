@@ -588,7 +588,8 @@ jobs:
           cd /tmp/kfloor
           echo "-- kernel-floor verdicts (intrepid GA 2.6.27) --"
           grep -E '^SANDBOX-(RESULT|BATTERY|VERDICT)' vm.log || true
-          grep -q '^SANDBOX-VERDICT: PASS' vm.log
+          # night-oQs-1: the verdict is the LAST sentinel line written.
+          grep '^SANDBOX-VERDICT:' vm.log | tail -n 1 | grep -q '^SANDBOX-VERDICT: PASS'
           echo "OK: the full headless E2E battery ran green inside the real 2.6.27 floor kernel"
 
       - name: Watch summary (the floor lane's own rows)
@@ -1029,7 +1030,8 @@ jobs:
           BOOTED="$(grep -m1 'SANDBOX: init on' vm.log | sed 's/SANDBOX: init on //' | tr -d '\r')"
           echo "-- kernel-frontier verdicts (${BOOTED}) --"
           grep -E '^SANDBOX-(RESULT|BATTERY|VERDICT)' vm.log || true
-          grep -q '^SANDBOX-VERDICT: PASS' vm.log
+          # night-oQs-1: the verdict is the LAST sentinel line written.
+          grep '^SANDBOX-VERDICT:' vm.log | tail -n 1 | grep -q '^SANDBOX-VERDICT: PASS'
           # The out-of-VM seat of the kernel witness: the release the
           # guest reported must sit inside the frontier family the
           # resolver anchored to, or a wrong kernel rode the lane's name.

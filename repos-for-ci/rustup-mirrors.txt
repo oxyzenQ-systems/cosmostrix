@@ -9,6 +9,10 @@
 # re-probes the whole catalog and writes back the survivors
 # (scripts/dev/oqsbw1_refresh.py), so the pool stays a tested pool.
 # Authored order = the owner's trust ranking, canonical first.
+# night-oQs-1: official hosts only. This script is piped to sh in lanes
+# that build release artifacts, so a third-party mirror (rsproxy.cn was
+# listed until 2027-01-01) is a supply-chain seat the release lane does
+# not need; the two canonical hosts stay as the failover pair.
 #
 # Family: the rustup-init script fetch behind the FreeBSD CI lane
 # (ci.yml, the curl-piped install). Each line IS the artifact URL - the
@@ -24,4 +28,3 @@
 # max-age-days: 60
 https://sh.rustup.rs/rustup-init.sh
 https://static.rust-lang.org/rustup/rustup-init.sh
-https://rsproxy.cn/rustup/rustup-init.sh

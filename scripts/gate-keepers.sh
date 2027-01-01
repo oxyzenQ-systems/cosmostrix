@@ -418,8 +418,14 @@ if command -v markdownlint-cli2 >/dev/null 2>&1; then
 		if $FIX_MODE; then
 			warn "markdownlint: auto-fixing..."
 			markdownlint-cli2 --fix --config .markdownlint.yaml '**/*.md' '!docs/archive/**' '!target/**' '!.git/**' 2>&1 || true
-			info "markdownlint: fixed (review changes)"
-			PASS=$((PASS + 1))
+			# night-oQs-1: a fix run is a pass only when a re-check is clean;
+			# violations the fixer cannot repair used to end as "safe to commit".
+			if markdownlint-cli2 --config .markdownlint.yaml '**/*.md' '!docs/archive/**' '!target/**' '!.git/**' 2>&1; then
+				info "markdownlint: fixed (review changes)"
+				PASS=$((PASS + 1))
+			else
+				fail "markdownlint: errors remain after --fix (repair by hand)"
+			fi
 		else
 			fail "markdownlint: errors found in .md files (run with --fix to auto-fix)"
 		fi

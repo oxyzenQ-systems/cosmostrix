@@ -100,9 +100,15 @@ set -e
 #
 # grep -E is POSIX-portable. The || true prevents set -e from
 # aborting when grep finds no matches (grep returns 1 on no match).
-WARN_LINES="$(grep -E '^(warning|error)(\[|:)' "${TMP_LOG}" || true)"
-WARN_COUNT="$(grep -cE '^warning(\[|:)' "${TMP_LOG}" || true)"
-ERR_COUNT="$(grep -cE '^error(\[|:)' "${TMP_LOG}" || true)"
+# night-oQs-1: every lane forces colour, so rustc and cargo diagnostics
+# start with an ANSI escape and an anchored ^warning never matched. The
+# scan reads an escape-stripped copy; the coloured log stays as evidence.
+TMP_LOG_PLAIN="${TMP_LOG}.plain"
+sed "s/$(printf '\033')\[[0-9;]*m//g" "${TMP_LOG}" >"${TMP_LOG_PLAIN}"
+WARN_LINES="$(grep -E '^(warning|error)(\[|:)' "${TMP_LOG_PLAIN}" || true)"
+WARN_COUNT="$(grep -cE '^warning(\[|:)' "${TMP_LOG_PLAIN}" || true)"
+ERR_COUNT="$(grep -cE '^error(\[|:)' "${TMP_LOG_PLAIN}" || true)"
+rm -f "${TMP_LOG_PLAIN}"
 
 # Handle the case where grep -c returns "0" with leading whitespace
 # on some platforms. Coerce to integer.

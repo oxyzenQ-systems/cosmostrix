@@ -79,8 +79,10 @@ jobs:
           save-if: false
 
       - name: Clamp the soak window to the hosted job cap
+        env:
+          SOAK_MINUTES_INPUT: ${{ github.event.inputs.soak_minutes || '150' }}
         run: |
-          MINUTES="${{ github.event.inputs.soak_minutes || '150' }}"
+          MINUTES="${SOAK_MINUTES_INPUT}"
           if [ "$MINUTES" -gt 330 ]; then
             echo "soak lane: soak_minutes=$MINUTES exceeds the hosted 6-hour job cap (330 min leg max)."
             echo "Dispatch a self-hosted runner for the real 24h anchor (soak_minutes=1440)."

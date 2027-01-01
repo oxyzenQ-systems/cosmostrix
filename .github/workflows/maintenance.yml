@@ -213,6 +213,7 @@ jobs:
           fi
 
           WARN=false
+            EXPIRED=false
           NOW=$(date +%s)
 
           while IFS= read -r line; do
@@ -234,6 +235,7 @@ jobs:
             if [[ "$REMAINING" -le 0 ]]; then
               echo "::error::GPG signing subkey ${KEY_ID} EXPIRED on ${EXPIRY_DATE} (${REMAINING} days ago). Renew immediately."
               WARN=true
+              EXPIRED=true
             elif [[ "$REMAINING" -le "$GPG_EXPIRY_WARN_DAYS" ]]; then
               echo "::warning::GPG signing subkey ${KEY_ID} expires on ${EXPIRY_DATE} (${REMAINING} days remaining). Renew within ${GPG_EXPIRY_WARN_DAYS} days."
               WARN=true
@@ -246,6 +248,10 @@ jobs:
             echo ""
             echo "Action required: rotate the signing subkey and update keyservers."
             echo "See docs/VERIFY_RELEASE.md for the renewal procedure."
+            # night-oQs-1: an expired signing subkey is a failure, not a note.
+            if $EXPIRED; then
+              exit 1
+            fi
           fi
 
   validate:

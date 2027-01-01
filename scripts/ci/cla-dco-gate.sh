@@ -226,6 +226,12 @@ live() {
 	api "/pulls/${PR_NUMBER}" >"${CLA_DCO_TMP_DIR}/pr.json"
 	api "/pulls/${PR_NUMBER}/commits?per_page=100" >"${CLA_DCO_TMP_DIR}/commits.json"
 	api "/issues/${PR_NUMBER}/comments?per_page=100" >"${CLA_DCO_TMP_DIR}/comments.json"
+	# night-oQs-1: one page is all this gate reads. A full page means
+	# commits beyond it would go unchecked, so the gate refuses instead.
+	if [ "$(jq 'length' "${CLA_DCO_TMP_DIR}/commits.json")" -ge 100 ]; then
+		echo "CLA/DCO gate: PR #${PR_NUMBER} reaches the 100-commit page limit - the gate reads one page and will not pass a PR it has not read. Split the pull request."
+		exit 1
+	fi
 	echo "CLA/DCO gate: PR #${PR_NUMBER} - $(jq 'length' "${CLA_DCO_TMP_DIR}/commits.json") commit(s), $(jq 'length' "${CLA_DCO_TMP_DIR}/comments.json") comment(s)"
 	gate_verdict "$CLA_DCO_TMP_DIR"
 }

@@ -536,7 +536,7 @@ jobs:
             # both paths fail the sidecar is skipped honestly -
             # sha512sum (mandatory) and shake256 still cover integrity.
             if ! command -v b3sum >/dev/null 2>&1; then
-              cargo install b3sum --locked --quiet || true
+              cargo install b3sum --version 1.8.9 --locked --quiet || true
             fi
             if command -v b3sum >/dev/null 2>&1; then
               b3sum "${TARBALL}" > "${TARBALL}.b3sum"
@@ -601,7 +601,7 @@ jobs:
           # (locked). Skipped honestly when both paths fail -
           # sha512sum remains the mandatory sidecar.
           if (-not (Get-Command b3sum -ErrorAction SilentlyContinue)) {
-            try { cargo install b3sum --locked --quiet } catch {}
+            try { cargo install b3sum --version 1.8.9 --locked --quiet } catch {}
           }
           if (Get-Command b3sum -ErrorAction SilentlyContinue) {
             $b3Hash = (b3sum "dist/$zip").Split(' ')[0]
@@ -885,7 +885,7 @@ jobs:
             # both paths fail the sidecar is skipped honestly -
             # sha512sum (mandatory) and shake256 still cover integrity.
             if ! command -v b3sum >/dev/null 2>&1; then
-              cargo install b3sum --locked --quiet || true
+              cargo install b3sum --version 1.8.9 --locked --quiet || true
             fi
             if command -v b3sum >/dev/null 2>&1; then
               b3sum "${TARBALL}" > "${TARBALL}.b3sum"
@@ -1009,7 +1009,7 @@ jobs:
             # (locked) - cargo is already provisioned by the prepare
             # step. Skipped honestly when both paths fail.
             if ! command -v b3sum >/dev/null 2>&1; then
-              cargo install b3sum --locked --quiet || true
+              cargo install b3sum --version 1.8.9 --locked --quiet || true
             fi
             if command -v b3sum >/dev/null 2>&1; then
               b3sum "${TARBALL}" > "${TARBALL}.b3sum"

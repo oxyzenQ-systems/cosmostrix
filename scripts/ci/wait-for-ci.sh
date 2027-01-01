@@ -32,10 +32,12 @@
 #                             usual cause: a newer main push cancelled
 #                             it via ci.yml's cancel-in-progress). Re-run
 #                             CI for the SHA, or re-push the tag.
-#   - No ci.yml run exists after the grace period -> gate PASSES: the
-#     commit touched nothing in ci.yml's `paths:` filter (a docs-only
-#     release), so there is no run to wait for. The unconditional
-#     gate-keepers.yml still covered that push.
+#   - No ci.yml run exists after the grace period -> gate FAILS
+#     (night-oQs-1). ci.yml runs on every push (its paths filter is
+#     gone), so a missing run means the tagged commit never had CI - a
+#     branch commit, a cancelled run, or an event still in flight - and
+#     publishing without a verdict is what this gate exists to stop.
+#     Re-run CI for the SHA, then re-dispatch.
 #
 # NIGHT-dinner-1 — the infra-failure carve-out. GitHub's own
 # infrastructure fails sometimes: a release-asset URL answering 500
@@ -242,10 +244,11 @@ while :; do
 
 	if [[ -z "${summary}" ]]; then
 		if (($(date +%s) >= grace_until)); then
-			echo "[ci-gate] PASS: no ci.yml push-run exists for this SHA after the grace period."
-			echo "[ci-gate] (ci.yml's paths filter skipped this commit — a docs-only release; the"
-			echo "[ci-gate]  unconditional gate-keepers.yml workflow still covered the push.)"
-			exit 0
+			echo "[ci-gate] FAIL: no ci.yml run exists for this SHA after ${GRACE_SECS}s (night-oQs-1 fail-closed)."
+			echo "[ci-gate] (ci.yml runs on every push, so a missing run means this commit never had CI:"
+			echo "[ci-gate]  a branch commit, a cancelled run, or an event still in flight. Re-run CI for"
+			echo "[ci-gate]  the SHA, then re-dispatch.)"
+			exit 1
 		fi
 		echo "[ci-gate] no ci.yml run visible yet (commit+tag pushed together?); polling..."
 	elif [[ "${status}" == "completed" ]]; then

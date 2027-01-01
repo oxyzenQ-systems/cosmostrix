@@ -99,7 +99,7 @@ jobs:
       - name: Install the stable toolchain and the kani verifier
         run: |
           rustup toolchain install stable --profile minimal
-          cargo install --locked kani-verifier
+          cargo install --locked kani-verifier --version 0.69.0
           cargo kani setup
 
       - name: The calibration tooth must REFUTE (the red path proven live)

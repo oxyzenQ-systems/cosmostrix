@@ -180,6 +180,13 @@ run_audit() {
 	log_step "Running security audit..."
 
 	if ! command -v cargo-audit &>/dev/null; then
+		if [ -n "${CI:-}" ]; then
+			# night-oQs-1: a CI run that cannot audit has not audited. The
+			# required check (build.sh check-all -q) ran in a job without
+			# cargo-audit, so a red security job elsewhere never blocked it.
+			log_error "cargo-audit is not installed: CI cannot skip the security audit. Install: cargo install cargo-audit --locked"
+			return 1
+		fi
 		log_warning "cargo-audit not installed (skipping). Install: cargo install cargo-audit --locked"
 		return 0
 	fi

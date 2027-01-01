@@ -92,6 +92,30 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### security: night-oQs-1 - release gates fail closed; third-party rustup mirror removed; tool installs pinned (2027-01-01)
+
+scripts/ci/wait-for-ci.sh passed any tagged SHA for which no ci.yml run
+appeared within its 90 s grace period, on a rationale (a paths filter
+that no longer exists) that predated ci.yml running on every push; a
+branch commit or a cancelled run could therefore reach packaging,
+signing and publishing without a verdict. The gate now fails closed.
+The required check build.sh check-all -q ran in a job without
+cargo-audit, so its audit lane skipped itself and a red Security
+audit job elsewhere never blocked a lane merge; the lane now refuses
+to skip under CI and the check job installs cargo-audit. The rustup
+catalog carried a third-party mirror (rsproxy.cn) that a FreeBSD
+release lane could pipe to sh; the catalog lists official hosts only
+now. b3sum (1.8.9), kani-verifier (0.69.0) and pywinpty (3.1.2) are
+pinned where they were installed unpinned, the CLA/DCO gate refuses a
+pull request that reaches its 100-commit page, the kernel-floor
+verdict reads the last sentinel line, an expired signing subkey fails
+its maintenance check, the strict-build warning scan strips ANSI
+escapes before matching (it matched nothing under forced colour), the
+lock-suite and loom filters assert that at least one test ran, the
+gate-keepers --fix mode re-checks markdownlint before passing, and the
+soak dispatch input reaches its step through env instead of direct
+expression interpolation.
+
 ### security: night-oQs-1 - commit trailer gate rejects non-ASCII attribution values; new branches are scanned whole (2027-01-01)
 
 The vendor-name rule accepts space, dot, underscore and hyphen as the

@@ -63,7 +63,10 @@ jobs:
           # interleaving the schedule bound allows, in well under the
           # 15-minute law. A future model that inflates the schedule
           # dies loudly inside the job timeout instead of hanging.
-          LOOM_MAX_PREEMPTIONS=2 cargo test --locked loom_proofs -- --nocapture
+          # night-oQs-1: a name filter that matches no test exits 0.
+          LOOM_MAX_PREEMPTIONS=2 cargo test --locked loom_proofs -- --nocapture 2>&1 | tee /tmp/loom.log
+          grep -Eq 'test result: ok\. [1-9][0-9]* passed' /tmp/loom.log || {
+            echo "::error::the loom_proofs filter matched no passing test"; exit 1; }
 
 # night-zen-lts-2: join the estate-wide cancel-in-progress law (now
 # estate-wide: every workflow carries it). These heavy lanes ran
