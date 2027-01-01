@@ -92,6 +92,29 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### branding: night-roundmaster-1 - the owner's upgraded artwork takes the master seat with the house rounding (2027-01-01)
+
+The owner picked and uploaded the upgraded logo artwork and directed
+the rounded-corner production refresh ahead of the LTS release: the
+conversion follows the documented house recipe (`assets/tools.md`),
+and the mask is the selected master's own alpha channel reused
+verbatim, so the corner geometry is byte-identical to the state it
+replaces (3,824 transparent pixels, 956 per corner, no intermediate
+alpha) and no artwork byte was redrawn. The refreshed master (blob
+`6abde57e5ef4c5090383ac58deac2469d0a357c8`) takes over the active
+asset and its byte-identical evidence mirror in one commit; the
+finalized 2026-11-01 master retires verbatim into
+`IP-EVIDENCE/01-design-iterations/cosmostrix-original-logo-2026-finalized.png`
+(blob `5c6404b35e56dc1775b0227dd29dcccac324d003`, the lineage table's
+own pin). The asset signature registry carries the refreshed digest
+row, the three evidence manifests were regenerated through the one
+recipe after the bytes and the provenance records landed, and the
+detached OpenPGP signature is withdrawn: the 2026-12-15 signature
+belongs to the superseded bytes, the owner re-signs on their local
+machine, and the fresh `.asc` lands as its own commit. The
+verification, regeneration and lineage claims in this entry were
+recomputed mechanically before landing.
+
 ### fix: night-cleaning-1 - the dependency lane commit step builds its body by append (2027-01-01)
 
 The weekly lane's commit step (night-engrave-1, the house commit

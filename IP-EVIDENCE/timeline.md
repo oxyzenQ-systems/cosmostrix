@@ -19,6 +19,7 @@ commits when this system was assembled, not copied from prose.
 | 2026-11-01 | `5b2d97c` | The official master is finalized: the upgraded artwork (1,288,029 bytes) becomes the active master. The `70f03b9` state was superseded without an archive copy and survived only in git history - this evidence system recovered it from its pinned commit. |
 | 2026-11-01 | `c1e637e` | The asset signature registry pins every asset png under BLAKE3; the webp and gpg trust anchors follow in `95be797`, `6117354`, `058b112`, and `6d71e6c`/`6f4b578`. |
 | 2026-11-30 | this commit | The asset-governance standard is adopted for this project (`docs/MASTER-ASSET-GOVERNANCE.md`): the master is frozen for the project's lifetime, the evidence system is built from git-pinned bytes, the superseded state retires out of the active asset directory, and the triple-hash manifests go under gate enforcement. |
+| 2027-01-01 | this commit | The owner picks the upgraded artwork and directs the rounded-corner production refresh (the `assets/tools.md` recipe; the selected master's alpha mask reused verbatim, blob `6abde57e5ef4c5090383ac58deac2469d0a357c8`): the finalized master retires verbatim into `01-design-iterations/cosmostrix-original-logo-2026-finalized.png`, the refresh becomes the active master, and the detached signature is withdrawn for the owner's local re-sign. |
 
 From this commit forward, the master identity is immutable by rule
 and by gate: any edit to the selected master, its active copy, or any

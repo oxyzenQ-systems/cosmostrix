@@ -95,6 +95,27 @@ five-file signed set. Re-signing is the owner's same command
 needs a fresh signature in the same commit or the old `.asc` fails
 verification exactly as it should.
 
+night-roundmaster-1 (2027-01-01): the owner-approved master artwork
+refresh lands. The owner produced, picked, and uploaded the upgraded
+artwork and directed the rounded-corner production refresh with the
+house recipe (`assets/tools.md`); the conversion reused the selected
+master's own alpha mask verbatim, so the corner geometry (0.243
+percent of the canvas) is byte-identical to the state it replaces and
+no artwork byte was redrawn. The refreshed master's row below
+replaces the superseded digest, and the finalized state retired
+verbatim into `IP-EVIDENCE/01-design-iterations/cosmostrix-original-logo-2026-finalized.png`
+(its blob stays `5c6404b35e56dc1775b0227dd29dcccac324d003`, the row
+the lineage table already pinned). The detached signature
+(`cosmostrix-original-logo-2026.png.asc`) is withdrawn in the same
+commit: the 2026-12-15 signature belongs to the superseded bytes and
+would fail verification against the refreshed artwork exactly as it
+should. The owner re-signs the refreshed master on their local
+machine (`gpg --local-user ... --armor --detach-sign`) and the fresh
+`.asc` lands as its own commit; the verification recipe above reads
+true again from that commit forward. Until it lands, the logo's
+BLAKE3, SHA-512 and SHAKE256 pins are the intact evidence lanes and
+the fourth lane is intentionally absent rather than stale.
+
 Tool: `cargo install b3sum` (the BLAKE3 team's canonical CLI). On a
 host without b3sum, the project's own regenerator reproduces the
 sidecar exactly (its pure-Python BLAKE3 mirror is vector-pinned to
@@ -122,7 +143,7 @@ b3sum $(find . \( -name '*.png' -o -name '*.webp' \) -o -path './gpg/*' | sort)
 | file | bytes | blake3 |
 |------|-------|--------|
 | cosmostrix-4-scene.png | 184,815 | `65cd77593207b365f6c8f3fb00b70ffac77803918356b49f7873eec2fa6d93ed` |
-| cosmostrix-original-logo-2026.png | 1,288,029 | `dd99531e39307c0ea0766ab28651bb64bb7f1f9ecbc18bb8746cc38c4795e4ab` |
+| cosmostrix-original-logo-2026.png | 827,583 | `fb3fd8b89a092d4c80160beebc1fea7dca83416b475c0ec4653b3dd4c3281af8` |
 | cosmostrix-video.webp | 9,217,878 | `554e86d755351c77d91c7e1d9a8fdd4c88760e174bc02b9bebd4eca24342751f` |
 | gpg/maintainer-9877FF11433117A3.asc | 2,331 | `10b4519955df90ef34d85efc3c74dae6c968baaf01eaa3c063697062b2e35bca` |
 | gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |

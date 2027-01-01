@@ -30,6 +30,13 @@ creative acts, and the tooling never made one of them.
   permanent for the project's lifetime and set the governance
   standard this evidence system implements
   (`docs/MASTER-ASSET-GOVERNANCE.md`).
+- The artwork refresh decision: the owner produced, picked, and
+  uploaded the upgraded artwork and directed its rounded-corner
+  production (2027-01-01, the house recipe in `assets/tools.md`).
+  The tooling executed the documented conversion mechanically: the
+  selected master's alpha mask was reused verbatim and no artwork
+  byte was redrawn, re-rendered, or "improved" beyond that
+  owner-directed step.
 
 The assembly of this evidence directory itself was mechanical: the
 archived bytes were extracted verbatim from their pinned commits and

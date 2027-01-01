@@ -130,9 +130,12 @@ else
 fi
 rm -f "${EVIDENCE_DIR}/.verify-b3.out"
 
-# 3. The SHA-512 lane.
+# 3. The SHA-512 lane. The success line counts the manifest's own
+# lines: a hardcoded total would go stale the day the evidence set
+# grows (the 2027-01-01 archive made that live).
 if (cd "${EVIDENCE_DIR}" && sha512sum -c --quiet manifests/SHA512SUMS); then
-	echo "  SHA-512 lane: 9/9 files OK"
+	total="$(grep -c . "${EVIDENCE_DIR}/manifests/SHA512SUMS")"
+	echo "  SHA-512 lane: ${total}/${total} files OK"
 else
 	fail_line "SHA-512 lane mismatch"
 fi

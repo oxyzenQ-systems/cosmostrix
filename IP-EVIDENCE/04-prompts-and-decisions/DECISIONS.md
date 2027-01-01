@@ -35,6 +35,13 @@ expression of each decision.
    evidence system (this directory), the triple-hash manifests, and
    the enforcement gate are installed; the freeze becomes a rule the
    build enforces, not a sentence in a document.
+8. **Refresh the master artwork** (this commit, 2027-01-01): the
+   owner picks the upgraded artwork and directs the rounded-corner
+   production refresh with the documented house recipe
+   (`assets/tools.md`). The finalized 2026-11-01 master retires
+   verbatim into `01-design-iterations/`, the refreshed artwork
+   carries the estate's canonical corner mask, and the detached
+   signature is withdrawn for the owner's local re-sign.
 
 <!-- COSMOSTRIX-DISCLAIMER -->
 <!--
