@@ -103,11 +103,12 @@ pub(crate) fn run_verbose_startup(vi: VerboseInputs<'_>) {
     // Resolve the intro type label for verbose output. Mirrors the
     // resolution in CloudConfig below: CLI --intro wins, else default
     // Logo. We emit the lowercase value-enum name to match the
-    // --intro flag's accepted values (cosmic|logo|none).
+    // --intro flag's accepted values (cosmic|logo|oqs|none).
     let resolved_intro = args.intro.unwrap_or(crate::intro_style::IntroType::Logo);
     let intro_label = match resolved_intro {
         crate::intro_style::IntroType::Cosmic => "cosmic",
         crate::intro_style::IntroType::Logo => "logo",
+        crate::intro_style::IntroType::Oqs => "oqs",
         crate::intro_style::IntroType::None => "none",
     };
     // Commit id for the verbose banner. build.rs always sets the env var

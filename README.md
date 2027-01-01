@@ -290,7 +290,7 @@ The contract is [docs/INNOVATIONS.md](docs/INNOVATIONS.md) entry 49.
 - Always-on mouse glow + click wave effects (cursor halo + a real wave-equation shockwave solved on the cell grid). Mouse reporting always active (blocks text selection).
 - Live HUD — real-time FPS, p99, frame-time, RSS, endurance health, and build info (toggle with `i`).
 - Screensaver mode — only `q` exits; all runtime controls still work for interactive use.
-- Cinematic intro — `--intro cosmic|logo|none` (default: logo). Plays in all modes. Skipped on terminals < 10×5, and on low terminals (raw console TTY, dumb, pure-CPU renderers — NIGHT-hunter-18) the default auto-skips; an explicit `--intro` overrides. Press `q` to skip mid-animation.
+- Cinematic intro — `--intro cosmic|logo|oqs|none` (default: logo). Plays in all modes and on every terminal class (NIGHT-hunter-18 revision: the terminal class never gates the intro). Skipped only on terminals < 10×5. Press `q` to skip mid-animation.
 - Runtime controls: `c`/`C` cycle colors, `x`/`X` cycle scenes forward/reverse, `s`/`S` cycle charsets (Shift or CapsLock produces uppercase — kitty-protocol terminals reporting the base codepoint + SHIFT are normalized internally), `r` full fresh restart (NIGHT-hunter-27): re-applies the CURRENT scene's builtin defaults (color, charset, speed, density, glitch level, rain style — wiping every runtime change you made via `c`/`C`, `s`/`S`, `Up`/`Down`, `[`/`]`, or a live-reloaded config key; custom scenes re-apply their `[scene-custom]` block), then restarts from zero exactly like a fresh launch (the RNG re-seeds and the choreographed families replay their birth sequences — the black hole re-forms, the DNA molecule re-transcribes, the quasar re-ignites, the neural machine re-runs its genesis) + restart message typewriter + the scene's fps intent, `p` pause/resume, `i` toggle HUD, `[`/`]` adjust density, `Up`/`Down` adjust speed. Shift is the ONLY modifier accepted — Ctrl/Alt/Super/Hyper/Meta/Fn combos are always rejected. The paused-mode key contract is documented once, in Runtime Controls below.
 - Typo-friendly CLI — every option and value surface suggests on close misspellings: long options (`--scne` → `--scene`), enum values (`--glitch-level sutble` → `subtle`), colors, scenes, charsets, custom palette/scene names, and short shorthands (`-mfss` → `--msg-fill-style`). Removed options get migration hints instead. See docs/RULES.md "Did you mean?" coverage inventory.
 
@@ -522,7 +522,7 @@ COMMON OPTIONS
       --glitch-level <level>    Glitch intensity (none|subtle|default|intense)
       --scene <name>                  Apply a built-in scene (see --list-scenes)
       --scene-custom <name>           Apply a user-defined custom scene from config
-      --intro [cosmic|logo|none]      Cinematic intro (default: logo)
+      --intro [cosmic|logo|oqs|none]  Cinematic intro (default: logo)
       --monolith-size <size>          Monolith segment cell scale (small|normal|large)
       --async-mode <true|false>       Async variable column speeds (default: true)
       --crystal-dragon <true|false>   oQs-ZADC ambient color drift (default: false)

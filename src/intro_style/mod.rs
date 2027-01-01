@@ -11,6 +11,7 @@
 //! | Style    | Animation                                             | Length |
 //! |----------|-------------------------------------------------------|--------|
 //! | `logo`   | cosmostrix Logo: laser charge → ignition glow → dissolve → rain | ~4.5 s |
+//! | `oqs`    | oQs ident: wordmark fade in → hold → fade out          | ~3.5 s |
 //! | `cosmic` | Cosmic Burst: singularity → burst → morph → rain  | ~5 s   |
 //! | `none`   | No intro; skip straight to the rain engine.           | 0 s    |
 //!
@@ -106,6 +107,7 @@ pub(crate) enum IntroOutcome {
 ///
 /// * `Cosmic` — Cosmic Burst: singularity → burst → morph → rain.
 /// * `Logo`   — cosmostrix Logo: laser charge → ignition → dissolve → rain.
+/// * `Oqs`    — oQs ident: the oxyzenQ-systems wordmark fades in, holds, fades out.
 /// * `None`   — No intro; skip straight to the rain engine.
 #[derive(clap::ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IntroType {
@@ -113,6 +115,8 @@ pub enum IntroType {
     Cosmic,
     #[value(name = "logo")]
     Logo,
+    #[value(name = "oqs")]
+    Oqs,
     #[value(name = "none")]
     None,
 }
@@ -187,6 +191,7 @@ pub(crate) fn run_intro(
     match intro_type {
         IntroType::Cosmic => cosmic::run_cosmic_intro(term, frame, cloud, w, h, logo_color),
         IntroType::Logo => logo::run_logo_intro(term, frame, cloud, w, h, logo_color),
+        IntroType::Oqs => oqs::run_oqs_intro(term, frame, cloud, w, h, logo_color),
         IntroType::None => Ok(IntroOutcome::CutShort),
     }
 }
@@ -597,6 +602,7 @@ pub(crate) fn end_frame(term: &mut Terminal, frame: &mut Frame) -> std::io::Resu
 // encapsulated behind the dispatch above.
 pub(crate) mod cosmic;
 mod logo;
+mod oqs;
 
 #[cfg(test)]
 #[path = "../../test/intro_style/tests.rs"]

@@ -472,7 +472,7 @@ fn apply_config_values(
                 config_touched.insert("intro");
             }
             Err(_) => crate::output::eprintln_error_labeled(
-                "invalid intro='{v}' (allowed: cosmic, logo, none)",
+                "invalid intro='{v}' (allowed: cosmic, logo, oqs, none)",
             ),
         }
     }

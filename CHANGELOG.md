@@ -92,6 +92,32 @@ The next release cycle starts here: entries land in this section as
 they merge, and move to a per-era archive file under `docs/archive/`
 when the version line closes.
 
+### feat: night-engrave-1 - the oQs intro plays the oxyzenQ-systems wordmark (2027-01-01)
+
+--intro oqs (also intro = "oqs" in config.toml) adds a third intro
+style: the wordmark oxyzenQ-systems fades in at the terminal center,
+holds, and fades out over about 3.5 seconds. The capital Q carries the
+brand purple (the engine's existing LOGO_COLOR_RGB constant, #a855f7)
+and every other glyph is white. The position is computed from the
+terminal size on every frame, so the wordmark stays centered on any
+terminal; below nineteen columns the compact mark oQs plays instead, so
+the name is never clipped. The frame is a pure function of size and
+elapsed time (no randomness) and writes at most fifteen cells per
+frame. The style follows the one-file-per-style layout of intro_style/
+(oqs.rs holds the timeline and the painter) and
+test/intro_style/oqs_tests.rs pins the centering on every terminal size
+from 10x5 to 300x100, the symmetry, bounds and monotonicity of the
+brightness curve, and the two exact RGB colors. A run under a
+pseudo-terminal at four window sizes (80x24, 120x40, 61x13, 10x5) drew
+the wordmark at the computed center with the Q in its own color on
+every lit frame, the full-brightness frame at the exact brand values,
+and intermediate shades across the fade. The value surfaces list the
+new style: --help, config validation, --testconf, the verbose startup
+label, the bench enrichment map, the README and the docs. Two stale
+doc sentences that still described the intro as auto-skipped on
+low-detail terminals now state the NIGHT-hunter-18 rule (the terminal
+class never gates the intro).
+
 ### license: night-engrave-1 - copyright year range grows to 2025-2027 (2027-01-01)
 
 The first release year since the range was written is 2027, so the

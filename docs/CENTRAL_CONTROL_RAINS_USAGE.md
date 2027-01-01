@@ -81,7 +81,7 @@ tweaked without rebuilding the binary.
 | Shading mode | `--shading-mode <0\|1>` | `shading-mode = 1` | Shading (0=random, 1=cinematic) |
 | Color mode | `--color-mode <0\|16\|256\|24>` | (CLI only) | Force color depth (auto-detected by default) |
 | oQs-ZADC ambient engine | `--crystal-dragon` | `crystal-dragon = true` | Ambient palette drift from system state (off by default) |
-| Intro type | `--intro <logo\|cosmic\|none>` | `intro = "logo"` | Cinematic intro sequence |
+| Intro type | `--intro <logo|cosmic|oqs|none>` | `intro = "logo"` | Cinematic intro sequence |
 | Scene custom | (toml only) | `scene-custom.<name>.<field>` | Custom scene preset |
 | Colors custom | (toml only) | `colors-custom.<name>.<bg\|rain>` | Custom color palette |
 | Charset custom | (toml only) | `charset-custom.<name>.set` | Custom charset |

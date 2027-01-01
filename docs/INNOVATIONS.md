@@ -417,7 +417,7 @@ reference, including the paused-mode contract).
 ### 27. The cinematic intro
 
 Problem killed: a cold binary start drops the user into the rain with
-no framing. Mechanism: `--intro cosmic|logo|none` (default logo) plays
+no framing. Mechanism: `--intro cosmic|logo|oqs|none` (default logo) plays
 a branded reveal in every mode, with graceful degradation — skipped on
 terminals smaller than 10x5, auto-skipped on low-detail renderers, and
 interruptible with `q`; the intro palette is independent of `-c/--color`

@@ -245,9 +245,9 @@ pub(crate) fn validate_field_value(key: &str, value: &str) -> Option<String> {
             // `intro = "Logo"` was rejected by --testconf. Now all 3 paths agree.
             let lower = v.trim().to_ascii_lowercase();
             match lower.as_str() {
-                "cosmic" | "logo" | "none" => None,
+                "cosmic" | "logo" | "oqs" | "none" => None,
                 _ => Some(format!(
-                    "expected cosmic/logo/none, got '{v}' (run `cosmostrix --help` for valid intro types)"
+                    "expected cosmic/logo/oqs/none, got '{v}' (run `cosmostrix --help` for valid intro types)"
                 )),
             }
         }

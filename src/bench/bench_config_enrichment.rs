@@ -163,6 +163,7 @@ pub(crate) fn compute_config_enrichment(cfg: &CloudConfig) -> ConfigEnrichment {
     let msg_mode = cfg.msg_mode;
     let intro: &'static str = match cfg.intro {
         crate::intro_style::IntroType::Logo => "logo",
+        crate::intro_style::IntroType::Oqs => "oqs",
         crate::intro_style::IntroType::Cosmic => "cosmic",
         crate::intro_style::IntroType::None => "none",
     };
