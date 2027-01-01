@@ -195,7 +195,11 @@ impl Report {
         for section in &self.sections {
             lines.push(String::new());
 
-            let header = section.name.clone();
+            // night-oQs-1: section names, field values and advice reach this
+            // renderer from the environment, config and paths; every line
+            // leaves through escape_ctrl so a control byte cannot
+            // reprogram the terminal (the output module law).
+            let header = super::escape_ctrl::escape_ctrl(&section.name).into_owned();
             lines.push(if ansi {
                 crate::output::brand_bold(&header)
             } else {
@@ -204,7 +208,11 @@ impl Report {
 
             let width = section_width(&section.fields);
             for field in &section.fields {
-                lines.push(field_line(&field.key, &field.value, width));
+                lines.push(field_line(
+                    &field.key,
+                    &super::escape_ctrl::escape_ctrl(&field.value),
+                    width,
+                ));
             }
             for advice in &section.advice {
                 let mark = if ansi {
@@ -212,7 +220,10 @@ impl Report {
                 } else {
                     "!".to_string()
                 };
-                lines.push(format!("  {mark} {advice}"));
+                lines.push(format!(
+                    "  {mark} {}",
+                    super::escape_ctrl::escape_ctrl(advice)
+                ));
             }
         }
 
